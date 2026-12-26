@@ -1,0 +1,1814 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Robo-Sniper: ภารกิจสไนเปอร์โค้ดดิ้ง (Hybrid Level Studio)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-light: #1e293b;
+      --border: #334155;
+      --ink: #f8fafc;
+      --muted: #94a3b8;
+      --brand: #3b82f6;
+      --brand-hover: #2563eb;
+      --accent: #f59e0b;
+      --emerald: #10b981;
+      --danger: #ef4444;
+      --purple: #8b5cf6;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font-heading: 'Prompt', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-body: 'Sarabun', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      color: var(--ink);
+      background: radial-gradient(circle at top, #172554 0%, var(--bg) 55%);
+      min-height: 100vh;
+      line-height: 1.5;
+      font-size: 15.5px;
+    }
+
+    h1, h2, h3, h4, .heading-font {
+      font-family: var(--font-heading);
+      margin-top: 0;
+      line-height: 1.3;
+    }
+
+    /* Header */
+    .app-header {
+      background: rgba(15, 23, 42, 0.92);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .header-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+    }
+
+    .brand-block h1 {
+      font-size: clamp(19px, 2.5vw, 24px);
+      margin-bottom: 2px;
+      color: #fff;
+    }
+
+    .brand-block p {
+      margin: 0;
+      font-size: 13px;
+      color: #93c5fd;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .rank-badge {
+      background: #1e293b;
+      border: 1px solid #475569;
+      padding: 6px 12px;
+      border-radius: 99px;
+      font-family: var(--font-heading);
+      font-size: 13px;
+      color: #fde68a;
+      font-weight: 600;
+    }
+
+    .btn-icon {
+      font-family: var(--font-heading);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-light);
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-icon:hover {
+      border-color: var(--brand);
+      background: #273549;
+    }
+
+    .btn-icon.active-studio {
+      background: #7c3aed;
+      border-color: #a78bfa;
+      color: #fff;
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 18px 24px 40px;
+    }
+
+    /* Mission Progress Strip */
+    .mission-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+      align-items: center;
+    }
+
+    .mission-pill {
+      font-family: var(--font-heading);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .mission-pill:hover {
+      border-color: #60a5fa;
+      color: #fff;
+    }
+
+    .mission-pill.active {
+      background: var(--brand);
+      border-color: #60a5fa;
+      color: #fff;
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3);
+    }
+
+    .mission-pill.cleared {
+      border-color: var(--emerald);
+      color: #6ee7b7;
+    }
+
+    .mission-pill.cleared.active {
+      background: var(--emerald);
+      color: #022c22;
+    }
+
+    .mission-pill.user-level {
+      border-style: dashed;
+      border-color: #a78bfa;
+      color: #ddd6fe;
+    }
+
+    .mission-pill.user-level.active {
+      background: #7c3aed;
+      border-style: solid;
+      color: #fff;
+    }
+
+    .mission-pill.studio-pill {
+      border-color: #a78bfa;
+      background: #4c1d95;
+      color: #fff;
+    }
+
+    /* Two-column Workspace */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1.02fr 0.98fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Tactical HUD */
+    .tactical-hud {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 520px) {
+      .tactical-hud {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .hud-stat {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      text-align: center;
+      font-family: var(--font-heading);
+    }
+
+    .hud-label {
+      font-size: 11px;
+      color: var(--muted);
+      display: block;
+    }
+
+    .hud-val {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fde68a;
+    }
+
+    .hud-val.ready {
+      color: #34d399;
+    }
+
+    .hud-val.empty {
+      color: #f87171;
+    }
+
+    /* 6x6 Arena Grid */
+    .arena-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      max-width: 410px;
+      margin: 0 auto 14px;
+      background: #090e1a;
+      padding: 10px;
+      border-radius: var(--radius-md);
+      border: 2px solid #334155;
+    }
+
+    .grid-cell {
+      aspect-ratio: 1;
+      background: #1e293b;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(20px, 3vw, 26px);
+      user-select: none;
+      transition: all 0.18s ease;
+      position: relative;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .grid-cell.editable {
+      cursor: pointer;
+    }
+
+    .grid-cell.editable:hover {
+      border-color: #fde68a;
+      transform: scale(1.05);
+    }
+
+    .grid-cell.steel {
+      background: #334155;
+      border-color: #475569;
+    }
+
+    .grid-cell.brick {
+      background: #7c2d12;
+      border-color: #ea580c;
+    }
+
+    .grid-cell.laser {
+      background: #450a0a;
+      border-color: #ef4444;
+      animation: pulseLaser 1.6s infinite ease-in-out;
+    }
+
+    @keyframes pulseLaser {
+      0%, 100% { box-shadow: inset 0 0 6px rgba(239, 68, 68, 0.35); }
+      50% { box-shadow: inset 0 0 14px rgba(239, 68, 68, 0.75); }
+    }
+
+    .grid-cell.boss {
+      background: #4c1d95;
+      border: 2px solid #c084fc;
+    }
+
+    .grid-cell.los-guide {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(52, 211, 153, 0.35);
+    }
+
+    .grid-cell.sniper-beam {
+      background: rgba(16, 185, 129, 0.5);
+      box-shadow: inset 0 0 12px #34d399;
+    }
+
+    .grid-cell.explosion-flash {
+      background: rgba(245, 158, 11, 0.6);
+      box-shadow: 0 0 16px #fbbf24;
+    }
+
+    .grid-cell.sniper-here {
+      background: #2563eb;
+      box-shadow: 0 0 0 2px #93c5fd;
+    }
+
+    /* Radio Box */
+    .radio-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-heading);
+      font-size: 13.5px;
+      font-weight: 500;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-left: 4px solid var(--brand);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .radio-box.success {
+      background: #064e3b;
+      color: #ecfdf5;
+      border-left-color: var(--emerald);
+    }
+
+    .radio-box.error {
+      background: #7f1d1d;
+      color: #fef2f2;
+      border-left-color: var(--danger);
+    }
+
+    /* Mode Views on Right Panel */
+    .right-view {
+      display: none;
+    }
+
+    .right-view.active {
+      display: block;
+    }
+
+    /* Test Mode Banner */
+    .test-mode-banner {
+      background: rgba(124, 58, 237, 0.18);
+      border: 1px solid #8b5cf6;
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .test-mode-banner.active {
+      display: flex;
+    }
+
+    /* Studio Toolbox */
+    .studio-row {
+      display: grid;
+      grid-template-columns: 1fr 110px;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .studio-label {
+      display: block;
+      font-family: var(--font-heading);
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .studio-input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: #fff;
+      font-family: var(--font-body);
+      font-size: 14px;
+    }
+
+    .studio-input:focus {
+      outline: 2px solid #8b5cf6;
+      border-color: transparent;
+    }
+
+    .map-tool-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 8px 0 14px;
+    }
+
+    .map-tool-btn {
+      font-family: var(--font-heading);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-light);
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .map-tool-btn:hover {
+      border-color: #93c5fd;
+    }
+
+    .map-tool-btn.active {
+      background: var(--brand);
+      border-color: #60a5fa;
+      color: #fff;
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+    }
+
+    .studio-io-box {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px dashed #334155;
+    }
+
+    .code-share-input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #020617;
+      color: #34d399;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+
+    /* Algorithm Builder */
+    .cmd-palette {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 440px) {
+      .cmd-palette {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .cmd-btn {
+      font-family: var(--font-heading);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #475569;
+      background: var(--surface-light);
+      color: #f8fafc;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+
+    .cmd-btn:hover {
+      background: #334155;
+      border-color: #60a5fa;
+    }
+
+    .cmd-btn.tactical {
+      background: #172554;
+      border-color: #f59e0b;
+      color: #fde68a;
+    }
+
+    .cmd-btn.tactical:hover {
+      background: #1e3a8a;
+    }
+
+    .cmd-queue-box {
+      min-height: 82px;
+      background: #0f172a;
+      border: 2px dashed #475569;
+      border-radius: var(--radius-md);
+      padding: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: flex-start;
+      align-content: flex-start;
+      margin-bottom: 14px;
+    }
+
+    .cmd-chip {
+      font-family: var(--font-heading);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 6px;
+      background: #334155;
+      color: #f8fafc;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.12s ease;
+    }
+
+    .cmd-chip:hover {
+      background: #7f1d1d;
+      border-color: #f87171;
+    }
+
+    .cmd-chip.active-step {
+      background: var(--accent);
+      color: #000;
+      transform: scale(1.06);
+      box-shadow: 0 0 0 2px #fde68a;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .btn {
+      font-family: var(--font-heading);
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--emerald);
+      color: #022c22;
+    }
+
+    .btn-primary:hover {
+      background: #34d399;
+    }
+
+    .btn-secondary {
+      background: var(--surface-light);
+      border-color: var(--border);
+      color: var(--ink);
+    }
+
+    .btn-secondary:hover {
+      background: #334155;
+    }
+
+    .btn-purple {
+      background: #7c3aed;
+      color: #fff;
+    }
+
+    .btn-purple:hover {
+      background: #6d28d9;
+    }
+
+    .btn-danger {
+      background: #991b1b;
+      color: #fecaca;
+    }
+
+    .btn-danger:hover {
+      background: #b91c1c;
+    }
+
+    .legend-box {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .legend-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .guide-tip {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 13px;
+      color: #fde68a;
+      margin-bottom: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-block">
+        <div class="brand-icon">🎯</div>
+        <div>
+          <h1>Robo-Sniper: Tactical Code Mission</h1>
+          <p>เกมฝึกตรรกะการเขียนโปรแกรม + Hybrid Level Studio สำหรับน้องวัย 7 ขวบ</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <span class="rank-badge" id="total-stars-badge">⭐ ดาวสะสม: 0 / 24</span>
+        <button type="button" class="btn-icon" id="btn-sound-toggle">🔊 เสียง: เปิด</button>
+        <button type="button" class="btn-icon" id="btn-speed-toggle">⚡ ความเร็ว: ปกติ</button>
+        <button type="button" class="btn-icon" id="btn-toggle-studio">🛠️ Level Studio (สร้างด่าน)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- Mission Selector Strip -->
+    <div class="mission-strip" id="mission-strip" aria-label="เลือกด่านภารกิจ"></div>
+
+    <div class="workspace-grid">
+      <!-- Left: Tactical Arena & HUD -->
+      <section class="panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+          <div>
+            <h2 id="mission-title" style="font-size:18px; margin-bottom:2px; color:#fff;">ด่าน 1: ซ้อมยิงแนวตรง</h2>
+            <span id="mission-par" style="font-size:12.5px; color:var(--muted); font-family:var(--font-heading);">เป้าหมายความประหยัด (Par): ≤ 4 คำสั่ง</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span id="mission-stars-display" style="font-size:18px;">☆☆☆</span>
+            <button type="button" id="btn-delete-user-level" class="btn btn-danger" style="padding:4px 10px; font-size:12px; display:none;">🗑️ ลบด่านนี้</button>
+          </div>
+        </div>
+
+        <!-- Tactical HUD -->
+        <div class="tactical-hud">
+          <div class="hud-stat">
+            <span class="hud-label">🔫 ปืน (Weapon)</span>
+            <span class="hud-val" id="hud-weapon">ไม่มี</span>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-label">🟨 กระสุน (Ammo)</span>
+            <span class="hud-val" id="hud-ammo">0</span>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-label">💣 ระเบิด (Bomb)</span>
+            <span class="hud-val" id="hud-bomb">0</span>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-label">🎯 แนวเล็ง (LOS)</span>
+            <span class="hud-val" id="hud-los">ไม่ตรง</span>
+          </div>
+        </div>
+
+        <!-- 6x6 Arena Grid -->
+        <div class="arena-grid" id="arena-grid" aria-label="แผนที่ภารกิจ Robo-Sniper"></div>
+
+        <!-- Tactical Radio Box -->
+        <div id="radio-box" class="radio-box">
+          <span id="radio-text">📻 วิทยุสื่อสาร: กดปุ่มคำสั่งด้านขวาเพื่อวางแผนภารกิจ!</span>
+          <button type="button" id="btn-next-level" class="btn btn-primary" style="padding:6px 12px; font-size:12.5px; display:none;">➡️ ด่านถัดไป</button>
+        </div>
+      </section>
+
+      <!-- Right: Swaps cleanly between PLAY/TEST Mode and STUDIO EDIT Mode -->
+      <section class="panel">
+
+        <!-- VIEW A: PLAY / TEST MODE (Algorithm Builder) -->
+        <div id="view-play" class="right-view active">
+          <!-- Shown only when testing a custom draft -->
+          <div id="test-mode-banner" class="test-mode-banner">
+            <span class="heading-font" style="font-size:13px; color:#ddd6fe;">🧪 <strong>กำลังทดสอบด่านที่สร้างเอง</strong></span>
+            <div style="display:flex; gap:6px;">
+              <button type="button" id="btn-back-to-studio" class="btn btn-secondary" style="padding:5px 10px; font-size:12px;">⬅️ กลับไปแก้ไข</button>
+              <button type="button" id="btn-save-from-test" class="btn btn-purple" style="padding:5px 10px; font-size:12px;">💾 บันทึกเป็นด่านใหม่</button>
+            </div>
+          </div>
+
+          <div class="guide-tip">
+            <strong>💡 กติกา 3 ขั้นตอน:</strong> 1) เก็บ 🔫 ปืน + 🟨 กระสุน (+ 💣 ระเบิดถ้ามีกำแพงอิฐ) 2) พังกำแพง 🧱 ด้วยระเบิด 3) เดินเข้า<strong>แนวเส้นตรง</strong>เดียวกับบอส 👾 แล้วกด <strong>🎯 ยิงสไนเปอร์</strong>!
+          </div>
+
+          <h3 style="margin-bottom:8px; font-size:17px;">แผงคำสั่งยุทธวิธี (Algorithm Builder)</h3>
+          <div class="cmd-palette">
+            <button type="button" class="cmd-btn" data-cmd="UP">⬆️ เดินขึ้น</button>
+            <button type="button" class="cmd-btn" data-cmd="DOWN">⬇️ เดินลง</button>
+            <button type="button" class="cmd-btn" data-cmd="LEFT">⬅️ เดินซ้าย</button>
+            <button type="button" class="cmd-btn" data-cmd="RIGHT">➡️ เดินขวา</button>
+            <button type="button" class="cmd-btn tactical" data-cmd="BREACH">💣 ขว้างระเบิดพังกำแพง</button>
+            <button type="button" class="cmd-btn tactical" data-cmd="SNIPE">🎯 ล็อกเป้ายิงสไนเปอร์</button>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <label class="heading-font" style="font-size:13.5px; font-weight:600;">
+              คิวคำสั่งของน้อง (<span id="cmd-count-label">0</span> คำสั่ง)
+            </label>
+            <span style="font-size:12px; color:var(--muted);">คลิกที่คำสั่งในคิวเพื่อลบทิ้งได้</span>
+          </div>
+
+          <div class="cmd-queue-box" id="cmd-queue-box">
+            <span style="color:var(--muted); font-size:13.5px;">ยังไม่มีคำสั่ง — กดปุ่มคำสั่งด้านบนได้เลย!</span>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="btn-run">▶️ รันภารกิจ (Run)</button>
+            <button type="button" class="btn btn-secondary" id="btn-step">⏭️ ทีละก้าว (Step)</button>
+            <button type="button" class="btn btn-secondary" id="btn-hint">💡 คำใบ้</button>
+            <button type="button" class="btn btn-secondary" id="btn-undo">⏪ ลบตัวท้าย</button>
+            <button type="button" class="btn btn-secondary" id="btn-reset">🔄 รีเซ็ต</button>
+          </div>
+
+          <div class="legend-box">
+            <strong class="heading-font" style="color:#e2e8f0;">คำอธิบายสัญลักษณ์ในแผนที่:</strong>
+            <div class="legend-grid">
+              <div>🤖 สไนเปอร์ (ตัวเรา)</div>
+              <div>👾 บอสโดรน (เป้าหมาย)</div>
+              <div>🔫 ปืนสไนเปอร์</div>
+              <div>🟨 กล่องกระสุน (+1)</div>
+              <div>💣 ระเบิดเจาะเกราะ (+1)</div>
+              <div>🧱 กำแพงอิฐ (ระเบิดพังได้)</div>
+              <div>🪨 กำแพงเหล็ก (พังไม่ได้)</div>
+              <div>🚨 เรดาร์เลเซอร์ (ห้ามเหยียบ)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW B: STUDIO EDIT MODE (Replaces Algorithm Builder so it's 100% clear) -->
+        <div id="view-studio" class="right-view">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+            <h3 style="margin:0; font-size:17px; color:#ddd6fe;">🛠️ Level Studio (ออกแบบด่านใหม่)</h3>
+            <div style="display:flex; gap:6px;">
+              <button type="button" id="btn-clear-custom" class="btn btn-secondary" style="padding:6px 10px; font-size:12px;">🧹 ล้างกระดาน</button>
+              <button type="button" id="btn-exit-studio" class="btn btn-secondary" style="padding:6px 10px; font-size:12px;">✖️ ปิด Studio</button>
+            </div>
+          </div>
+
+          <div class="studio-row">
+            <div>
+              <label class="studio-label" for="studio-name">ชื่อด่านใหม่</label>
+              <input type="text" id="studio-name" class="studio-input" placeholder="เช่น ด่านลับสไนเปอร์" value="ด่านสร้างเอง">
+            </div>
+            <div>
+              <label class="studio-label" for="studio-par">เป้าหมาย (Par)</label>
+              <input type="number" id="studio-par" class="studio-input" min="1" max="30" value="8">
+            </div>
+          </div>
+
+          <label class="studio-label">เลือกไอเทม แล้วจิ้มลงบนตาราง 6x6 ด้านซ้าย:</label>
+          <div class="map-tool-grid" id="map-tool-grid">
+            <button type="button" class="map-tool-btn active" data-tool="START">🤖 จุดเกิด</button>
+            <button type="button" class="map-tool-btn" data-tool="BOSS">👾 บอส</button>
+            <button type="button" class="map-tool-btn" data-tool="GUN">🔫 ปืน</button>
+            <button type="button" class="map-tool-btn" data-tool="AMMO">🟨 กระสุน</button>
+            <button type="button" class="map-tool-btn" data-tool="BOMB">💣 ระเบิด</button>
+            <button type="button" class="map-tool-btn" data-tool="BRICK">🧱 กำแพงอิฐ</button>
+            <button type="button" class="map-tool-btn" data-tool="STEEL">🪨 เหล็ก</button>
+            <button type="button" class="map-tool-btn" data-tool="LASER">🚨 เรดาร์</button>
+            <button type="button" class="map-tool-btn" data-tool="EMPTY">🧹 ลบช่อง</button>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" id="btn-test-custom" class="btn btn-primary">🧪 ทดสอบเล่นด่านนี้</button>
+            <button type="button" id="btn-save-new-level" class="btn btn-purple">💾 บันทึกเพิ่มเป็นด่านใหม่</button>
+          </div>
+
+          <!-- Mission Code & JSON Import/Export -->
+          <div class="studio-io-box">
+            <label class="studio-label" for="mission-code-input">รหัสลับภารกิจ (Mission Code) / JSON สำหรับส่งข้ามเครื่อง:</label>
+            <input type="text" id="mission-code-input" class="code-share-input" placeholder="วางรหัสลับภารกิจ หรือ JSON ที่นี่เพื่อนำเข้าด่าน...">
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              <button type="button" id="btn-gen-code" class="btn btn-secondary" style="padding:7px 11px; font-size:12.5px;">🔑 สร้าง &amp; คัดลอกรหัส</button>
+              <button type="button" id="btn-load-code" class="btn btn-secondary" style="padding:7px 11px; font-size:12.5px;">📥 นำเข้าจากรหัส</button>
+              <button type="button" id="btn-export-json" class="btn btn-secondary" style="padding:7px 11px; font-size:12.5px;">📤 Export .JSON</button>
+              <label class="btn btn-secondary" style="padding:7px 11px; font-size:12.5px; display:inline-flex; align-items:center;">
+                📂 Import .JSON <input type="file" id="file-import-json" accept=".json" style="display:none;">
+              </label>
+            </div>
+          </div>
+        </div>
+
+      </section>
+    </div>
+
+  </main>
+
+  <script>
+    // ==========================================
+    // AUDIO SYNTHESIZER (WEB AUDIO API)
+    // ==========================================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function playTone(freq, duration, type = 'sine', gainVal = 0.08) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    const sfx = {
+      click: () => playTone(520, 0.06, 'sine', 0.05),
+      step: () => playTone(320, 0.07, 'triangle', 0.05),
+      loot: () => { playTone(587, 0.09, 'sine', 0.08); setTimeout(() => playTone(880, 0.12, 'sine', 0.08), 80); },
+      boom: () => playTone(110, 0.25, 'sawtooth', 0.12),
+      snipe: () => { playTone(980, 0.08, 'square', 0.08); setTimeout(() => playTone(440, 0.18, 'sawtooth', 0.09), 70); },
+      win: () => { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.16, 'triangle', 0.09), i * 110)); },
+      bug: () => playTone(180, 0.22, 'sawtooth', 0.09)
+    };
+
+    // ==========================================
+    // BUILT-IN CAMPAIGN LEVELS (8 MISSIONS)
+    // ==========================================
+    const GRID_SIZE = 6;
+    const BUILTIN_LEVELS = [
+      {
+        name: "ด่าน 1: ซ้อมยิงแนวตรง",
+        par: 4,
+        initWeapon: true, initAmmo: 1, initBomb: 0,
+        start: { r: 4, c: 1 }, boss: { r: 1, c: 4 },
+        items: [ { r: 2, c: 2, type: 'STEEL' }, { r: 3, c: 2, type: 'STEEL' } ],
+        briefing: "ปืนและกระสุนพร้อมแล้ว! เดินเข้าแนวเส้นตรงเดียวกับบอส 👾 แล้วกดยิง 🎯",
+        hint: "ลองเดินขึ้น 3 ครั้ง ไปที่แถวบนสุดแนวเดียวกับบอส 👾 แล้วกดปุ่ม 🎯 ล็อกเป้ายิงสไนเปอร์!"
+      },
+      {
+        name: "ด่าน 2: เตรียมปืนและกระสุน",
+        par: 8,
+        initWeapon: false, initAmmo: 0, initBomb: 0,
+        start: { r: 5, c: 0 }, boss: { r: 0, c: 5 },
+        items: [
+          { r: 5, c: 2, type: 'GUN' },
+          { r: 3, c: 2, type: 'AMMO' },
+          { r: 2, c: 3, type: 'STEEL' }, { r: 2, c: 4, type: 'STEEL' }
+        ],
+        briefing: "ยังไม่มีปืนและกระสุน! เดินเก็บ 🔫 และ 🟨 ก่อน แล้วค่อยเข้าแนวเล็งยิงบอส 👾",
+        hint: "เดินขวา 2 ก้าวเก็บ 🔫 -> เดินขึ้น 2 ก้าวเก็บ 🟨 -> เดินขึ้นอีก 3 ก้าวให้ตรงแถวบอส แล้วยิง 🎯!"
+      },
+      {
+        name: "ด่าน 3: หลบเรดาร์เลเซอร์",
+        par: 6,
+        initWeapon: false, initAmmo: 0, initBomb: 0,
+        start: { r: 5, c: 1 }, boss: { r: 0, c: 4 },
+        items: [
+          { r: 3, c: 1, type: 'GUN' },
+          { r: 3, c: 4, type: 'AMMO' },
+          { r: 4, c: 2, type: 'LASER' }, { r: 2, c: 2, type: 'LASER' },
+          { r: 1, c: 3, type: 'STEEL' }
+        ],
+        briefing: "ระวังเรดาร์สีแดง 🚨! เดินอ้อมไปเก็บ 🔫 และ 🟨 แล้วเล็งยิงบอส 👾 จากแนวเส้นตรง",
+        hint: "เดินขึ้น 2 ก้าวเก็บ 🔫 -> เดินขวา 3 ก้าวเก็บ 🟨 จะตรงกับบอสพอดี กดยิง 🎯 ได้เลย!"
+      },
+      {
+        name: "ด่าน 4: ระเบิดพังกำแพง",
+        par: 7,
+        initWeapon: true, initAmmo: 1, initBomb: 0,
+        start: { r: 4, c: 1 }, boss: { r: 1, c: 5 },
+        items: [
+          { r: 4, c: 3, type: 'BOMB' },
+          { r: 1, c: 4, type: 'BRICK' },
+          { r: 0, c: 4, type: 'STEEL' }, { r: 0, c: 5, type: 'STEEL' },
+          { r: 2, c: 4, type: 'STEEL' }, { r: 2, c: 5, type: 'STEEL' }
+        ],
+        briefing: "บอส 👾 หลบหลังกำแพงอิฐ 🧱! เก็บระเบิด 💣 แล้วเดินไปชิดกำแพงกดขว้างระเบิดเปิดทางก่อนยิง",
+        hint: "เดินขวา 2 ก้าวเก็บ 💣 -> เดินขึ้น 3 ก้าวไปยืนติดกำแพง 🧱 -> กด 💣 พังกำแพง -> กด 🎯 ยิง!"
+      },
+      {
+        name: "ด่าน 5: ระเบิดเปิดทางสองชั้น",
+        par: 11,
+        initWeapon: true, initAmmo: 1, initBomb: 1,
+        start: { r: 5, c: 0 }, boss: { r: 0, c: 5 },
+        items: [
+          { r: 3, c: 0, type: 'BOMB' },
+          { r: 3, c: 1, type: 'BRICK' },
+          { r: 0, c: 4, type: 'BRICK' },
+          { r: 4, c: 1, type: 'STEEL' }, { r: 2, c: 1, type: 'STEEL' },
+          { r: 1, c: 4, type: 'STEEL' }, { r: 1, c: 5, type: 'STEEL' }
+        ],
+        briefing: "มีกำแพงอิฐ 2 จุด! ใช้ระเบิดที่มี 1 ลูก + เก็บเพิ่มอีก 1 ลูก 💣 เพื่อเปิดทางและยิงบอส",
+        hint: "เดินขึ้น 2 ก้าวเก็บ 💣 -> กด 💣 พังกำแพงแรก -> เดินขวา 1, ขึ้น 3, ขวา 2 ไปหน้ากำแพงบน -> กด 💣 -> กด 🎯!"
+      },
+      {
+        name: "ด่าน 6: คลังแสงกลางดงเรดาร์",
+        par: 10,
+        initWeapon: false, initAmmo: 0, initBomb: 0,
+        start: { r: 5, c: 5 }, boss: { r: 0, c: 0 },
+        items: [
+          { r: 5, c: 2, type: 'GUN' },
+          { r: 3, c: 2, type: 'BOMB' },
+          { r: 3, c: 0, type: 'AMMO' },
+          { r: 1, c: 0, type: 'BRICK' },
+          { r: 4, c: 4, type: 'LASER' }, { r: 4, c: 3, type: 'LASER' },
+          { r: 2, c: 1, type: 'LASER' }, { r: 2, c: 2, type: 'LASER' },
+          { r: 0, c: 1, type: 'STEEL' }, { r: 1, c: 1, type: 'STEEL' }
+        ],
+        briefing: "ลุยดงเรดาร์! เก็บ 🔫 -> 💣 -> 🟨 แล้วพังกำแพง 🧱 หน้าบอส 👾 เพื่อปิดเกม",
+        hint: "ซ้าย 3 เก็บ 🔫 -> ขึ้น 2 เก็บ 💣 -> ซ้าย 2 เก็บ 🟨 -> ขึ้น 1 -> กด 💣 พังกำแพง -> กด 🎯 ยิง!"
+      },
+      {
+        name: "ด่าน 7: สไนเปอร์จอมประหยัด",
+        par: 8,
+        initWeapon: false, initAmmo: 0, initBomb: 0,
+        start: { r: 2, c: 0 }, boss: { r: 2, c: 5 },
+        items: [
+          { r: 0, c: 1, type: 'GUN' },
+          { r: 0, c: 3, type: 'AMMO' },
+          { r: 1, c: 2, type: 'STEEL' }, { r: 2, c: 2, type: 'STEEL' }, { r: 3, c: 2, type: 'STEEL' }
+        ],
+        briefing: "กำแพงเหล็ก 🪨 ขวางอยู่! หาเส้นทางที่สั้นที่สุดเพื่อเก็บ 🔫 และ 🟨 แล้วยิงบอส 👾",
+        hint: "เดินขึ้น 2, ขวา 1 เก็บ 🔫 -> ขวา 2 เก็บ 🟨 -> ลง 2 ให้ตรงแถวบอส -> กด 🎯 ยิง!"
+      },
+      {
+        name: "ด่าน 8: โค่นบอสใหญ่ (Master)",
+        par: 10,
+        initWeapon: false, initAmmo: 0, initBomb: 0,
+        start: { r: 5, c: 0 }, boss: { r: 0, c: 5 },
+        items: [
+          { r: 5, c: 2, type: 'GUN' },
+          { r: 3, c: 2, type: 'BOMB' },
+          { r: 2, c: 5, type: 'AMMO' },
+          { r: 1, c: 5, type: 'BRICK' },
+          { r: 0, c: 4, type: 'STEEL' }, { r: 1, c: 4, type: 'STEEL' }, { r: 2, c: 4, type: 'STEEL' },
+          { r: 4, c: 3, type: 'LASER' }, { r: 3, c: 3, type: 'LASER' }
+        ],
+        briefing: "ภารกิจสุดท้าย! เก็บ 🔫 + 💣 อ้อมเรดาร์ 🚨 ไปเก็บ 🟨 พังกำแพง 🧱 แล้วซุ่มยิงบอส 👾!",
+        hint: "ขวา 2 (🔫) -> ขึ้น 2 (💣) -> ขึ้น 1 -> ขวา 3 (🟨) -> กด 💣 พังกำแพงบนหัว -> กด 🎯 ยิง!"
+      }
+    ];
+
+    // ==========================================
+    // STATE MACHINE: 'PLAY' | 'STUDIO_EDIT' | 'STUDIO_TEST'
+    // ==========================================
+    let appMode = 'PLAY';
+    let activeLevelIdx = 0;
+    let lastPlayLevelIdx = 0;
+
+    let userLevels = [];
+    let levelStars = {};
+    try {
+      const savedStars = localStorage.getItem('robo_sniper_stars_v2');
+      if (savedStars) levelStars = JSON.parse(savedStars);
+      const savedUserLvls = localStorage.getItem('robo_sniper_user_levels_v1');
+      if (savedUserLvls) userLevels = JSON.parse(savedUserLvls);
+    } catch (e) {}
+
+    function saveUserLevels() {
+      try { localStorage.setItem('robo_sniper_user_levels_v1', JSON.stringify(userLevels)); } catch (e) {}
+    }
+
+    function getAllLevels() {
+      return [...BUILTIN_LEVELS, ...userLevels];
+    }
+
+    let studioDraft = {
+      name: "ด่านสร้างเอง",
+      par: 8,
+      start: { r: 5, c: 0 }, boss: { r: 0, c: 5 },
+      items: [
+        { r: 4, c: 1, type: 'GUN' },
+        { r: 3, c: 2, type: 'AMMO' },
+        { r: 4, c: 3, type: 'BOMB' },
+        { r: 0, c: 4, type: 'BRICK' }
+      ],
+      briefing: "ด่านที่กำลังสร้าง! วางแผนเก็บอาวุธและจัดการบอส 👾 ให้สำเร็จ!",
+      hint: "ลองเช็กว่ามีปืน 🔫 และกระสุน 🟨 ครบหรือยัง ก่อนเข้าแนวเล็งยิงบอส 👾!"
+    };
+
+    let sniperState = {};
+    let cmdQueue = [];
+    let isRunning = false;
+    let stepPointer = 0;
+    let beamCells = [];
+    let explosionCells = [];
+    let selectedMapTool = 'START';
+    let stepDelayMs = 430;
+
+    // DOM Refs
+    const missionStripEl = document.getElementById('mission-strip');
+    const missionTitleEl = document.getElementById('mission-title');
+    const missionParEl = document.getElementById('mission-par');
+    const missionStarsDisplayEl = document.getElementById('mission-stars-display');
+    const totalStarsBadgeEl = document.getElementById('total-stars-badge');
+    const btnDeleteUserLevel = document.getElementById('btn-delete-user-level');
+    const arenaGridEl = document.getElementById('arena-grid');
+    const cmdQueueBoxEl = document.getElementById('cmd-queue-box');
+    const cmdCountLabelEl = document.getElementById('cmd-count-label');
+    const radioBoxEl = document.getElementById('radio-box');
+    const radioTextEl = document.getElementById('radio-text');
+    const btnNextLevel = document.getElementById('btn-next-level');
+    const hudWeaponEl = document.getElementById('hud-weapon');
+    const hudAmmoEl = document.getElementById('hud-ammo');
+    const hudBombEl = document.getElementById('hud-bomb');
+    const hudLosEl = document.getElementById('hud-los');
+
+    const viewPlayEl = document.getElementById('view-play');
+    const viewStudioEl = document.getElementById('view-studio');
+    const testModeBannerEl = document.getElementById('test-mode-banner');
+    const btnToggleStudio = document.getElementById('btn-toggle-studio');
+    const studioNameInput = document.getElementById('studio-name');
+    const studioParInput = document.getElementById('studio-par');
+    const missionCodeInput = document.getElementById('mission-code-input');
+
+    function getCurrentConfig() {
+      if (appMode === 'STUDIO_EDIT' || appMode === 'STUDIO_TEST') return studioDraft;
+      const all = getAllLevels();
+      return all[activeLevelIdx] || all[0];
+    }
+
+    function syncModeViews() {
+      const inEdit = appMode === 'STUDIO_EDIT';
+      const inTest = appMode === 'STUDIO_TEST';
+
+      viewPlayEl.classList.toggle('active', !inEdit);
+      viewStudioEl.classList.toggle('active', inEdit);
+      testModeBannerEl.classList.toggle('active', inTest);
+      btnToggleStudio.classList.toggle('active-studio', inEdit || inTest);
+      btnToggleStudio.textContent = (inEdit || inTest) ? '🎮 กลับสู่โหมดเล่นด่าน' : '🛠️ Level Studio (สร้างด่าน)';
+    }
+
+    function renderMissionStrip() {
+      const all = getAllLevels();
+      let totalStars = 0;
+      all.forEach((_, idx) => { totalStars += (levelStars[idx] || 0); });
+      totalStarsBadgeEl.textContent = `⭐ ดาวสะสม: ${totalStars} / ${all.length * 3}`;
+
+      let html = all.map((lvl, idx) => {
+        const stars = levelStars[idx] || 0;
+        const isUser = idx >= BUILTIN_LEVELS.length;
+        const isActive = appMode === 'PLAY' && activeLevelIdx === idx;
+        const cls = `mission-pill ${isActive ? 'active' : ''} ${stars > 0 ? 'cleared' : ''} ${isUser ? 'user-level' : ''}`;
+        const starStr = stars > 0 ? ` ${'⭐'.repeat(stars)}` : '';
+        return `<button type="button" class="${cls}" data-lvl="${idx}">ด่าน ${idx + 1}${isUser ? ' ✨' : ''}${starStr}</button>`;
+      }).join('');
+
+      if (appMode === 'STUDIO_EDIT' || appMode === 'STUDIO_TEST') {
+        html += `<span class="mission-pill studio-pill">${appMode === 'STUDIO_EDIT' ? '🛠️ กำลังออกแบบด่าน' : '🧪 กำลังทดสอบด่าน'}</span>`;
+      }
+
+      missionStripEl.innerHTML = html;
+
+      missionStripEl.querySelectorAll('.mission-pill[data-lvl]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (isRunning) return;
+          sfx.click();
+          appMode = 'PLAY';
+          activeLevelIdx = Number(btn.dataset.lvl);
+          lastPlayLevelIdx = activeLevelIdx;
+          syncModeViews();
+          resetSimulation(false);
+          renderMissionStrip();
+        });
+      });
+    }
+
+    function setRadio(type, text, showNextBtn = false) {
+      radioBoxEl.className = 'radio-box' + (type === 'success' ? ' success' : type === 'error' ? ' error' : '');
+      radioTextEl.textContent = text;
+      const all = getAllLevels();
+      const hasNext = appMode === 'PLAY' && activeLevelIdx < all.length - 1;
+      btnNextLevel.style.display = (showNextBtn && hasNext) ? 'inline-block' : 'none';
+    }
+
+    function checkLineOfSight(r1, c1, r2, c2, items) {
+      if (r1 !== r2 && c1 !== c2) return { aligned: false, clear: false, cells: [], blocker: null };
+      const cells = [];
+      const dr = r2 === r1 ? 0 : (r2 > r1 ? 1 : -1);
+      const dc = c2 === c1 ? 0 : (c2 > c1 ? 1 : -1);
+      let cr = r1 + dr;
+      let cc = c1 + dc;
+      while (cr !== r2 || cc !== c2) {
+        cells.push({ r: cr, c: cc });
+        const blocking = items.find(it => it.r === cr && it.c === cc && (it.type === 'BRICK' || it.type === 'STEEL' || it.type === 'LASER'));
+        if (blocking) return { aligned: true, clear: false, cells, blocker: blocking.type };
+        cr += dr;
+        cc += dc;
+      }
+      return { aligned: true, clear: true, cells, blocker: null };
+    }
+
+    function resetSimulation(keepQueue = false) {
+      const cfg = getCurrentConfig();
+      const hasGunOnMap = cfg.items.some(it => it.type === 'GUN');
+      const hasAmmoOnMap = cfg.items.some(it => it.type === 'AMMO');
+
+      const isCustom = (appMode !== 'PLAY') || (activeLevelIdx >= BUILTIN_LEVELS.length);
+
+      sniperState = {
+        r: cfg.start.r,
+        c: cfg.start.c,
+        bossAlive: true,
+        boss: { ...cfg.boss },
+        weapon: isCustom ? !hasGunOnMap : cfg.initWeapon,
+        ammo: isCustom ? (hasAmmoOnMap ? 0 : 1) : cfg.initAmmo,
+        bomb: isCustom ? 0 : (cfg.initBomb || 0),
+        items: cfg.items.map(it => ({ ...it }))
+      };
+
+      if (!keepQueue) cmdQueue = [];
+      isRunning = false;
+      stepPointer = 0;
+      beamCells = [];
+      explosionCells = [];
+
+      missionTitleEl.textContent = cfg.name;
+      missionParEl.textContent = `เป้าหมายความประหยัด (Par): ≤ ${cfg.par || 8} คำสั่ง เพื่อรับ 3 ดาว ⭐`;
+
+      const isUserLevel = appMode === 'PLAY' && activeLevelIdx >= BUILTIN_LEVELS.length;
+      btnDeleteUserLevel.style.display = isUserLevel ? 'inline-block' : 'none';
+
+      if (appMode !== 'PLAY') {
+        missionStarsDisplayEl.textContent = appMode === 'STUDIO_EDIT' ? '🛠️' : '🧪';
+      } else {
+        const earned = levelStars[activeLevelIdx] || 0;
+        missionStarsDisplayEl.textContent = '⭐'.repeat(earned) + '☆'.repeat(3 - earned);
+      }
+
+      renderGrid();
+      renderHUD();
+      renderCmdQueue(-1);
+
+      if (appMode === 'STUDIO_EDIT') {
+        setRadio('info', '🛠️ โหมดออกแบบ: เลือกไอเทมด้านขวาแล้วจิ้มวางบนตาราง 6x6 ได้เลย!');
+      } else {
+        setRadio('info', `📻 วิทยุสื่อสาร: ${cfg.briefing || 'วางแผนคำสั่งเพื่อจัดการบอสโดรน 👾!'}`);
+      }
+    }
+
+    function renderHUD() {
+      hudWeaponEl.textContent = sniperState.weapon ? 'พร้อมยิง' : 'ไม่มี';
+      hudWeaponEl.className = 'hud-val ' + (sniperState.weapon ? 'ready' : 'empty');
+
+      hudAmmoEl.textContent = sniperState.ammo;
+      hudAmmoEl.className = 'hud-val ' + (sniperState.ammo > 0 ? 'ready' : 'empty');
+
+      hudBombEl.textContent = sniperState.bomb;
+      hudBombEl.className = 'hud-val ' + (sniperState.bomb > 0 ? 'ready' : '');
+
+      if (!sniperState.bossAlive) {
+        hudLosEl.textContent = 'สำเร็จ!';
+        hudLosEl.className = 'hud-val ready';
+        return;
+      }
+      const los = checkLineOfSight(sniperState.r, sniperState.c, sniperState.boss.r, sniperState.boss.c, sniperState.items);
+      if (!los.aligned) {
+        hudLosEl.textContent = 'ไม่ตรงแนว';
+        hudLosEl.className = 'hud-val';
+      } else if (!los.clear) {
+        hudLosEl.textContent = 'ถูกขวาง!';
+        hudLosEl.className = 'hud-val empty';
+      } else {
+        hudLosEl.textContent = 'ล็อกเป้า!';
+        hudLosEl.className = 'hud-val ready';
+      }
+    }
+
+    function renderGrid() {
+      arenaGridEl.innerHTML = '';
+      const iconMap = { GUN: '🔫', AMMO: '🟨', BOMB: '💣', BRICK: '🧱', STEEL: '🪨', LASER: '🚨' };
+      const los = sniperState.bossAlive
+        ? checkLineOfSight(sniperState.r, sniperState.c, sniperState.boss.r, sniperState.boss.c, sniperState.items)
+        : { aligned: false, clear: false, cells: [] };
+
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          const cell = document.createElement('div');
+          cell.className = 'grid-cell' + (appMode === 'STUDIO_EDIT' ? ' editable' : '');
+
+          if (beamCells.some(b => b.r === r && b.c === c)) {
+            cell.classList.add('sniper-beam');
+          } else if (los.clear && los.cells.some(b => b.r === r && b.c === c)) {
+            cell.classList.add('los-guide');
+          }
+
+          if (explosionCells.some(e => e.r === r && e.c === c)) {
+            cell.classList.add('explosion-flash');
+          }
+
+          const isSniper = sniperState.r === r && sniperState.c === c;
+          const isBoss = sniperState.boss.r === r && sniperState.boss.c === c;
+          const item = sniperState.items.find(it => it.r === r && it.c === c);
+
+          if (isSniper) {
+            cell.classList.add('sniper-here');
+            cell.textContent = '🤖';
+          } else if (isBoss) {
+            cell.classList.add('boss');
+            cell.textContent = sniperState.bossAlive ? '👾' : '💥';
+          } else if (item) {
+            if (item.type === 'STEEL') cell.classList.add('steel');
+            if (item.type === 'BRICK') cell.classList.add('brick');
+            if (item.type === 'LASER') cell.classList.add('laser');
+            cell.textContent = iconMap[item.type] || '';
+          }
+
+          if (appMode === 'STUDIO_EDIT') {
+            cell.addEventListener('click', () => handleStudioGridClick(r, c));
+          }
+          arenaGridEl.appendChild(cell);
+        }
+      }
+    }
+
+    function handleStudioGridClick(r, c) {
+      sfx.click();
+      if (selectedMapTool === 'START') {
+        if (studioDraft.boss.r === r && studioDraft.boss.c === c) return;
+        studioDraft.start = { r, c };
+        studioDraft.items = studioDraft.items.filter(it => !(it.r === r && it.c === c));
+      } else if (selectedMapTool === 'BOSS') {
+        if (studioDraft.start.r === r && studioDraft.start.c === c) return;
+        studioDraft.boss = { r, c };
+        studioDraft.items = studioDraft.items.filter(it => !(it.r === r && it.c === c));
+      } else {
+        if ((studioDraft.start.r === r && studioDraft.start.c === c) ||
+            (studioDraft.boss.r === r && studioDraft.boss.c === c)) return;
+        studioDraft.items = studioDraft.items.filter(it => !(it.r === r && it.c === c));
+        if (selectedMapTool !== 'EMPTY') {
+          studioDraft.items.push({ r, c, type: selectedMapTool });
+        }
+      }
+      resetSimulation(false);
+    }
+
+    function renderCmdQueue(activeIdx) {
+      cmdCountLabelEl.textContent = cmdQueue.length;
+      if (cmdQueue.length === 0) {
+        cmdQueueBoxEl.innerHTML = '<span style="color:var(--muted); font-size:13.5px;">ยังไม่มีคำสั่ง — กดปุ่มคำสั่งด้านบนได้เลย!</span>';
+        return;
+      }
+      const labels = {
+        UP: '⬆️ ขึ้น', DOWN: '⬇️ ลง', LEFT: '⬅️ ซ้าย', RIGHT: '➡️ ขวา',
+        BREACH: '💣 พังกำแพง', SNIPE: '🎯 ยิง'
+      };
+      cmdQueueBoxEl.innerHTML = cmdQueue.map((cmd, i) => `
+        <button type="button" class="cmd-chip ${i === activeIdx ? 'active-step' : ''}" data-idx="${i}" title="คลิกเพื่อลบคำสั่งนี้">
+          ${i + 1}. ${labels[cmd]}
+        </button>
+      `).join('');
+
+      cmdQueueBoxEl.querySelectorAll('.cmd-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          if (isRunning) return;
+          sfx.click();
+          cmdQueue.splice(Number(chip.dataset.idx), 1);
+          resetSimulation(true);
+        });
+      });
+    }
+
+    function executeSingleCommand(cmd, stepNumber) {
+      explosionCells = [];
+      if (!sniperState.bossAlive) return { ok: true, done: true };
+
+      if (cmd === 'UP' || cmd === 'DOWN' || cmd === 'LEFT' || cmd === 'RIGHT') {
+        let nr = sniperState.r;
+        let nc = sniperState.c;
+        if (cmd === 'UP') nr--;
+        if (cmd === 'DOWN') nr++;
+        if (cmd === 'LEFT') nc--;
+        if (cmd === 'RIGHT') nc++;
+
+        if (nr < 0 || nr >= GRID_SIZE || nc < 0 || nc >= GRID_SIZE) {
+          sfx.bug();
+          return { ok: false, msg: `💥 บั๊กคำสั่งที่ ${stepNumber}: สไนเปอร์เดินตกขอบแผนที่! ลองแก้คำสั่งนี้นะครับ` };
+        }
+        if (nr === sniperState.boss.r && nc === sniperState.boss.c) {
+          sfx.bug();
+          return { ok: false, msg: `⚠️ บั๊กคำสั่งที่ ${stepNumber}: เดินชนบอสโดรน 👾! สไนเปอร์ต้องหยุดเล็งยิงจากระยะไกลนะ` };
+        }
+
+        const itemIdx = sniperState.items.findIndex(it => it.r === nr && it.c === nc);
+        if (itemIdx !== -1) {
+          const it = sniperState.items[itemIdx];
+          if (it.type === 'STEEL') {
+            sfx.bug();
+            return { ok: false, msg: `💥 บั๊กคำสั่งที่ ${stepNumber}: ชนกำแพงเหล็ก 🪨 (พังไม่ได้) ต้องเดินอ้อมครับ` };
+          }
+          if (it.type === 'BRICK') {
+            sfx.bug();
+            return { ok: false, msg: `🧱 บั๊กคำสั่งที่ ${stepNumber}: ติดกำแพงอิฐ! ต้องหยุดหน้ากำแพงแล้วใช้คำสั่ง 💣 พังกำแพงก่อน` };
+          }
+          if (it.type === 'LASER') {
+            sfx.bug();
+            return { ok: false, msg: `🚨 บั๊กคำสั่งที่ ${stepNumber}: โดนเรดาร์เลเซอร์ตรวจจับ! ลองหาเส้นทางอื่นนะ` };
+          }
+          sniperState.r = nr;
+          sniperState.c = nc;
+          sfx.loot();
+          if (it.type === 'GUN') {
+            sniperState.weapon = true;
+            sniperState.items.splice(itemIdx, 1);
+            setRadio('info', `🔫 เก็บปืนสไนเปอร์สำเร็จ! (Weapon = พร้อมยิง)`);
+          } else if (it.type === 'AMMO') {
+            sniperState.ammo += 1;
+            sniperState.items.splice(itemIdx, 1);
+            setRadio('info', `🟨 เก็บกระสุน +1 นัด! (Ammo = ${sniperState.ammo})`);
+          } else if (it.type === 'BOMB') {
+            sniperState.bomb += 1;
+            sniperState.items.splice(itemIdx, 1);
+            setRadio('info', `💣 เก็บระเบิดเจาะเกราะ +1 ลูก! (Bomb = ${sniperState.bomb})`);
+          }
+        } else {
+          sniperState.r = nr;
+          sniperState.c = nc;
+          sfx.step();
+        }
+        return { ok: true, done: false };
+      }
+
+      if (cmd === 'BREACH') {
+        if (sniperState.bomb <= 0) {
+          sfx.bug();
+          return { ok: false, msg: `💥 บั๊กคำสั่งที่ ${stepNumber}: ไม่มีระเบิด (Bomb = 0)! ต้องเดินไปเก็บ 💣 ก่อนครับ` };
+        }
+        const adjOffsets = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+        let breached = false;
+        for (const [dr, dc] of adjOffsets) {
+          const tr = sniperState.r + dr;
+          const tc = sniperState.c + dc;
+          const idx = sniperState.items.findIndex(it => it.r === tr && it.c === tc && it.type === 'BRICK');
+          if (idx !== -1) {
+            sniperState.items.splice(idx, 1);
+            sniperState.bomb -= 1;
+            explosionCells.push({ r: tr, c: tc });
+            breached = true;
+            sfx.boom();
+            setRadio('info', `💥 ตูม! พังกำแพงอิฐ 🧱 สำเร็จ! เปิดแนวเล็งเรียบร้อย`);
+            break;
+          }
+        }
+        if (!breached) {
+          sfx.bug();
+          return { ok: false, msg: `🤔 บั๊กคำสั่งที่ ${stepNumber}: ไม่มีกำแพงอิฐ 🧱 อยู่ติดตัวให้วางระเบิด! ต้องเดินไปชิดกำแพงก่อนนะ` };
+        }
+        return { ok: true, done: false };
+      }
+
+      if (cmd === 'SNIPE') {
+        if (!sniperState.weapon) {
+          sfx.bug();
+          return { ok: false, msg: `🔫 บั๊กคำสั่งที่ ${stepNumber}: ยังไม่มีปืนสไนเปอร์! ต้องเดินไปเก็บ 🔫 ก่อนยิง` };
+        }
+        if (sniperState.ammo <= 0) {
+          sfx.bug();
+          return { ok: false, msg: `🟨 บั๊กคำสั่งที่ ${stepNumber}: กระสุนหมด (Ammo = 0)! ต้องเดินไปเก็บกล่องกระสุน 🟨 ก่อนยิง` };
+        }
+        const los = checkLineOfSight(sniperState.r, sniperState.c, sniperState.boss.r, sniperState.boss.c, sniperState.items);
+        if (!los.aligned) {
+          sfx.bug();
+          return { ok: false, msg: `🎯 บั๊กคำสั่งที่ ${stepNumber}: ไม่ได้อยู่ในแนวเส้นตรงเดียวกับบอส 👾! ลองเดินให้ตรงแถวหรือคอลัมน์เดียวกัน` };
+        }
+        if (!los.clear) {
+          sfx.bug();
+          return { ok: false, msg: `🧱 บั๊กคำสั่งที่ ${stepNumber}: วิถีกระสุนถูกขวาง! ต้องพังกำแพง 🧱 หรือย้ายมุมยิงใหม่` };
+        }
+        sniperState.ammo -= 1;
+        sniperState.bossAlive = false;
+        beamCells = los.cells;
+        sfx.snipe();
+        return { ok: true, done: true };
+      }
+
+      return { ok: true, done: false };
+    }
+
+    function handleMissionWin(usedCommandsCount) {
+      sfx.win();
+      if (appMode === 'STUDIO_TEST') {
+        studioDraft.par = usedCommandsCount;
+        studioParInput.value = usedCommandsCount;
+        missionParEl.textContent = `เป้าหมายความประหยัด (Par): ≤ ${usedCommandsCount} คำสั่ง`;
+        setRadio('success', `🏆 ทดสอบผ่าน! ใช้ไป ${usedCommandsCount} คำสั่ง (ตั้งค่า Par = ${usedCommandsCount} ให้อัตโนมัติแล้ว กดบันทึกด่านได้เลย!)`);
+        return;
+      }
+      const cfg = getCurrentConfig();
+      const par = cfg.par || 8;
+      let stars = 1;
+      if (usedCommandsCount <= par) stars = 3;
+      else if (usedCommandsCount <= par + 3) stars = 2;
+
+      const prev = levelStars[activeLevelIdx] || 0;
+      if (stars > prev) {
+        levelStars[activeLevelIdx] = stars;
+        try { localStorage.setItem('robo_sniper_stars_v2', JSON.stringify(levelStars)); } catch (e) {}
+      }
+      missionStarsDisplayEl.textContent = '⭐'.repeat(Math.max(stars, prev)) + '☆'.repeat(3 - Math.max(stars, prev));
+      renderMissionStrip();
+      setRadio('success', `🏆 MISSION ACCOMPLISHED! จัดการบอสโดรน 👾 สำเร็จ (${usedCommandsCount} คำสั่ง • ได้ ${'⭐'.repeat(stars)})`, true);
+    }
+
+    // ==========================================
+    // STUDIO ACTIONS
+    // ==========================================
+    function saveDraftAsNewLevel() {
+      sfx.loot();
+      const newLevel = {
+        name: studioNameInput.value.trim() || `ด่านพิเศษ ${getAllLevels().length + 1}`,
+        par: Math.max(1, Number(studioParInput.value) || 8),
+        start: { ...studioDraft.start },
+        boss: { ...studioDraft.boss },
+        items: studioDraft.items.map(it => ({ ...it })),
+        briefing: "ด่านใหม่จาก Level Studio! วางแผนเก็บอาวุธและจัดการบอส 👾 ให้สำเร็จ!",
+        hint: "สังเกตไอเทมที่จำเป็น (🔫, 🟨, 💣) แล้วเดินเข้าแนวเส้นตรงเดียวกับบอส 👾 เพื่อยิง!"
+      };
+      userLevels.push(newLevel);
+      saveUserLevels();
+      appMode = 'PLAY';
+      activeLevelIdx = BUILTIN_LEVELS.length + userLevels.length - 1;
+      lastPlayLevelIdx = activeLevelIdx;
+      syncModeViews();
+      resetSimulation(false);
+      renderMissionStrip();
+      setRadio('success', `💾 บันทึก "${newLevel.name}" เป็นด่านที่ ${activeLevelIdx + 1} เรียบร้อยแล้ว!`);
+    }
+
+    function encodeMissionCode(obj) {
+      return btoa(unescape(encodeURIComponent(JSON.stringify(obj))));
+    }
+
+    function decodeMissionCode(str) {
+      const trimmed = str.trim();
+      if (trimmed.startsWith('{')) return JSON.parse(trimmed);
+      return JSON.parse(decodeURIComponent(escape(atob(trimmed))));
+    }
+
+    function validateLevelObj(obj) {
+      return obj && typeof obj.name === 'string' && obj.start && obj.boss && Array.isArray(obj.items);
+    }
+
+    btnToggleStudio.addEventListener('click', () => {
+      if (isRunning) return;
+      sfx.click();
+      if (appMode === 'PLAY') {
+        lastPlayLevelIdx = activeLevelIdx;
+        appMode = 'STUDIO_EDIT';
+        studioNameInput.value = studioDraft.name;
+        studioParInput.value = studioDraft.par;
+      } else {
+        appMode = 'PLAY';
+        activeLevelIdx = lastPlayLevelIdx;
+      }
+      syncModeViews();
+      resetSimulation(false);
+      renderMissionStrip();
+    });
+
+    document.getElementById('btn-exit-studio').addEventListener('click', () => {
+      if (isRunning) return;
+      sfx.click();
+      appMode = 'PLAY';
+      activeLevelIdx = lastPlayLevelIdx;
+      syncModeViews();
+      resetSimulation(false);
+      renderMissionStrip();
+    });
+
+    document.getElementById('btn-test-custom').addEventListener('click', () => {
+      sfx.click();
+      studioDraft.name = studioNameInput.value.trim() || 'ด่านสร้างเอง';
+      studioDraft.par = Math.max(1, Number(studioParInput.value) || 8);
+      appMode = 'STUDIO_TEST';
+      syncModeViews();
+      resetSimulation(false);
+      renderMissionStrip();
+    });
+
+    document.getElementById('btn-back-to-studio').addEventListener('click', () => {
+      if (isRunning) return;
+      sfx.click();
+      appMode = 'STUDIO_EDIT';
+      syncModeViews();
+      resetSimulation(false);
+      renderMissionStrip();
+    });
+
+    document.getElementById('btn-save-new-level').addEventListener('click', saveDraftAsNewLevel);
+    document.getElementById('btn-save-from-test').addEventListener('click', saveDraftAsNewLevel);
+
+    btnDeleteUserLevel.addEventListener('click', () => {
+      if (appMode !== 'PLAY' || activeLevelIdx < BUILTIN_LEVELS.length) return;
+      sfx.click();
+      const uIdx = activeLevelIdx - BUILTIN_LEVELS.length;
+      userLevels.splice(uIdx, 1);
+      delete levelStars[activeLevelIdx];
+      saveUserLevels();
+      try { localStorage.setItem('robo_sniper_stars_v2', JSON.stringify(levelStars)); } catch (e) {}
+      activeLevelIdx = Math.max(0, activeLevelIdx - 1);
+      lastPlayLevelIdx = activeLevelIdx;
+      resetSimulation(false);
+      renderMissionStrip();
+    });
+
+    document.getElementById('btn-clear-custom').addEventListener('click', () => {
+      sfx.click();
+      studioDraft.items = [];
+      resetSimulation(false);
+    });
+
+    document.querySelectorAll('.map-tool-btn[data-tool]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        sfx.click();
+        document.querySelectorAll('.map-tool-btn[data-tool]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedMapTool = btn.dataset.tool;
+      });
+    });
+
+    document.getElementById('btn-gen-code').addEventListener('click', () => {
+      sfx.click();
+      const payload = {
+        name: studioNameInput.value.trim() || 'ด่านพิเศษ',
+        par: Math.max(1, Number(studioParInput.value) || 8),
+        start: studioDraft.start,
+        boss: studioDraft.boss,
+        items: studioDraft.items
+      };
+      const code = encodeMissionCode(payload);
+      missionCodeInput.value = code;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).catch(() => {});
+      }
+      setRadio('info', '🔑 สร้างรหัสลับภารกิจเรียบร้อย! คัดลอกรหัสในช่องไปเปิดเล่นบนเครื่องอื่นได้เลย');
+    });
+
+    document.getElementById('btn-load-code').addEventListener('click', () => {
+      try {
+        const parsed = decodeMissionCode(missionCodeInput.value);
+        if (!validateLevelObj(parsed)) throw new Error('Invalid');
+        studioDraft = {
+          ...studioDraft,
+          name: parsed.name,
+          par: parsed.par || 8,
+          start: parsed.start,
+          boss: parsed.boss,
+          items: parsed.items
+        };
+        studioNameInput.value = studioDraft.name;
+        studioParInput.value = studioDraft.par;
+        sfx.loot();
+        resetSimulation(false);
+        setRadio('success', `📥 โหลดด่าน "${studioDraft.name}" สำเร็จ! กด "ทดสอบเล่น" หรือ "บันทึกเพิ่มเป็นด่านใหม่" ได้เลย`);
+      } catch (e) {
+        sfx.bug();
+        setRadio('error', '⚠️ รหัสลับหรือ JSON ไม่ถูกต้อง กรุณาตรวจสอบอีกครั้งครับ');
+      }
+    });
+
+    document.getElementById('btn-export-json').addEventListener('click', () => {
+      sfx.click();
+      const payload = {
+        name: studioNameInput.value.trim() || 'custom_sniper_level',
+        par: Math.max(1, Number(studioParInput.value) || 8),
+        start: studioDraft.start,
+        boss: studioDraft.boss,
+        items: studioDraft.items
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `robo_sniper_${Date.now()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('file-import-json').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        missionCodeInput.value = ev.target.result;
+        document.getElementById('btn-load-code').click();
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    // ==========================================
+    // COMMAND & DEBUGGER CONTROLS
+    // ==========================================
+    document.querySelectorAll('.cmd-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (isRunning || appMode === 'STUDIO_EDIT') return;
+        if (cmdQueue.length >= 26) return;
+        sfx.click();
+        cmdQueue.push(btn.dataset.cmd);
+        renderCmdQueue(-1);
+      });
+    });
+
+    document.getElementById('btn-undo').addEventListener('click', () => {
+      if (isRunning) return;
+      sfx.click();
+      cmdQueue.pop();
+      resetSimulation(true);
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      sfx.click();
+      resetSimulation(false);
+    });
+
+    document.getElementById('btn-hint').addEventListener('click', () => {
+      sfx.click();
+      const cfg = getCurrentConfig();
+      setRadio('info', `💡 คำใบ้: ${cfg.hint || 'ลองเดินเก็บอาวุธแล้วเข้าแนวตรงเดียวกับบอส 👾 ดูนะ!'}`);
+    });
+
+    btnNextLevel.addEventListener('click', () => {
+      sfx.click();
+      const all = getAllLevels();
+      if (appMode === 'PLAY' && activeLevelIdx < all.length - 1) {
+        activeLevelIdx++;
+        lastPlayLevelIdx = activeLevelIdx;
+        resetSimulation(false);
+        renderMissionStrip();
+      }
+    });
+
+    document.getElementById('btn-sound-toggle').addEventListener('click', (e) => {
+      soundEnabled = !soundEnabled;
+      e.target.textContent = soundEnabled ? '🔊 เสียง: เปิด' : '🔇 เสียง: ปิด';
+      if (soundEnabled) sfx.click();
+    });
+
+    document.getElementById('btn-speed-toggle').addEventListener('click', (e) => {
+      sfx.click();
+      if (stepDelayMs === 430) {
+        stepDelayMs = 200;
+        e.target.textContent = '⚡ ความเร็ว: เร็ว';
+      } else {
+        stepDelayMs = 430;
+        e.target.textContent = '⚡ ความเร็ว: ปกติ';
+      }
+    });
+
+    document.getElementById('btn-run').addEventListener('click', () => {
+      if (isRunning || appMode === 'STUDIO_EDIT') return;
+      if (cmdQueue.length === 0) {
+        sfx.bug();
+        setRadio('error', '⚠️ ยังไม่มีคำสั่งในคิว! กดปุ่มลูกศรหรือปุ่มยุทธวิธีด้านบนก่อนครับ');
+        return;
+      }
+
+      resetSimulation(true);
+      isRunning = true;
+      setRadio('info', '🚀 กำลังปฏิบัติภารกิจตามลำดับโค้ด...');
+
+      let idx = 0;
+      const timer = setInterval(() => {
+        if (idx >= cmdQueue.length) {
+          clearInterval(timer);
+          isRunning = false;
+          renderCmdQueue(-1);
+          if (!sniperState.bossAlive) {
+            handleMissionWin(idx);
+          } else {
+            sfx.bug();
+            setRadio('error', '🤔 โค้ดทำงานครบแล้วแต่บอสยังไม่ถูกกำจัด ลองเพิ่มคำสั่งเดินเข้าแนวเล็งแล้วยิง 🎯 ดูนะ!');
+          }
+          return;
+        }
+
+        renderCmdQueue(idx);
+        const res = executeSingleCommand(cmdQueue[idx], idx + 1);
+        renderGrid();
+        renderHUD();
+
+        if (!res.ok) {
+          clearInterval(timer);
+          isRunning = false;
+          setRadio('error', res.msg);
+          return;
+        }
+
+        if (res.done) {
+          clearInterval(timer);
+          isRunning = false;
+          renderCmdQueue(-1);
+          handleMissionWin(idx + 1);
+          return;
+        }
+        idx++;
+      }, stepDelayMs);
+    });
+
+    document.getElementById('btn-step').addEventListener('click', () => {
+      if (isRunning || appMode === 'STUDIO_EDIT') return;
+      if (cmdQueue.length === 0) {
+        sfx.bug();
+        setRadio('error', '⚠️ ยังไม่มีคำสั่งให้ทดสอบทีละก้าวครับ');
+        return;
+      }
+      if (stepPointer >= cmdQueue.length || !sniperState.bossAlive) {
+        resetSimulation(true);
+        return;
+      }
+
+      renderCmdQueue(stepPointer);
+      const res = executeSingleCommand(cmdQueue[stepPointer], stepPointer + 1);
+      renderGrid();
+      renderHUD();
+
+      if (!res.ok) {
+        setRadio('error', res.msg);
+        stepPointer = cmdQueue.length;
+        return;
+      }
+      if (res.done) {
+        handleMissionWin(stepPointer + 1);
+        stepPointer = cmdQueue.length;
+        return;
+      }
+      stepPointer++;
+      if (stepPointer >= cmdQueue.length && sniperState.bossAlive) {
+        sfx.bug();
+        setRadio('error', '🤔 จบคิวคำสั่งแล้วแต่บอสยังอยู่ ลองเพิ่มคำสั่งยิง 🎯 ปิดท้ายนะครับ');
+      }
+    });
+
+    syncModeViews();
+    renderMissionStrip();
+    resetSimulation(false);
+  </script>
+</body>
+</html>
