@@ -802,7 +802,9 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .confetti-layer, .arena-grid.shake { display: none; }
+      .confetti-layer { display: none; }
+      /* never hide the arena here: the shake class used to stay on after a breach */
+      .arena-grid.shake { animation: none; }
       .grid-cell.sniper-beam, .grid-cell.boss-defeat, .hud-val.pop { animation: none; }
       .grid-cell.boss-defeat .boss-ghost { display: none; }
     }
@@ -1978,6 +1980,7 @@
     let lastBriefKey = '';       // which level/mode the radio last read the briefing for
     let isSimulating = false;    // true while the solver replays commands off-screen
     let confettiTimer = null;
+    let shakeTimer = null;      // takes the arena's shake class back off
     const solutionCache = new Map();
     let selectedMapTool = 'START';
     let stepDelayMs = 430;
@@ -2828,10 +2831,16 @@
       return beamCells.length * BEAM_STEP_MS + 260;
     }
 
+    // Shake the arena after a wall goes down. The class comes off again once the 350ms animation
+    // is over (and is never added under Reduce Motion): left on, it hid the arena for good on
+    // devices with Reduce Motion turned on.
     function shakeArena() {
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       arenaGridEl.classList.remove('shake');
       void arenaGridEl.offsetWidth;
       arenaGridEl.classList.add('shake');
+      clearTimeout(shakeTimer);
+      shakeTimer = setTimeout(() => arenaGridEl.classList.remove('shake'), 450);
     }
 
     function burstConfetti(count) {
@@ -3095,6 +3104,11 @@
       const viewH = window.innerHeight;
       const playMode = appMode === 'PLAY';
       const fits = playMode && gridTop >= 0 && gridBottom <= viewH && paletteBottom <= viewH && runBottom <= viewH;
+      // The arena is hidden for good if a class that hides it ever stays on, so show its state here
+      const arena = document.getElementById('arena-grid');
+      const arenaShown = getComputedStyle(arena).display !== 'none' && arena.getBoundingClientRect().width > 0;
+      const arenaCells = arena.querySelectorAll('.grid-cell').length;
+      const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
       let storageOk = true;
       try {
         localStorage.setItem('__selftest__', '1');
@@ -3127,6 +3141,9 @@
           `เนื้อหากว้าง ${document.documentElement.scrollWidth} / จอ ${window.innerWidth}`),
         add('ตาราง + ปุ่มคำสั่ง + Run อยู่ในหน้าแรกไม่ต้องเลื่อน', fits ? 'pass' : 'fail',
           `ตาราง ${gridTop}–${gridBottom} · Run จบ ${runBottom} / จอสูง ${viewH}`),
+        add('ตาราง 6×6 แสดงผลอยู่', arenaShown && arenaCells === 36 ? 'pass' : 'fail',
+          arenaShown ? `${arenaCells} ช่อง` : `ซ่อนอยู่ (display: none) — class = "${arena.className}"`),
+        add('ลดการเคลื่อนไหว (Reduce Motion)', 'info', reduceMotion ? 'เปิดอยู่ในตั้งค่า iPad — เกมจะไม่สั่นตาราง/ไม่มีคอนเฟตติ' : 'ปิด'),
         add('localStorage', storageOk ? 'pass' : 'fail', storageOk ? 'บันทึกได้' : 'บันทึกไม่ได้'),
         add('ชุดเสียงอ่าน (voice pack)',
           !pack ? (document.readyState === 'loading' ? 'wait' : 'fail')
