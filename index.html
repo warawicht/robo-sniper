@@ -266,9 +266,20 @@
     }
 
     .hud-val {
+      display: inline-block;
       font-size: 14px;
       font-weight: 700;
       color: #fde68a;
+    }
+
+    .hud-val.pop {
+      animation: hudPop 0.3s ease-out;
+    }
+
+    @keyframes hudPop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.4); }
+      100% { transform: scale(1); }
     }
 
     .hud-val.ready {
@@ -346,9 +357,45 @@
       border-color: rgba(52, 211, 153, 0.35);
     }
 
+    /* Beam lights up cell by cell from the sniper towards the boss.
+       Keep the 55ms step in sync with BEAM_STEP_MS in the script. */
     .grid-cell.sniper-beam {
       background: rgba(16, 185, 129, 0.5);
       box-shadow: inset 0 0 12px #34d399;
+      animation: beamIn 0.14s ease-out both;
+      animation-delay: calc(var(--beam-i, 0) * 55ms);
+    }
+
+    @keyframes beamIn {
+      from { opacity: 0; transform: scale(0.5); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* Defeated boss: the 👾 ghost hides 💥 until the beam lands, then it pops */
+    .grid-cell.boss-defeat {
+      animation: bossDefeat 0.7s ease-out both;
+      animation-delay: calc(var(--beam-n, 0) * 55ms + 80ms);
+    }
+
+    .grid-cell.boss-defeat .boss-ghost {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: hideAfter 1ms linear both;
+      animation-delay: calc(var(--beam-n, 0) * 55ms + 60ms);
+    }
+
+    @keyframes bossDefeat {
+      0% { transform: scale(1); }
+      30% { transform: scale(1.5) rotate(-12deg); background: rgba(245, 158, 11, 0.85); box-shadow: 0 0 26px #fbbf24; }
+      60% { transform: scale(0.8) rotate(8deg); }
+      100% { transform: scale(1); background: #1f2937; border-color: #6b7280; }
+    }
+
+    @keyframes hideAfter {
+      to { opacity: 0; }
     }
 
     .grid-cell.explosion-flash {
@@ -666,9 +713,83 @@
       color: #fde68a;
       margin-bottom: 14px;
     }
+
+    /* Hint stage 2: solution path drawn on the grid (number = move order) */
+    .grid-cell.hint-path {
+      background: rgba(245, 158, 11, 0.24);
+      border-color: rgba(251, 191, 36, 0.75);
+    }
+
+    .grid-cell.hint-path::after {
+      content: attr(data-step);
+      position: absolute;
+      top: 1px;
+      right: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: var(--font-heading);
+      line-height: 1.2;
+      color: #fde68a;
+    }
+
+    .grid-cell.hint-path::before {
+      content: attr(data-mark);
+      position: absolute;
+      bottom: 0;
+      left: 2px;
+      font-size: 12px;
+      line-height: 1.2;
+    }
+
+    .grid-cell.hint-path-end {
+      box-shadow: 0 0 0 2px #fde68a;
+    }
+
+    /* BREACH feedback */
+    .arena-grid.shake {
+      animation: arenaShake 0.35s ease-in-out;
+    }
+
+    @keyframes arenaShake {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-5px, 3px) rotate(-0.6deg); }
+      40% { transform: translate(5px, -3px) rotate(0.6deg); }
+      60% { transform: translate(-4px, -2px); }
+      80% { transform: translate(4px, 2px); }
+    }
+
+    /* Confetti celebration */
+    .confetti-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 60;
+    }
+
+    .confetti {
+      position: absolute;
+      top: -5vh;
+      width: 10px;
+      height: 16px;
+      border-radius: 2px;
+      animation: confettiFall var(--dur, 2.6s) linear var(--delay, 0s) both;
+    }
+
+    @keyframes confettiFall {
+      from { transform: translate(0, 0) rotate(0deg); }
+      to { transform: translate(var(--drift, 0px), 112vh) rotate(720deg); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .confetti-layer, .arena-grid.shake { display: none; }
+      .grid-cell.sniper-beam, .grid-cell.boss-defeat, .hud-val.pop { animation: none; }
+      .grid-cell.boss-defeat .boss-ghost { display: none; }
+    }
   </style>
 </head>
 <body>
+  <div class="confetti-layer" id="confetti-layer" aria-hidden="true"></div>
 
   <!-- Header -->
   <header class="app-header">
@@ -684,6 +805,7 @@
       <div class="header-actions">
         <span class="rank-badge" id="total-stars-badge">⭐ ดาวสะสม: 0 / 24</span>
         <button type="button" class="btn-icon" id="btn-sound-toggle">🔊 เสียง: เปิด</button>
+        <button type="button" class="btn-icon" id="btn-voice-toggle" style="display:none;">🗣️ เสียงอ่าน: เปิด</button>
         <button type="button" class="btn-icon" id="btn-speed-toggle">⚡ ความเร็ว: ปกติ</button>
         <button type="button" class="btn-icon" id="btn-toggle-studio">🛠️ Level Studio (สร้างด่าน)</button>
       </div>
@@ -735,7 +857,10 @@
         <!-- Tactical Radio Box -->
         <div id="radio-box" class="radio-box">
           <span id="radio-text">📻 วิทยุสื่อสาร: กดปุ่มคำสั่งด้านขวาเพื่อวางแผนภารกิจ!</span>
-          <button type="button" id="btn-next-level" class="btn btn-primary" style="padding:6px 12px; font-size:12.5px; display:none;">➡️ ด่านถัดไป</button>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+            <button type="button" id="btn-radio-replay" class="btn btn-secondary" style="padding:6px 12px; font-size:12.5px; display:none;">📻 ฟังวิทยุ</button>
+            <button type="button" id="btn-next-level" class="btn btn-primary" style="padding:6px 12px; font-size:12.5px; display:none;">➡️ ด่านถัดไป</button>
+          </div>
         </div>
       </section>
 
@@ -781,6 +906,7 @@
           <div class="btn-row">
             <button type="button" class="btn btn-primary" id="btn-run">▶️ รันภารกิจ (Run)</button>
             <button type="button" class="btn btn-secondary" id="btn-step">⏭️ ทีละก้าว (Step)</button>
+            <button type="button" class="btn btn-secondary" id="btn-step-back">↩️ ย้อนก้าว</button>
             <button type="button" class="btn btn-secondary" id="btn-hint">💡 คำใบ้</button>
             <button type="button" class="btn btn-secondary" id="btn-undo">⏪ ลบตัวท้าย</button>
             <button type="button" class="btn btn-secondary" id="btn-reset">🔄 รีเซ็ต</button>
@@ -892,8 +1018,72 @@
       boom: () => playTone(110, 0.25, 'sawtooth', 0.12),
       snipe: () => { playTone(980, 0.08, 'square', 0.08); setTimeout(() => playTone(440, 0.18, 'sawtooth', 0.09), 70); },
       win: () => { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.16, 'triangle', 0.09), i * 110)); },
-      bug: () => playTone(180, 0.22, 'sawtooth', 0.09)
+      bug: () => playTone(180, 0.22, 'sawtooth', 0.09),
+      rewind: () => { playTone(660, 0.07, 'triangle', 0.06); setTimeout(() => playTone(440, 0.1, 'triangle', 0.06), 70); },
+      fanfare: () => { [523, 659, 784, 1046, 784, 1046, 1319].forEach((f, i) => setTimeout(() => playTone(f, 0.18, 'triangle', 0.1), i * 95)); }
     };
+
+    // ==========================================
+    // RADIO VOICE (WEB SPEECH API)
+    // Reads radio messages aloud in Thai. Silent no-op when the browser has no
+    // speechSynthesis, no Thai voice, or the voice is toggled off.
+    // ==========================================
+    let voiceEnabled = true;
+    let userActivated = false;   // browsers only allow speech after a user gesture
+    let speechToken = 0;
+    try { voiceEnabled = localStorage.getItem('robo_sniper_voice_v1') !== '0'; } catch (e) {}
+
+    function voiceSupported() {
+      try {
+        if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return false;
+        const voices = window.speechSynthesis.getVoices();
+        // The voice list loads async in some browsers: "not loaded yet" counts as available.
+        return voices.length === 0 || voices.some(v => /^th/i.test(v.lang || ''));
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function speak(text) {
+      if (!voiceEnabled || !userActivated) return;
+      try {
+        const synth = window.speechSynthesis;
+        if (!synth || typeof SpeechSynthesisUtterance === 'undefined') return;
+        const thVoice = synth.getVoices().find(v => /^th/i.test(v.lang || ''));
+        if (!thVoice) return;
+        const clean = String(text)
+          .replace(/\([^)]*\)/g, ' ')                                    // "(Ammo = 1)" asides read badly
+          .replace(/[→]/g, ' แล้ว ')
+          .replace(/[/]/g, ' จาก ')
+          .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2300}-\u{23FF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu, '')
+          .replace(/\s+([!?.,;:])/g, '$1')                               // tidy gaps left by removed emoji
+          .replace(/\s+/g, ' ')
+          .trim();
+        if (!clean) return;
+        const utter = new SpeechSynthesisUtterance(clean);
+        utter.lang = 'th-TH';
+        utter.voice = thVoice;
+        utter.rate = 0.95;
+        const token = ++speechToken;
+        synth.cancel();
+        // Chrome drops an utterance queued in the same tick as cancel(); defer a tick.
+        setTimeout(() => {
+          if (token === speechToken) synth.speak(utter);
+        }, 60);
+      } catch (e) {}
+    }
+
+    function activateVoice() {
+      if (userActivated) return;
+      userActivated = true;
+      speak(radioTextEl.textContent);
+    }
+
+    function refreshVoiceControls() {
+      const shown = voiceSupported() ? 'inline-block' : 'none';
+      btnVoiceToggle.style.display = shown;
+      btnRadioReplay.style.display = shown;
+    }
 
     // ==========================================
     // BUILT-IN CAMPAIGN LEVELS (8 MISSIONS)
@@ -907,7 +1097,8 @@
         start: { r: 4, c: 1 }, boss: { r: 1, c: 4 },
         items: [ { r: 2, c: 2, type: 'STEEL' }, { r: 3, c: 2, type: 'STEEL' } ],
         briefing: "ปืนและกระสุนพร้อมแล้ว! เดินเข้าแนวเส้นตรงเดียวกับบอส 👾 แล้วกดยิง 🎯",
-        hint: "ลองเดินขึ้น 3 ครั้ง ไปที่แถวบนสุดแนวเดียวกับบอส 👾 แล้วกดปุ่ม 🎯 ล็อกเป้ายิงสไนเปอร์!"
+        nudge: "สังเกตว่าบอส 👾 อยู่แถวไหน แล้วเดินให้ตรงแถวเดียวกันก่อนกดยิง 🎯",
+        solution: ["UP", "UP", "UP", "SNIPE"]
       },
       {
         name: "ด่าน 2: เตรียมปืนและกระสุน",
@@ -920,7 +1111,8 @@
           { r: 2, c: 3, type: 'STEEL' }, { r: 2, c: 4, type: 'STEEL' }
         ],
         briefing: "ยังไม่มีปืนและกระสุน! เดินเก็บ 🔫 และ 🟨 ก่อน แล้วค่อยเข้าแนวเล็งยิงบอส 👾",
-        hint: "เดินขวา 2 ก้าวเก็บ 🔫 -> เดินขึ้น 2 ก้าวเก็บ 🟨 -> เดินขึ้นอีก 3 ก้าวให้ตรงแถวบอส แล้วยิง 🎯!"
+        nudge: "ต้องเก็บให้ครบ 2 อย่างก่อนยิงได้: ปืน 🔫 กับกระสุน 🟨 — เก็บอันที่อยู่ใกล้ก่อน แล้วค่อยไต่ขึ้นไปแถวบอส",
+        solution: ["RIGHT", "RIGHT", "UP", "UP", "UP", "UP", "UP", "SNIPE"]
       },
       {
         name: "ด่าน 3: หลบเรดาร์เลเซอร์",
@@ -934,7 +1126,8 @@
           { r: 1, c: 3, type: 'STEEL' }
         ],
         briefing: "ระวังเรดาร์สีแดง 🚨! เดินอ้อมไปเก็บ 🔫 และ 🟨 แล้วเล็งยิงบอส 👾 จากแนวเส้นตรง",
-        hint: "เดินขึ้น 2 ก้าวเก็บ 🔫 -> เดินขวา 3 ก้าวเก็บ 🟨 จะตรงกับบอสพอดี กดยิง 🎯 ได้เลย!"
+        nudge: "ช่องแดง 🚨 เหยียบไม่ได้ แต่ลอดผ่านข้าง ๆ ได้ สังเกตว่าปืน 🔫 กับกระสุน 🟨 อยู่แถวเดียวกัน",
+        solution: ["UP", "UP", "RIGHT", "RIGHT", "RIGHT", "SNIPE"]
       },
       {
         name: "ด่าน 4: ระเบิดพังกำแพง",
@@ -948,7 +1141,8 @@
           { r: 2, c: 4, type: 'STEEL' }, { r: 2, c: 5, type: 'STEEL' }
         ],
         briefing: "บอส 👾 หลบหลังกำแพงอิฐ 🧱! เก็บระเบิด 💣 แล้วเดินไปชิดกำแพงกดขว้างระเบิดเปิดทางก่อนยิง",
-        hint: "เดินขวา 2 ก้าวเก็บ 💣 -> เดินขึ้น 3 ก้าวไปยืนติดกำแพง 🧱 -> กด 💣 พังกำแพง -> กด 🎯 ยิง!"
+        nudge: "กำแพงอิฐ 🧱 พังได้ด้วยระเบิด 💣 เท่านั้น และต้องยืนชิดกำแพงก่อนกดขว้าง",
+        solution: ["RIGHT", "RIGHT", "UP", "UP", "UP", "BREACH", "SNIPE"]
       },
       {
         name: "ด่าน 5: ระเบิดเปิดทางสองชั้น",
@@ -962,8 +1156,9 @@
           { r: 4, c: 1, type: 'STEEL' }, { r: 2, c: 1, type: 'STEEL' },
           { r: 1, c: 4, type: 'STEEL' }, { r: 1, c: 5, type: 'STEEL' }
         ],
-        briefing: "มีกำแพงอิฐ 2 จุด! ใช้ระเบิดที่มี 1 ลูก + เก็บเพิ่มอีก 1 ลูก 💣 เพื่อเปิดทางและยิงบอส",
-        hint: "เดินขึ้น 2 ก้าวเก็บ 💣 -> กด 💣 พังกำแพงแรก -> เดินขวา 1, ขึ้น 3, ขวา 2 ไปหน้ากำแพงบน -> กด 💣 -> กด 🎯!"
+        briefing: "มีกำแพงอิฐ 2 จุด แต่ไม่จำเป็นต้องพังทั้งคู่! ดูให้ดีว่ากำแพงไหนขวางแนวยิงบอส 👾 แล้วใช้ระเบิด 💣 ให้คุ้มที่สุด",
+        nudge: "กำแพงเหล็ก 🪨 ปิดคอลัมน์กลางเกือบหมด ลองเดินขึ้นฝั่งซ้ายสุดแทน แล้วค่อยเลียบแถวบนไปหาบอส",
+        solution: ["UP", "UP", "UP", "UP", "UP", "RIGHT", "RIGHT", "RIGHT", "BREACH", "SNIPE"]
       },
       {
         name: "ด่าน 6: คลังแสงกลางดงเรดาร์",
@@ -980,7 +1175,8 @@
           { r: 0, c: 1, type: 'STEEL' }, { r: 1, c: 1, type: 'STEEL' }
         ],
         briefing: "ลุยดงเรดาร์! เก็บ 🔫 -> 💣 -> 🟨 แล้วพังกำแพง 🧱 หน้าบอส 👾 เพื่อปิดเกม",
-        hint: "ซ้าย 3 เก็บ 🔫 -> ขึ้น 2 เก็บ 💣 -> ซ้าย 2 เก็บ 🟨 -> ขึ้น 1 -> กด 💣 พังกำแพง -> กด 🎯 ยิง!"
+        nudge: "เลเซอร์เยอะ แต่มีทางที่ปลอดภัย: ไล่ตามแถวล่างก่อน แล้วไต่ขึ้นช่องกลาง — เช็กว่าต้องเก็บอะไรบ้างก่อนพังกำแพง",
+        solution: ["LEFT", "LEFT", "LEFT", "UP", "UP", "LEFT", "LEFT", "UP", "BREACH", "SNIPE"]
       },
       {
         name: "ด่าน 7: สไนเปอร์จอมประหยัด",
@@ -993,7 +1189,8 @@
           { r: 1, c: 2, type: 'STEEL' }, { r: 2, c: 2, type: 'STEEL' }, { r: 3, c: 2, type: 'STEEL' }
         ],
         briefing: "กำแพงเหล็ก 🪨 ขวางอยู่! หาเส้นทางที่สั้นที่สุดเพื่อเก็บ 🔫 และ 🟨 แล้วยิงบอส 👾",
-        hint: "เดินขึ้น 2, ขวา 1 เก็บ 🔫 -> ขวา 2 เก็บ 🟨 -> ลง 2 ให้ตรงแถวบอส -> กด 🎯 ยิง!"
+        nudge: "กำแพงเหล็ก 🪨 พังไม่ได้ ต้องอ้อมบนหรืออ้อมล่าง — ทางไหนที่ผ่านปืน 🔫 กับกระสุน 🟨 พร้อมกัน?",
+        solution: ["UP", "UP", "RIGHT", "RIGHT", "RIGHT", "DOWN", "DOWN", "SNIPE"]
       },
       {
         name: "ด่าน 8: โค่นบอสใหญ่ (Master)",
@@ -1005,13 +1202,23 @@
           { r: 3, c: 2, type: 'BOMB' },
           { r: 2, c: 5, type: 'AMMO' },
           { r: 1, c: 5, type: 'BRICK' },
-          { r: 0, c: 4, type: 'STEEL' }, { r: 1, c: 4, type: 'STEEL' }, { r: 2, c: 4, type: 'STEEL' },
+          { r: 0, c: 4, type: 'STEEL' }, { r: 1, c: 4, type: 'STEEL' },
           { r: 4, c: 3, type: 'LASER' }, { r: 3, c: 3, type: 'LASER' }
         ],
         briefing: "ภารกิจสุดท้าย! เก็บ 🔫 + 💣 อ้อมเรดาร์ 🚨 ไปเก็บ 🟨 พังกำแพง 🧱 แล้วซุ่มยิงบอส 👾!",
-        hint: "ขวา 2 (🔫) -> ขึ้น 2 (💣) -> ขึ้น 1 -> ขวา 3 (🟨) -> กด 💣 พังกำแพงบนหัว -> กด 🎯 ยิง!"
+        nudge: "รวมทุกอย่าง! เก็บปืน 🔫 กับระเบิด 💣 ฝั่งซ้ายก่อน แล้วหาทางไปเก็บกระสุน 🟨 ฝั่งขวา — กำแพงอิฐ 🧱 อยู่ตรงไหน และต้องยืนตรงไหนถึงขว้างได้?",
+        solution: ["RIGHT", "RIGHT", "UP", "UP", "UP", "RIGHT", "RIGHT", "RIGHT", "BREACH", "SNIPE"]
       }
     ];
+
+    const COMMANDS = ['UP', 'DOWN', 'LEFT', 'RIGHT', 'BREACH', 'SNIPE'];
+    const MOVE_CMDS = ['UP', 'DOWN', 'LEFT', 'RIGHT'];
+    const CMD_LABELS = {
+      UP: '⬆️ ขึ้น', DOWN: '⬇️ ลง', LEFT: '⬅️ ซ้าย', RIGHT: '➡️ ขวา',
+      BREACH: '💣 พังกำแพง', SNIPE: '🎯 ยิง'
+    };
+    const BEAM_STEP_MS = 55;          // must match the per-cell delay in CSS (.sniper-beam)
+    const SOLVER_NODE_LIMIT = 30000;  // BFS budget for levels without a stored solution
 
     // ==========================================
     // STATE MACHINE: 'PLAY' | 'STUDIO_EDIT' | 'STUDIO_TEST'
@@ -1028,6 +1235,10 @@
       const savedUserLvls = localStorage.getItem('robo_sniper_user_levels_v1');
       if (savedUserLvls) userLevels = JSON.parse(savedUserLvls);
     } catch (e) {}
+    // Drop star entries that point past the last level (left behind by the old delete bug).
+    Object.keys(levelStars).forEach(k => {
+      if (!(Number(k) >= 0 && Number(k) < BUILTIN_LEVELS.length + userLevels.length)) delete levelStars[k];
+    });
 
     function saveUserLevels() {
       try { localStorage.setItem('robo_sniper_user_levels_v1', JSON.stringify(userLevels)); } catch (e) {}
@@ -1048,15 +1259,23 @@
         { r: 0, c: 4, type: 'BRICK' }
       ],
       briefing: "ด่านที่กำลังสร้าง! วางแผนเก็บอาวุธและจัดการบอส 👾 ให้สำเร็จ!",
-      hint: "ลองเช็กว่ามีปืน 🔫 และกระสุน 🟨 ครบหรือยัง ก่อนเข้าแนวเล็งยิงบอส 👾!"
+      nudge: "ลองเช็กว่ามีปืน 🔫 และกระสุน 🟨 ครบหรือยัง ก่อนเข้าแนวเล็งยิงบอส 👾!"
     };
 
     let sniperState = {};
     let cmdQueue = [];
     let isRunning = false;
     let stepPointer = 0;
+    let stepHistory = [];        // snapshots for "ย้อนก้าว", one per executed command
     let beamCells = [];
     let explosionCells = [];
+    let hintStage = 0;           // 0 = no hint yet, then 1..3 as 💡 is pressed
+    let hintPathCells = [];      // overlay drawn by hint stage 2
+    let usedSolutionHint = false;
+    let lastBriefKey = '';       // which level/mode the radio last read the briefing for
+    let isSimulating = false;    // true while the solver replays commands off-screen
+    let confettiTimer = null;
+    const solutionCache = new Map();
     let selectedMapTool = 'START';
     let stepDelayMs = 430;
 
@@ -1085,6 +1304,9 @@
     const studioNameInput = document.getElementById('studio-name');
     const studioParInput = document.getElementById('studio-par');
     const missionCodeInput = document.getElementById('mission-code-input');
+    const btnVoiceToggle = document.getElementById('btn-voice-toggle');
+    const btnRadioReplay = document.getElementById('btn-radio-replay');
+    const btnHintEl = document.getElementById('btn-hint');
 
     function getCurrentConfig() {
       if (appMode === 'STUDIO_EDIT' || appMode === 'STUDIO_TEST') return studioDraft;
@@ -1138,12 +1360,14 @@
       });
     }
 
-    function setRadio(type, text, showNextBtn = false) {
+    function setRadio(type, text, showNextBtn = false, speakIt = true) {
+      if (isSimulating) return;
       radioBoxEl.className = 'radio-box' + (type === 'success' ? ' success' : type === 'error' ? ' error' : '');
       radioTextEl.textContent = text;
       const all = getAllLevels();
       const hasNext = appMode === 'PLAY' && activeLevelIdx < all.length - 1;
       btnNextLevel.style.display = (showNextBtn && hasNext) ? 'inline-block' : 'none';
+      if (speakIt) speak(text);
     }
 
     function checkLineOfSight(r1, c1, r2, c2, items) {
@@ -1163,14 +1387,14 @@
       return { aligned: true, clear: true, cells, blocker: null };
     }
 
-    function resetSimulation(keepQueue = false) {
-      const cfg = getCurrentConfig();
+    // Starting simulation state for a level. Studio drafts and user levels carry no
+    // initWeapon/initAmmo, so gear is inferred: whatever the map doesn't provide is
+    // granted, which keeps every custom level playable.
+    function buildInitialState(cfg) {
       const hasGunOnMap = cfg.items.some(it => it.type === 'GUN');
       const hasAmmoOnMap = cfg.items.some(it => it.type === 'AMMO');
-
       const isCustom = (appMode !== 'PLAY') || (activeLevelIdx >= BUILTIN_LEVELS.length);
-
-      sniperState = {
+      return {
         r: cfg.start.r,
         c: cfg.start.c,
         bossAlive: true,
@@ -1180,10 +1404,26 @@
         bomb: isCustom ? 0 : (cfg.initBomb || 0),
         items: cfg.items.map(it => ({ ...it }))
       };
+    }
 
-      if (!keepQueue) cmdQueue = [];
+    function clearHints() {
+      hintStage = 0;
+      hintPathCells = [];
+      usedSolutionHint = false;
+      btnHintEl.textContent = '💡 คำใบ้';
+    }
+
+    function resetSimulation(keepQueue = false) {
+      const cfg = getCurrentConfig();
+      sniperState = buildInitialState(cfg);
+
+      if (!keepQueue) {
+        cmdQueue = [];
+        clearHints();
+      }
       isRunning = false;
       stepPointer = 0;
+      stepHistory = [];
       beamCells = [];
       explosionCells = [];
 
@@ -1204,38 +1444,47 @@
       renderHUD();
       renderCmdQueue(-1);
 
+      // Read the briefing aloud only when the level/mode actually changes, not on
+      // every re-run or queue edit (those reset the simulation too).
+      const briefKey = `${appMode}|${activeLevelIdx}|${cfg.name}`;
+      const speakNow = briefKey !== lastBriefKey;
+      lastBriefKey = briefKey;
+
       if (appMode === 'STUDIO_EDIT') {
-        setRadio('info', '🛠️ โหมดออกแบบ: เลือกไอเทมด้านขวาแล้วจิ้มวางบนตาราง 6x6 ได้เลย!');
+        setRadio('info', '🛠️ โหมดออกแบบ: เลือกไอเทมด้านขวาแล้วจิ้มวางบนตาราง 6x6 ได้เลย!', false, speakNow);
       } else {
-        setRadio('info', `📻 วิทยุสื่อสาร: ${cfg.briefing || 'วางแผนคำสั่งเพื่อจัดการบอสโดรน 👾!'}`);
+        setRadio('info', `📻 วิทยุสื่อสาร: ${cfg.briefing || 'วางแผนคำสั่งเพื่อจัดการบอสโดรน 👾!'}`, false, speakNow);
+      }
+    }
+
+    // Writes one HUD value; re-triggers the "pop" animation only when it changes.
+    function setHudVal(el, text, stateCls) {
+      const next = String(text);
+      const changed = el.textContent !== next;
+      el.textContent = next;
+      el.className = 'hud-val ' + stateCls;
+      if (changed) {
+        void el.offsetWidth;
+        el.classList.add('pop');
       }
     }
 
     function renderHUD() {
-      hudWeaponEl.textContent = sniperState.weapon ? 'พร้อมยิง' : 'ไม่มี';
-      hudWeaponEl.className = 'hud-val ' + (sniperState.weapon ? 'ready' : 'empty');
-
-      hudAmmoEl.textContent = sniperState.ammo;
-      hudAmmoEl.className = 'hud-val ' + (sniperState.ammo > 0 ? 'ready' : 'empty');
-
-      hudBombEl.textContent = sniperState.bomb;
-      hudBombEl.className = 'hud-val ' + (sniperState.bomb > 0 ? 'ready' : '');
+      setHudVal(hudWeaponEl, sniperState.weapon ? 'พร้อมยิง' : 'ไม่มี', sniperState.weapon ? 'ready' : 'empty');
+      setHudVal(hudAmmoEl, sniperState.ammo, sniperState.ammo > 0 ? 'ready' : 'empty');
+      setHudVal(hudBombEl, sniperState.bomb, sniperState.bomb > 0 ? 'ready' : '');
 
       if (!sniperState.bossAlive) {
-        hudLosEl.textContent = 'สำเร็จ!';
-        hudLosEl.className = 'hud-val ready';
+        setHudVal(hudLosEl, 'สำเร็จ!', 'ready');
         return;
       }
       const los = checkLineOfSight(sniperState.r, sniperState.c, sniperState.boss.r, sniperState.boss.c, sniperState.items);
       if (!los.aligned) {
-        hudLosEl.textContent = 'ไม่ตรงแนว';
-        hudLosEl.className = 'hud-val';
+        setHudVal(hudLosEl, 'ไม่ตรงแนว', '');
       } else if (!los.clear) {
-        hudLosEl.textContent = 'ถูกขวาง!';
-        hudLosEl.className = 'hud-val empty';
+        setHudVal(hudLosEl, 'ถูกขวาง!', 'empty');
       } else {
-        hudLosEl.textContent = 'ล็อกเป้า!';
-        hudLosEl.className = 'hud-val ready';
+        setHudVal(hudLosEl, 'ล็อกเป้า!', 'ready');
       }
     }
 
@@ -1251,10 +1500,19 @@
           const cell = document.createElement('div');
           cell.className = 'grid-cell' + (appMode === 'STUDIO_EDIT' ? ' editable' : '');
 
-          if (beamCells.some(b => b.r === r && b.c === c)) {
+          const beamIdx = beamCells.findIndex(b => b.r === r && b.c === c);
+          const hintIdx = hintPathCells.findIndex(h => h.r === r && h.c === c);
+          if (beamIdx !== -1) {
             cell.classList.add('sniper-beam');
+            cell.style.setProperty('--beam-i', beamIdx);
           } else if (los.clear && los.cells.some(b => b.r === r && b.c === c)) {
             cell.classList.add('los-guide');
+          } else if (hintIdx !== -1) {
+            cell.classList.add('hint-path');
+            const hint = hintPathCells[hintIdx];
+            if (hintIdx === hintPathCells.length - 1) cell.classList.add('hint-path-end');
+            if (hint.step) cell.dataset.step = hint.step;
+            if (hint.mark) cell.dataset.mark = hint.mark;
           }
 
           if (explosionCells.some(e => e.r === r && e.c === c)) {
@@ -1270,7 +1528,18 @@
             cell.textContent = '🤖';
           } else if (isBoss) {
             cell.classList.add('boss');
-            cell.textContent = sniperState.bossAlive ? '👾' : '💥';
+            if (sniperState.bossAlive) {
+              cell.textContent = '👾';
+            } else {
+              // 💥 sits in the cell from the start; the 👾 ghost hides it until the beam lands.
+              cell.classList.add('boss-defeat');
+              cell.style.setProperty('--beam-n', beamCells.length);
+              cell.textContent = '💥';
+              const ghost = document.createElement('span');
+              ghost.className = 'boss-ghost';
+              ghost.textContent = '👾';
+              cell.appendChild(ghost);
+            }
           } else if (item) {
             if (item.type === 'STEEL') cell.classList.add('steel');
             if (item.type === 'BRICK') cell.classList.add('brick');
@@ -1313,13 +1582,9 @@
         cmdQueueBoxEl.innerHTML = '<span style="color:var(--muted); font-size:13.5px;">ยังไม่มีคำสั่ง — กดปุ่มคำสั่งด้านบนได้เลย!</span>';
         return;
       }
-      const labels = {
-        UP: '⬆️ ขึ้น', DOWN: '⬇️ ลง', LEFT: '⬅️ ซ้าย', RIGHT: '➡️ ขวา',
-        BREACH: '💣 พังกำแพง', SNIPE: '🎯 ยิง'
-      };
       cmdQueueBoxEl.innerHTML = cmdQueue.map((cmd, i) => `
         <button type="button" class="cmd-chip ${i === activeIdx ? 'active-step' : ''}" data-idx="${i}" title="คลิกเพื่อลบคำสั่งนี้">
-          ${i + 1}. ${labels[cmd]}
+          ${i + 1}. ${CMD_LABELS[cmd]}
         </button>
       `).join('');
 
@@ -1418,7 +1683,7 @@
           sfx.bug();
           return { ok: false, msg: `🤔 บั๊กคำสั่งที่ ${stepNumber}: ไม่มีกำแพงอิฐ 🧱 อยู่ติดตัวให้วางระเบิด! ต้องเดินไปชิดกำแพงก่อนนะ` };
         }
-        return { ok: true, done: false };
+        return { ok: true, done: false, fx: 'shake' };
       }
 
       if (cmd === 'SNIPE') {
@@ -1449,9 +1714,127 @@
       return { ok: true, done: false };
     }
 
+    // ==========================================
+    // SILENT REPLAY & SOLVER (no sfx, no radio, live state untouched)
+    // Powers the tiered hints for levels that carry no stored solution.
+    // ==========================================
+    function cloneState(state) {
+      return JSON.parse(JSON.stringify(state));
+    }
+
+    function stateKey(state) {
+      const items = state.items.map(it => `${it.type}@${it.r},${it.c}`).sort().join('|');
+      return `${state.r},${state.c}|${items}`;
+    }
+
+    // Swaps the global simulation state for a scratch one and silences sfx/radio.
+    // Returns everything endSilentSim() needs to put back.
+    function beginSilentSim(state) {
+      const saved = { sniperState, beamCells, explosionCells, sfx: { ...sfx } };
+      sniperState = state;
+      beamCells = [];
+      explosionCells = [];
+      isSimulating = true;
+      Object.keys(sfx).forEach(name => { sfx[name] = () => {}; });
+      return saved;
+    }
+
+    function endSilentSim(saved) {
+      sniperState = saved.sniperState;
+      beamCells = saved.beamCells;
+      explosionCells = saved.explosionCells;
+      Object.assign(sfx, saved.sfx);
+      isSimulating = false;
+    }
+
+    // Breadth-first search over the real command rules (executeSingleCommand).
+    // Returns the shortest winning command list, or null if the budget runs out.
+    function solveFrom(start) {
+      const seen = new Set([stateKey(start)]);
+      let frontier = [{ state: start, path: [] }];
+      let visited = 1;
+      const saved = beginSilentSim(start);
+      try {
+        while (frontier.length) {
+          const next = [];
+          for (const node of frontier) {
+            for (const cmd of COMMANDS) {
+              sniperState = cloneState(node.state);
+              const res = executeSingleCommand(cmd, node.path.length + 1);
+              if (!res.ok) continue;
+              const path = node.path.concat(cmd);
+              if (res.done) return path;
+              const key = stateKey(sniperState);
+              if (seen.has(key)) continue;
+              seen.add(key);
+              if (++visited > SOLVER_NODE_LIMIT) return null;
+              next.push({ state: cloneState(sniperState), path });
+            }
+          }
+          frontier = next;
+        }
+        return null;
+      } finally {
+        endSilentSim(saved);
+      }
+    }
+
+    function solveLevel(cfg) {
+      return solveFrom(buildInitialState(cfg));
+    }
+
+    // Stored solution when the level has one, otherwise the solver's (cached per layout).
+    function getSolution(cfg) {
+      if (Array.isArray(cfg.solution) && cfg.solution.length) return cfg.solution;
+      const start = buildInitialState(cfg);
+      const key = `${stateKey(start)}|${start.weapon ? 1 : 0},${start.ammo},${start.bomb}`;
+      if (!solutionCache.has(key)) solutionCache.set(key, solveFrom(start));
+      return solutionCache.get(key);
+    }
+
+    // Replays a solution silently. Returns the cells stood on after each move
+    // (index 0 = start, last = firing position), where BREACH was used, and
+    // whether the boss went down.
+    function traceSolution(cfg, solution) {
+      const trace = { ok: true, done: false, cells: [], breach: [] };
+      const saved = beginSilentSim(buildInitialState(cfg));
+      try {
+        trace.cells.push({ r: sniperState.r, c: sniperState.c });
+        for (let i = 0; i < solution.length; i++) {
+          const cmd = solution[i];
+          const res = executeSingleCommand(cmd, i + 1);
+          if (!res.ok) {
+            trace.ok = false;
+            break;
+          }
+          if (res.done) {
+            trace.done = true;
+            break;
+          }
+          if (cmd === 'BREACH') trace.breach.push({ r: sniperState.r, c: sniperState.c });
+          if (MOVE_CMDS.includes(cmd)) trace.cells.push({ r: sniperState.r, c: sniperState.c });
+        }
+      } finally {
+        endSilentSim(saved);
+      }
+      return trace;
+    }
+
+    // ["UP", "UP", "SNIPE"] -> "⬆️ ขึ้น 2 → 🎯 ยิง"
+    function describeSolution(solution) {
+      const runs = [];
+      solution.forEach(cmd => {
+        const last = runs[runs.length - 1];
+        if (MOVE_CMDS.includes(cmd) && last && last.cmd === cmd) last.n++;
+        else runs.push({ cmd, n: 1 });
+      });
+      return runs.map(run => CMD_LABELS[run.cmd] + (run.n > 1 ? ` ${run.n}` : '')).join(' → ');
+    }
+
     function handleMissionWin(usedCommandsCount) {
-      sfx.win();
       if (appMode === 'STUDIO_TEST') {
+        burstConfetti(24);
+        sfx.win();
         studioDraft.par = usedCommandsCount;
         studioParInput.value = usedCommandsCount;
         missionParEl.textContent = `เป้าหมายความประหยัด (Par): ≤ ${usedCommandsCount} คำสั่ง`;
@@ -1471,7 +1854,21 @@
       }
       missionStarsDisplayEl.textContent = '⭐'.repeat(Math.max(stars, prev)) + '☆'.repeat(3 - Math.max(stars, prev));
       renderMissionStrip();
-      setRadio('success', `🏆 MISSION ACCOMPLISHED! จัดการบอสโดรน 👾 สำเร็จ (${usedCommandsCount} คำสั่ง • ได้ ${'⭐'.repeat(stars)})`, true);
+
+      if (stars === 3) {
+        burstConfetti(70);
+        sfx.fanfare();
+      } else {
+        burstConfetti(24);
+        sfx.win();
+      }
+
+      // Solving without the full-solution hint earns a "ทำเอง!" tag; stars are never deducted.
+      const solo = !usedSolutionHint;
+      setRadio('success',
+        `🏆 ภารกิจสำเร็จ! จัดการบอสโดรน 👾 ได้แล้ว (ใช้ ${usedCommandsCount} คำสั่ง • ${'⭐'.repeat(stars)})${solo ? ' 🏅 ทำเอง!' : ''}`,
+        true,
+        `ภารกิจสำเร็จ! จัดการบอสโดรนได้แล้ว ใช้ ${usedCommandsCount} คำสั่ง ได้ ${stars} ดาว${solo ? ' ทำเองด้วย ยอดเยี่ยม!' : ''}`);
     }
 
     // ==========================================
@@ -1486,7 +1883,7 @@
         boss: { ...studioDraft.boss },
         items: studioDraft.items.map(it => ({ ...it })),
         briefing: "ด่านใหม่จาก Level Studio! วางแผนเก็บอาวุธและจัดการบอส 👾 ให้สำเร็จ!",
-        hint: "สังเกตไอเทมที่จำเป็น (🔫, 🟨, 💣) แล้วเดินเข้าแนวเส้นตรงเดียวกับบอส 👾 เพื่อยิง!"
+        nudge: "สังเกตไอเทมที่จำเป็น (🔫, 🟨, 💣) แล้วเดินเข้าแนวเส้นตรงเดียวกับบอส 👾 เพื่อยิง!"
       };
       userLevels.push(newLevel);
       saveUserLevels();
@@ -1567,7 +1964,14 @@
       sfx.click();
       const uIdx = activeLevelIdx - BUILTIN_LEVELS.length;
       userLevels.splice(uIdx, 1);
-      delete levelStars[activeLevelIdx];
+      // Levels after the removed one shift down a slot; their stars must follow.
+      const shifted = {};
+      Object.keys(levelStars).forEach(k => {
+        const i = Number(k);
+        if (i < activeLevelIdx) shifted[i] = levelStars[k];
+        else if (i > activeLevelIdx) shifted[i - 1] = levelStars[k];
+      });
+      levelStars = shifted;
       saveUserLevels();
       try { localStorage.setItem('robo_sniper_stars_v2', JSON.stringify(levelStars)); } catch (e) {}
       activeLevelIdx = Math.max(0, activeLevelIdx - 1);
@@ -1688,10 +2092,97 @@
       resetSimulation(false);
     });
 
+    // ---- Run/Step engine ----
+    // Runs the command at stepPointer for Run/Step: snapshot for "ย้อนก้าว", apply
+    // the real rules, then play fx and repaint. Does not advance stepPointer.
+    function stepOnce() {
+      renderCmdQueue(stepPointer);
+      stepHistory.push({
+        state: cloneState(sniperState),
+        stepPointer,
+        beamCells: beamCells.map(b => ({ ...b })),
+        explosionCells: explosionCells.map(e => ({ ...e }))
+      });
+      const res = executeSingleCommand(cmdQueue[stepPointer], stepPointer + 1);
+      if (!res.ok) stepHistory.pop();   // nothing moved, so there is nothing to rewind
+      if (res.ok && res.fx === 'shake') shakeArena();
+      renderGrid();
+      renderHUD();
+      return res;
+    }
+
+    // Hold the win callout until the beam animation has reached the boss.
+    function winDelayMs() {
+      return beamCells.length * BEAM_STEP_MS + 260;
+    }
+
+    function shakeArena() {
+      arenaGridEl.classList.remove('shake');
+      void arenaGridEl.offsetWidth;
+      arenaGridEl.classList.add('shake');
+    }
+
+    function burstConfetti(count) {
+      const layer = document.getElementById('confetti-layer');
+      const colors = ['#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#ef4444', '#fde68a', '#f472b6'];
+      layer.innerHTML = '';
+      for (let i = 0; i < count; i++) {
+        const bit = document.createElement('i');
+        bit.className = 'confetti';
+        bit.style.left = `${Math.random() * 100}%`;
+        bit.style.background = colors[i % colors.length];
+        if (i % 3 === 0) bit.style.borderRadius = '50%';
+        bit.style.setProperty('--drift', `${(Math.random() - 0.5) * 160}px`);
+        bit.style.setProperty('--dur', `${1.8 + Math.random() * 1.4}s`);
+        bit.style.setProperty('--delay', `${Math.random() * 0.5}s`);
+        layer.appendChild(bit);
+      }
+      clearTimeout(confettiTimer);
+      confettiTimer = setTimeout(() => { layer.innerHTML = ''; }, 4200);
+    }
+
+    // Tiered hints: 1) nudge  2) path drawn on the grid  3) queue filled with the solution
     document.getElementById('btn-hint').addEventListener('click', () => {
+      if (isRunning || appMode === 'STUDIO_EDIT') return;
       sfx.click();
       const cfg = getCurrentConfig();
-      setRadio('info', `💡 คำใบ้: ${cfg.hint || 'ลองเดินเก็บอาวุธแล้วเข้าแนวตรงเดียวกับบอส 👾 ดูนะ!'}`);
+
+      if (hintStage === 0) {
+        hintStage = 1;
+        btnHintEl.textContent = '💡 ใบ้เพิ่ม (2/3)';
+        setRadio('info', `💡 คำใบ้ 1/3: ${cfg.nudge || cfg.hint || 'เก็บปืน 🔫 กับกระสุน 🟨 ให้ครบก่อน แล้วเดินเข้าแนวตรงเดียวกับบอส 👾'}`);
+        return;
+      }
+
+      const solution = getSolution(cfg);
+      const trace = solution ? traceSolution(cfg, solution) : null;
+      if (!trace || !trace.ok || !trace.done) {
+        setRadio('error', '💡 หาทางเล่นให้สำเร็จไม่ได้เลย ลองเช็กว่ามีปืน 🔫 กระสุน 🟨 และมีทางเดินไปยืนแนวเดียวกับบอส 👾 ไหม');
+        return;
+      }
+
+      if (hintStage === 1) {
+        hintStage = 2;
+        btnHintEl.textContent = '💡 ใบ้เพิ่ม (3/3)';
+        hintPathCells = trace.cells.map((cell, i) => ({
+          ...cell,
+          step: i,
+          mark: (i === trace.cells.length - 1 ? '🎯' : '') +
+                (trace.breach.some(b => b.r === cell.r && b.c === cell.c) ? '💣' : '')
+        }));
+        renderGrid();
+        setRadio('info', '💡 คำใบ้ 2/3: ขึ้นเส้นทางบนแผนที่ให้แล้ว (ตัวเลข = ลำดับก้าว, 💣 = จุดขว้างระเบิด, 🎯 = จุดยิง) ลองนับก้าวแล้วเรียงคำสั่งเองดูนะ');
+        return;
+      }
+
+      if (hintStage === 2) {
+        hintStage = 3;
+        usedSolutionHint = true;
+        btnHintEl.textContent = '💡 ฟังเฉลยอีกครั้ง';
+        cmdQueue = solution.slice();
+        resetSimulation(true);
+      }
+      setRadio('info', `💡 คำใบ้ 3/3: ใส่คำสั่งให้ครบแล้ว — ${describeSolution(solution)} — กด "รันภารกิจ" ได้เลย หรือกด "ทีละก้าว" ดูทีละคำสั่ง`);
     });
 
     btnNextLevel.addEventListener('click', () => {
@@ -1711,11 +2202,32 @@
       if (soundEnabled) sfx.click();
     });
 
+    btnVoiceToggle.addEventListener('click', () => {
+      voiceEnabled = !voiceEnabled;
+      btnVoiceToggle.textContent = voiceEnabled ? '🗣️ เสียงอ่าน: เปิด' : '🗣️ เสียงอ่าน: ปิด';
+      try { localStorage.setItem('robo_sniper_voice_v1', voiceEnabled ? '1' : '0'); } catch (e) {}
+      if (!voiceEnabled) {
+        speechToken++;
+        if (window.speechSynthesis) window.speechSynthesis.cancel();
+        return;
+      }
+      userActivated = true;
+      speak(radioTextEl.textContent);
+    });
+
+    btnRadioReplay.addEventListener('click', () => {
+      userActivated = true;
+      speak(radioTextEl.textContent);
+    });
+
     document.getElementById('btn-speed-toggle').addEventListener('click', (e) => {
       sfx.click();
       if (stepDelayMs === 430) {
         stepDelayMs = 200;
         e.target.textContent = '⚡ ความเร็ว: เร็ว';
+      } else if (stepDelayMs === 200) {
+        stepDelayMs = 120;
+        e.target.textContent = '⚡ ความเร็ว: เร็วมาก';
       } else {
         stepDelayMs = 430;
         e.target.textContent = '⚡ ความเร็ว: ปกติ';
@@ -1734,14 +2246,13 @@
       isRunning = true;
       setRadio('info', '🚀 กำลังปฏิบัติภารกิจตามลำดับโค้ด...');
 
-      let idx = 0;
       const timer = setInterval(() => {
-        if (idx >= cmdQueue.length) {
+        if (stepPointer >= cmdQueue.length) {
           clearInterval(timer);
           isRunning = false;
           renderCmdQueue(-1);
           if (!sniperState.bossAlive) {
-            handleMissionWin(idx);
+            handleMissionWin(stepPointer);
           } else {
             sfx.bug();
             setRadio('error', '🤔 โค้ดทำงานครบแล้วแต่บอสยังไม่ถูกกำจัด ลองเพิ่มคำสั่งเดินเข้าแนวเล็งแล้วยิง 🎯 ดูนะ!');
@@ -1749,11 +2260,7 @@
           return;
         }
 
-        renderCmdQueue(idx);
-        const res = executeSingleCommand(cmdQueue[idx], idx + 1);
-        renderGrid();
-        renderHUD();
-
+        const res = stepOnce();
         if (!res.ok) {
           clearInterval(timer);
           isRunning = false;
@@ -1761,14 +2268,18 @@
           return;
         }
 
+        const usedCount = stepPointer + 1;
+        stepPointer++;
         if (res.done) {
           clearInterval(timer);
-          isRunning = false;
           renderCmdQueue(-1);
-          handleMissionWin(idx + 1);
+          // Stay "busy" until the beam lands so nothing else is clicked mid-celebration.
+          setTimeout(() => {
+            isRunning = false;
+            handleMissionWin(usedCount);
+          }, winDelayMs());
           return;
         }
-        idx++;
       }, stepDelayMs);
     });
 
@@ -1784,31 +2295,59 @@
         return;
       }
 
-      renderCmdQueue(stepPointer);
-      const res = executeSingleCommand(cmdQueue[stepPointer], stepPointer + 1);
-      renderGrid();
-      renderHUD();
-
+      const res = stepOnce();
       if (!res.ok) {
         setRadio('error', res.msg);
         stepPointer = cmdQueue.length;
         return;
       }
+      const usedCount = stepPointer + 1;
+      stepPointer = usedCount;
       if (res.done) {
-        handleMissionWin(stepPointer + 1);
-        stepPointer = cmdQueue.length;
+        // Stay "busy" until the beam lands so nothing else is clicked mid-celebration.
+        isRunning = true;
+        setTimeout(() => {
+          isRunning = false;
+          handleMissionWin(usedCount);
+        }, winDelayMs());
         return;
       }
-      stepPointer++;
       if (stepPointer >= cmdQueue.length && sniperState.bossAlive) {
         sfx.bug();
         setRadio('error', '🤔 จบคิวคำสั่งแล้วแต่บอสยังอยู่ ลองเพิ่มคำสั่งยิง 🎯 ปิดท้ายนะครับ');
       }
     });
 
+    document.getElementById('btn-step-back').addEventListener('click', () => {
+      if (isRunning || appMode === 'STUDIO_EDIT') return;
+      const snap = stepHistory.pop();
+      if (!snap) {
+        sfx.bug();
+        setRadio('info', '↩️ ยังไม่มีก้าวให้ย้อน — กด "ทีละก้าว" หรือ "รันภารกิจ" ก่อนนะ');
+        return;
+      }
+      sniperState = snap.state;
+      stepPointer = snap.stepPointer;
+      beamCells = snap.beamCells;
+      explosionCells = snap.explosionCells;
+      sfx.rewind();
+      renderGrid();
+      renderHUD();
+      renderCmdQueue(stepPointer);
+      setRadio('info', `↩️ ย้อนกลับไปก่อนคำสั่งที่ ${stepPointer + 1} แล้ว — กด "ทีละก้าว" เพื่อเล่นซ้ำ หรือแก้คำสั่งแล้วรันใหม่`);
+    });
+
     syncModeViews();
     renderMissionStrip();
     resetSimulation(false);
+
+    document.addEventListener('pointerdown', activateVoice, { capture: true });
+    document.addEventListener('keydown', activateVoice, { capture: true });
+    if (window.speechSynthesis && window.speechSynthesis.addEventListener) {
+      window.speechSynthesis.addEventListener('voiceschanged', refreshVoiceControls);
+    }
+    btnVoiceToggle.textContent = voiceEnabled ? '🗣️ เสียงอ่าน: เปิด' : '🗣️ เสียงอ่าน: ปิด';
+    refreshVoiceControls();
   </script>
 </body>
 </html>
