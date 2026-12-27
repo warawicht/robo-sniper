@@ -2,7 +2,16 @@
 <html lang="th">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1120">
+  <!-- Home-screen web app on iPad: "Add to Home Screen" opens full screen with its own icon -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Robo-Sniper">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <!-- Recorded Thai radio lines; the game starts without it and picks it up when loaded -->
+  <script defer src="voice-pack.js"></script>
   <title>Robo-Sniper: ภารกิจสไนเปอร์โค้ดดิ้ง (Hybrid Level Studio)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -39,6 +48,7 @@
       color: var(--ink);
       background: radial-gradient(circle at top, #172554 0%, var(--bg) 55%);
       min-height: 100vh;
+      min-height: 100dvh;                   /* iOS: 100vh is the taller toolbar-hidden viewport, which left a 29pt scroll */
       line-height: 1.5;
       font-size: 15.5px;
     }
@@ -222,7 +232,8 @@
       align-items: start;
     }
 
-    @media (max-width: 920px) {
+    /* Only phones and iPad Split View are too narrow for two columns; iPad portrait (744pt+) is not */
+    @media (max-width: 699px) {
       .workspace-grid {
         grid-template-columns: 1fr;
       }
@@ -293,7 +304,8 @@
     /* 6x6 Arena Grid */
     .arena-grid {
       display: grid;
-      grid-template-columns: repeat(6, 1fr);
+      container-type: inline-size;          /* lets .grid-cell size its emoji from the arena width (cqw) */
+      grid-template-columns: repeat(6, minmax(0, 1fr));   /* minmax(0): cells may shrink on a short landscape screen */
       gap: 6px;
       max-width: 410px;
       margin: 0 auto 14px;
@@ -305,12 +317,14 @@
 
     .grid-cell {
       aspect-ratio: 1;
+      min-width: 0;                         /* without it the emoji's min-width keeps cells wide on a short screen */
       background: #1e293b;
       border-radius: 8px;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: clamp(20px, 3vw, 26px);
+      font-size: clamp(16px, 7cqw, 26px);   /* scales with the arena (needs container-type below); older engines keep the line above */
       user-select: none;
       transition: all 0.18s ease;
       position: relative;
@@ -425,6 +439,12 @@
       gap: 10px;
     }
 
+    /* The message takes the row's leftover width so the buttons sit beside it, not under it */
+    #radio-text {
+      flex: 1 1 160px;
+      min-width: 0;
+    }
+
     .radio-box.success {
       background: #064e3b;
       color: #ecfdf5;
@@ -488,7 +508,7 @@
       background: #0f172a;
       color: #fff;
       font-family: var(--font-body);
-      font-size: 14px;
+      font-size: 16px;
     }
 
     .studio-input:focus {
@@ -541,7 +561,7 @@
       background: #020617;
       color: #34d399;
       font-family: var(--font-mono);
-      font-size: 12px;
+      font-size: 16px;
       margin-bottom: 8px;
     }
 
@@ -786,6 +806,309 @@
       .grid-cell.sniper-beam, .grid-cell.boss-defeat, .hud-val.pop { animation: none; }
       .grid-cell.boss-defeat .boss-ghost { display: none; }
     }
+
+    /* ---- Touch (iPad Safari) ---- */
+    html {
+      touch-action: manipulation;            /* no double-tap zoom; pinch zoom still works */
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      overscroll-behavior-y: none;           /* no accidental pull-to-refresh */
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    input, textarea {
+      -webkit-user-select: text;
+      user-select: text;
+    }
+
+    /* Apple's guideline: nothing tappable below 44pt */
+    .btn, .btn-icon, .cmd-btn, .map-tool-btn, .mission-pill, .cmd-chip {
+      min-height: 44px;
+    }
+
+    .cmd-chip {
+      font-size: 13.5px;
+      padding: 8px 11px;
+    }
+
+    /* Home-screen web app: keep clear of the sensor housing and home indicator */
+    .app-header {
+      padding: calc(14px + env(safe-area-inset-top, 0px)) calc(24px + env(safe-area-inset-right, 0px)) 14px calc(24px + env(safe-area-inset-left, 0px));
+    }
+
+    .container {
+      padding-left: calc(24px + env(safe-area-inset-left, 0px));
+      padding-right: calc(24px + env(safe-area-inset-right, 0px));
+      padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* ---- Layout tiers ----
+       W  ≥ 921px wide   two columns: desktop, every iPad in landscape
+       P  700–920px      two columns on one screen: every iPad in portrait
+       N  < 700px        one column: phones, iPad Split View                            */
+
+    /* W: the arena panel has to fit the height — an iPad mini is only 744pt tall.
+       400px = header + level strip + panel chrome + title row + HUD + radio box (incl. the
+       taller "next level" state after a win, so winning does not make the page jump). */
+    @media (min-width: 921px) {
+      .arena-grid {
+        max-width: clamp(240px, calc(100dvh - 400px - env(safe-area-inset-bottom, 0px)), 410px);
+      }
+      .hud-label {
+        white-space: nowrap;                  /* a wrapped label makes the HUD 16pt taller */
+      }
+      .hud-stat {
+        padding-left: 4px;
+        padding-right: 4px;
+      }
+      .cmd-queue-box {
+        max-height: 180px;                    /* a long program must not push Run off the screen */
+        overflow-y: auto;
+        overscroll-behavior: contain;
+      }
+    }
+
+    /* W, short (every iPad but the 13" in landscape): a one-row header so the arena starts higher */
+    @media (min-width: 921px) and (max-height: 860px) {
+      .app-header {
+        padding: calc(8px + env(safe-area-inset-top, 0px)) calc(20px + env(safe-area-inset-right, 0px)) 8px calc(20px + env(safe-area-inset-left, 0px));
+      }
+      .brand-block p,
+      .brand-block .title-long {
+        display: none;
+      }
+      .guide-tip,
+      #view-play-title {
+        display: none;                        /* the rules sit behind "📖 วิธีเล่น" instead */
+      }
+      .header-inner {
+        gap: 8px;
+      }
+      .header-actions {
+        gap: 6px;
+      }
+      .btn-icon {
+        padding: 7px 9px;
+        font-size: 12.5px;
+      }
+      .container {
+        padding-top: 12px;
+        padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+      }
+      .mission-strip {
+        gap: 6px;
+        margin-bottom: 12px;
+      }
+      .mission-pill {
+        padding: 7px 9px;
+        font-size: 12px;
+      }
+    }
+
+    /* W with room to spare: bigger command buttons for small hands */
+    @media (min-width: 921px) and (min-height: 861px) {
+      .cmd-btn {
+        min-height: 52px;
+      }
+    }
+
+    /* P: iPad portrait keeps two columns — 744pt is plenty for the arena and the command
+       palette side by side, so grid, queue and Run share one screen without scrolling. */
+    @media (min-width: 700px) and (max-width: 920px) {
+      .app-header {
+        position: static;                    /* a sticky header would eat an eighth of the screen */
+        padding: calc(8px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) 8px calc(14px + env(safe-area-inset-left, 0px));
+      }
+      .header-inner {
+        gap: 8px;
+      }
+      .header-actions {
+        gap: 6px;
+      }
+      .btn-icon {
+        padding: 7px 10px;
+        font-size: 12.5px;
+      }
+      .container {
+        padding: 12px calc(14px + env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px));
+      }
+      .mission-strip {
+        gap: 6px;
+        margin-bottom: 10px;
+      }
+      .mission-pill {
+        padding: 7px 10px;
+      }
+      .workspace-grid {
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+        gap: 14px;
+      }
+      .panel {
+        padding: 12px;
+      }
+      .guide-tip,
+      #view-play-title {
+        display: none;                        /* the rules sit behind "📖 วิธีเล่น" instead */
+      }
+      .arena-grid {
+        max-width: min(100%, max(260px, calc(100dvh - 340px - env(safe-area-inset-bottom, 0px))));
+      }
+      .tactical-hud {
+        margin-bottom: 10px;
+      }
+      .hud-stat {
+        padding-left: 4px;                   /* the labels wrap to two lines, not three */
+        padding-right: 4px;
+      }
+      .cmd-btn {
+        min-height: 52px;
+      }
+      .cmd-queue-box {
+        max-height: 220px;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+      }
+    }
+
+    /* N: one column — arena, palette, queue and Run stacked as compactly as possible */
+    @media (max-width: 699px) {
+      .app-header {
+        position: static;
+      }
+      .container {
+        padding-top: 10px;
+      }
+      .mission-strip {
+        margin-bottom: 10px;
+      }
+      .workspace-grid {
+        gap: 12px;
+      }
+      .panel {
+        padding: 12px;
+      }
+      .guide-tip,
+      #view-play-title {
+        display: none;
+      }
+      .arena-grid {
+        max-width: min(340px, 54dvh);
+      }
+      .tactical-hud {
+        margin-bottom: 10px;
+      }
+    }
+
+    /* Rules + legend: always open on big screens, collapsed behind a tap wherever height is scarce
+       (iPad portrait, iPad landscape other than the 13") */
+    .legend-box summary {
+      display: none;
+      cursor: pointer;
+      min-height: 44px;
+      align-items: center;
+      font-family: var(--font-heading);
+      font-weight: 600;
+      font-size: 14px;
+      color: #e2e8f0;
+      list-style: none;
+    }
+
+    .legend-box summary::-webkit-details-marker {
+      display: none;
+    }
+
+    @media (max-width: 920px), (min-width: 921px) and (max-height: 860px) {
+      .legend-box summary {
+        display: flex;
+      }
+    }
+
+    /* The same 3-step rules, repeated inside the collapsed box for those compact screens only */
+    .howto-rules {
+      display: none;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin: 4px 0 10px;
+      font-size: 13px;
+      color: #fde68a;
+    }
+
+    @media (max-width: 920px), (min-width: 921px) and (max-height: 860px) {
+      .howto-rules {
+        display: block;
+      }
+    }
+
+    /* ---- Self-test panel (?selftest=1 only) ---- */
+    .selftest-panel {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 80;
+      max-height: 52vh;
+      overflow: auto;
+      background: rgba(2, 6, 23, 0.97);
+      border-top: 2px solid #8b5cf6;
+      color: #e2e8f0;
+      font-size: 13px;
+      line-height: 1.45;
+      padding: 8px 14px calc(8px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .selftest-panel.collapsed {
+      max-height: none;
+      overflow: hidden;
+    }
+
+    .selftest-panel.collapsed .st-body {
+      display: none;
+    }
+
+    .st-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .st-check {
+      display: flex;
+      gap: 8px;
+      align-items: baseline;
+      flex-wrap: wrap;
+    }
+
+    .st-check .st-detail {
+      color: #94a3b8;
+      flex-basis: 100%;
+      padding-left: 26px;
+    }
+
+    .st-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin: 10px 0;
+    }
+
+    .st-log {
+      margin: 8px 0 0;
+      white-space: pre-wrap;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: #cbd5e1;
+      max-height: 120px;
+      overflow: auto;
+    }
   </style>
 </head>
 <body>
@@ -797,7 +1120,7 @@
       <div class="brand-block">
         <div class="brand-icon">🎯</div>
         <div>
-          <h1>Robo-Sniper: Tactical Code Mission</h1>
+          <h1>Robo-Sniper<span class="title-long">: Tactical Code Mission</span></h1>
           <p>เกมฝึกตรรกะการเขียนโปรแกรม + Hybrid Level Studio สำหรับน้องวัย 7 ขวบ</p>
         </div>
       </div>
@@ -882,7 +1205,7 @@
             <strong>💡 กติกา 3 ขั้นตอน:</strong> 1) เก็บ 🔫 ปืน + 🟨 กระสุน (+ 💣 ระเบิดถ้ามีกำแพงอิฐ) 2) พังกำแพง 🧱 ด้วยระเบิด 3) เดินเข้า<strong>แนวเส้นตรง</strong>เดียวกับบอส 👾 แล้วกด <strong>🎯 ยิงสไนเปอร์</strong>!
           </div>
 
-          <h3 style="margin-bottom:8px; font-size:17px;">แผงคำสั่งยุทธวิธี (Algorithm Builder)</h3>
+          <h3 id="view-play-title" style="margin-bottom:8px; font-size:17px;">แผงคำสั่งยุทธวิธี (Algorithm Builder)</h3>
           <div class="cmd-palette">
             <button type="button" class="cmd-btn" data-cmd="UP">⬆️ เดินขึ้น</button>
             <button type="button" class="cmd-btn" data-cmd="DOWN">⬇️ เดินลง</button>
@@ -896,7 +1219,7 @@
             <label class="heading-font" style="font-size:13.5px; font-weight:600;">
               คิวคำสั่งของน้อง (<span id="cmd-count-label">0</span> คำสั่ง)
             </label>
-            <span style="font-size:12px; color:var(--muted);">คลิกที่คำสั่งในคิวเพื่อลบทิ้งได้</span>
+            <span style="font-size:12px; color:var(--muted);">แตะที่คำสั่งในคิวเพื่อลบทิ้งได้</span>
           </div>
 
           <div class="cmd-queue-box" id="cmd-queue-box">
@@ -912,7 +1235,11 @@
             <button type="button" class="btn btn-secondary" id="btn-reset">🔄 รีเซ็ต</button>
           </div>
 
-          <div class="legend-box">
+          <details class="legend-box" id="howto" open>
+            <summary>📖 วิธีเล่นและความหมายของสัญลักษณ์</summary>
+            <div class="howto-rules">
+              <strong>💡 กติกา 3 ขั้นตอน:</strong> 1) เก็บ 🔫 ปืน + 🟨 กระสุน (+ 💣 ระเบิดถ้ามีกำแพงอิฐ) 2) พังกำแพง 🧱 ด้วยระเบิด 3) เดินเข้า<strong>แนวเส้นตรง</strong>เดียวกับบอส 👾 แล้วกด <strong>🎯 ยิงสไนเปอร์</strong>!
+            </div>
             <strong class="heading-font" style="color:#e2e8f0;">คำอธิบายสัญลักษณ์ในแผนที่:</strong>
             <div class="legend-grid">
               <div>🤖 สไนเปอร์ (ตัวเรา)</div>
@@ -924,7 +1251,7 @@
               <div>🪨 กำแพงเหล็ก (พังไม่ได้)</div>
               <div>🚨 เรดาร์เลเซอร์ (ห้ามเหยียบ)</div>
             </div>
-          </div>
+          </details>
         </div>
 
         <!-- VIEW B: STUDIO EDIT MODE (Replaces Algorithm Builder so it's 100% clear) -->
@@ -992,22 +1319,41 @@
     // ==========================================
     let soundEnabled = true;
     let audioCtx = null;
+    let audioRetries = 0;   // taps in a row that found the context still suspended
+
+    // One context for sound effects and the recorded radio voice. It has to be
+    // created (and resumed) from inside a user gesture or iOS keeps it suspended.
+    function ensureAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        try { audioCtx = new Ctx(); } catch (e) { return null; }
+        const made = audioCtx;
+        made.onstatechange = () => selftestLog('audio', `ctx -> ${made.state}`);
+      }
+      if (audioCtx.state === 'suspended' && audioCtx.resume) {
+        const resumed = audioCtx.resume();
+        if (resumed && resumed.catch) resumed.catch(() => {});
+      }
+      return audioCtx;
+    }
 
     function playTone(freq, duration, type = 'sine', gainVal = 0.08) {
       if (!soundEnabled) return;
       try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
+        const ctx = ensureAudioCtx();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
         osc.type = type;
-        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-        gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(gainVal, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
         osc.connect(gain);
-        gain.connect(audioCtx.destination);
+        gain.connect(ctx.destination);
         osc.start();
-        osc.stop(audioCtx.currentTime + duration);
+        osc.stop(ctx.currentTime + duration);
+        selftestLog('sfx', `${freq}Hz`);
       } catch (e) {}
     }
 
@@ -1024,59 +1370,279 @@
     };
 
     // ==========================================
-    // RADIO VOICE (WEB SPEECH API)
-    // Reads radio messages aloud in Thai. Silent no-op when the browser has no
-    // speechSynthesis, no Thai voice, or the voice is toggled off.
+    // RADIO VOICE
+    // Radio messages are spoken with recorded Thai clips from voice-pack.js
+    // (made by tools/gen-voice.mjs) played through Web Audio, like the effects.
+    // Live speechSynthesis is only a fallback for text with no clip, such as a
+    // custom level's own briefing, and runs synchronously because iOS only lets
+    // speech start inside the gesture that triggered it.
     // ==========================================
     let voiceEnabled = true;
-    let userActivated = false;   // browsers only allow speech after a user gesture
-    let speechToken = 0;
+    let userActivated = false;      // browsers only allow audio/speech after a user gesture
+    let currentRadioVoice = null;   // clip keys of the message currently shown in the radio
+    const clipCache = new Map();    // clip key -> Promise<AudioBuffer | null>
+    let voiceToken = 0;             // a newer message invalidates the one still playing
+    let voiceSource = null;
     try { voiceEnabled = localStorage.getItem('robo_sniper_voice_v1') !== '0'; } catch (e) {}
 
+    function voicePackLines() {
+      return (window.ROBO_VOICE_PACK && window.ROBO_VOICE_PACK.lines) || null;
+    }
+
+    function hasClip(key) {
+      const lines = voicePackLines();
+      return Boolean(lines && lines[key]);
+    }
+
+    function ttsThaiVoices() {
+      try {
+        return ('speechSynthesis' in window) ? window.speechSynthesis.getVoices().filter(v => /^th/i.test(v.lang || '')) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    // The voice toggle and "ฟังวิทยุ" only make sense when something can speak.
     function voiceSupported() {
+      if (voicePackLines()) return true;
       try {
         if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return false;
-        const voices = window.speechSynthesis.getVoices();
-        // The voice list loads async in some browsers: "not loaded yet" counts as available.
-        return voices.length === 0 || voices.some(v => /^th/i.test(v.lang || ''));
+        // The TTS voice list loads async in some browsers: "not loaded yet" counts as available.
+        return window.speechSynthesis.getVoices().length === 0 || ttsThaiVoices().length > 0;
       } catch (e) {
         return false;
       }
     }
 
-    function speak(text) {
+    // Radio text -> something a Thai voice can read aloud: no emoji, no "(Ammo = 1)" asides.
+    function toSpeechText(text) {
+      return String(text)
+        .replace(/\([^)]*\)/g, ' ')
+        .replace(/[→]/g, ' แล้ว ')
+        .replace(/[/]/g, ' จาก ')
+        .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2300}-\u{23FF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu, '')
+        .replace(/["“”—–]/g, ' ')
+        .replace(/\s+([!?.,;:])/g, '$1')                               // tidy gaps left by removed emoji
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    // Decodes a recorded clip once and keeps the buffer. A failure is never kept: on iOS Safari
+    // nothing decodes until the AudioContext is running (it starts on the first tap), so a later
+    // attempt has to be allowed.
+    function loadClip(key) {
+      if (!clipCache.has(key)) {
+        const dataUrl = (voicePackLines() || {})[key];
+        const ctx = dataUrl ? ensureAudioCtx() : null;
+        if (!dataUrl || !ctx) return Promise.resolve(null);
+        const pending = new Promise(resolve => {
+          const fail = () => { clipCache.delete(key); resolve(null); };
+          try {
+            const bytes = Uint8Array.from(atob(dataUrl.split(',')[1]), ch => ch.charCodeAt(0));
+            ctx.decodeAudioData(bytes.buffer, buffer => (buffer ? resolve(buffer) : fail()), fail);
+          } catch (e) {
+            fail();
+          }
+        });
+        clipCache.set(key, pending);
+      }
+      return clipCache.get(key);
+    }
+
+    // Plays one clip; resolves when it has finished (or at once when it cannot).
+    // With ?muted=1 it only proves the clip decodes, so a test run on a dev
+    // machine never makes sound.
+    function playClip(key) {
+      return loadClip(key).then(buffer => new Promise(resolve => {
+        if (!buffer) {
+          selftestLog('voice', `${key} (no clip)`);
+          return resolve(false);
+        }
+        if (dryRunAudio) {
+          selftestLog('voice', `${key} (${buffer.duration.toFixed(1)}s, decoded only)`);
+          if (audioCtx && audioCtx.state === 'running') {
+            // Play it through a silent gain node: proves Web Audio really runs on this browser, with no sound.
+            const src = audioCtx.createBufferSource();
+            const mute = audioCtx.createGain();
+            mute.gain.value = 0;
+            src.buffer = buffer;
+            src.connect(mute);
+            mute.connect(audioCtx.destination);
+            const t0 = performance.now();
+            src.onended = () => selftestLog('voice', `${key} (silent playback finished in ${((performance.now() - t0) / 1000).toFixed(1)}s)`);
+            src.start();
+          }
+          return resolve(true);
+        }
+        if (!ensureAudioCtx()) return resolve(false);
+        const ctx = audioCtx;
+        const src = ctx.createBufferSource();
+        src.buffer = buffer;
+        src.connect(ctx.destination);
+        src.onended = () => resolve(true);
+        voiceSource = src;
+        src.start();
+        selftestLog('voice', key);
+      }));
+    }
+
+    // Cuts off whatever is playing; any queued sequence stops with it.
+    function stopVoice() {
+      voiceToken++;
+      if (voiceSource) {
+        try { voiceSource.stop(); } catch (e) {}
+        voiceSource = null;
+      }
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+    }
+
+    // Plays clip keys back to back. Returns false at once when nothing can play. If a clip turns
+    // out to be undecodable on this device, the rest of the message is said by the system voice.
+    function playVoice(keys, fallbackText) {
+      if (!userActivated || !keys.some(hasClip)) return false;
+      stopVoice();
+      const token = voiceToken;
+      if (!ensureAudioCtx()) return false;
+      (async () => {
+        for (let i = 0; i < keys.length; i++) {
+          if (token !== voiceToken) return;
+          if (await playClip(keys[i])) continue;
+          const pack = window.ROBO_VOICE_PACK;
+          const rest = keys.slice(i).map(k => (pack && pack.texts[k]) || '').join(' ');
+          if (token === voiceToken) speakTts(rest || fallbackText || '');
+          return;
+        }
+      })();
+      return true;
+    }
+
+    // Speaks a radio message: the recorded clip keys when given, else live TTS.
+    function speak(text, voice) {
       if (!voiceEnabled || !userActivated) return;
+      if (Array.isArray(voice) && playVoice(voice, text)) return;
+      speakTts(text);
+    }
+
+    function speakTts(text) {
       try {
         const synth = window.speechSynthesis;
         if (!synth || typeof SpeechSynthesisUtterance === 'undefined') return;
-        const thVoice = synth.getVoices().find(v => /^th/i.test(v.lang || ''));
+        const thVoice = ttsThaiVoices()[0];
         if (!thVoice) return;
-        const clean = String(text)
-          .replace(/\([^)]*\)/g, ' ')                                    // "(Ammo = 1)" asides read badly
-          .replace(/[→]/g, ' แล้ว ')
-          .replace(/[/]/g, ' จาก ')
-          .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2300}-\u{23FF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu, '')
-          .replace(/\s+([!?.,;:])/g, '$1')                               // tidy gaps left by removed emoji
-          .replace(/\s+/g, ' ')
-          .trim();
+        const clean = toSpeechText(text);
         if (!clean) return;
         const utter = new SpeechSynthesisUtterance(clean);
         utter.lang = 'th-TH';
         utter.voice = thVoice;
         utter.rate = 0.95;
-        const token = ++speechToken;
-        synth.cancel();
-        // Chrome drops an utterance queued in the same tick as cancel(); defer a tick.
-        setTimeout(() => {
-          if (token === speechToken) synth.speak(utter);
-        }, 60);
+        if (synth.speaking || synth.pending) synth.cancel();
+        synth.speak(utter);
+        selftestLog('tts', clean.slice(0, 40));
       } catch (e) {}
     }
 
-    function activateVoice() {
-      if (userActivated) return;
-      userActivated = true;
-      speak(radioTextEl.textContent);
+    // First tap anywhere unlocks audio for the rest of the session.
+    function onFirstGesture(e) {
+      // Only a real input unlocks audio: a scripted click (el.click()) is not a user gesture for
+      // iOS, and a context made outside one never starts.
+      if (e && (e.pointerType === 'mouse' || e.isTrusted === false)) return;
+      const first = !userActivated;
+      if (first) {
+        userActivated = true;
+        // iOS files page audio under "ambient", which the Ring/Silent switch mutes.
+        // Opting into "playback" keeps effects and voice audible (Safari 16.4+).
+        if (navigator.audioSession) {
+          try { navigator.audioSession.type = 'playback'; } catch (e) {}
+        }
+      }
+      // Every tap re-tries the start while the context is still suspended: iOS can decline
+      // the first attempt, and ensureAudioCtx() is a no-op once the context runs.
+      ensureAudioCtx();
+      if (!first) {
+        // iOS can leave a context suspended although resume() ran inside the tap. After two taps
+        // that could not wake it, start over with a fresh context made inside this tap (the
+        // most reliable way to get one running) and decode the clips again for it.
+        if (audioCtx && audioCtx.state !== 'running' && ++audioRetries >= 2) {
+          audioRetries = 0;
+          try { audioCtx.close(); } catch (e) {}
+          audioCtx = null;
+          clipCache.clear();
+          ensureAudioCtx();
+          selftestLog('audio', 'context recreated inside a tap');
+        }
+        if (selftestOn && audioCtx && audioCtx.state !== 'running') setTimeout(renderSelftestChecks, 500);
+        return;
+      }
+      unlockTts();
+      selftestLog('audio', `ctx=${audioCtx ? audioCtx.state : 'none'}` +
+        (navigator.audioSession ? ` session=${navigator.audioSession.type}` : ' (no audioSession API)'));
+      speak(radioTextEl.textContent, currentRadioVoice);
+      if (selftestOn) {
+        renderSelftestChecks();
+        setTimeout(renderSelftestChecks, 500);   // resume() settles a moment later
+        if (dryRunAudio) loadClip('lv1_brief').then(buffer => {   // muted check: decode one clip now that audio is unlocked
+          selftestDecoded = Boolean(buffer);
+          selftestLog('voice', `lv1_brief (${buffer ? `${buffer.duration.toFixed(1)}s) decoded` : 'NOT decodable'}, ctx ${audioCtx ? audioCtx.state : 'none'})`);
+          renderSelftestChecks();
+        });
+      }
+    }
+
+    // iOS only lets the system voice start inside a tap. One silent utterance here keeps the
+    // later fallback (which runs after an await) allowed.
+    function unlockTts() {
+      try {
+        const synth = window.speechSynthesis;
+        if (!synth || typeof SpeechSynthesisUtterance === 'undefined' || synth.speaking || synth.pending) return;
+        const utter = new SpeechSynthesisUtterance(' ');
+        utter.volume = 0;
+        synth.speak(utter);
+      } catch (e) {}
+    }
+
+    // iOS turns a touch that rests on a control for about half a second into a long press, and a
+    // long press never produces a click. Young players do press slowly, so a press that is still
+    // down after 430ms (and has not moved) triggers the control right there; a click that the
+    // browser still sends for that same press is dropped so the control runs once.
+    function addSlowPressFallback() {
+      const TAPPABLE = 'button, label.btn, .grid-cell.editable, details > summary';
+      const HOLD_MS = 430;
+      let holdTimer = null;
+      let press = null;       // { x, y, target } of the touch that is down
+      let fired = null;       // target of a press that already ran its control (cleared by the next press)
+      document.addEventListener('pointerdown', e => {
+        fired = null;
+        if (e.pointerType === 'mouse') return;
+        clearTimeout(holdTimer);
+        const target = e.target.closest && e.target.closest(TAPPABLE);
+        press = { x: e.clientX, y: e.clientY, target };
+        if (!target || target.disabled) return;
+        holdTimer = setTimeout(() => {
+          if (!press || press.target !== target || target.disabled || !target.isConnected) return;
+          target.click();
+          fired = target;
+        }, HOLD_MS);
+      }, true);
+      const end = e => {
+        if (e.pointerType === 'mouse') return;
+        clearTimeout(holdTimer);
+        press = null;
+      };
+      document.addEventListener('pointerup', end, true);
+      document.addEventListener('pointercancel', end, true);
+      document.addEventListener('pointermove', e => {
+        if (e.pointerType !== 'mouse' && press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 12) {
+          clearTimeout(holdTimer);      // a scroll, not a press
+          press = null;
+        }
+      }, { capture: true, passive: true });
+      document.addEventListener('click', e => {
+        if (fired && e.target.closest && fired === e.target.closest(TAPPABLE)) {
+          e.stopImmediatePropagation();
+          e.preventDefault();
+          fired = null;
+        }
+      }, true);
     }
 
     function refreshVoiceControls() {
@@ -1084,6 +1650,12 @@
       btnVoiceToggle.style.display = shown;
       btnRadioReplay.style.display = shown;
     }
+
+    // voice-pack.js is deferred, so it arrives after this script has run.
+    window.__onRoboVoicePack = function () {
+      refreshVoiceControls();
+      if (selftestOn) renderSelftestChecks();
+    };
 
     // ==========================================
     // BUILT-IN CAMPAIGN LEVELS (8 MISSIONS)
@@ -1221,6 +1793,108 @@
     const SOLVER_NODE_LIMIT = 30000;  // BFS budget for levels without a stored solution
 
     // ==========================================
+    // RADIO LINES
+    // Single source for every fixed radio message: the game displays these,
+    // tools/gen-voice.mjs records them into voice-pack.js, and
+    // tools/verify-levels.mjs checks the two still match. Numbered messages are
+    // composed from fragments + number clips ("n5") on screen and aloud.
+    // ==========================================
+    const LINES = {
+      bug_prefix: 'บั๊กคำสั่งที่',
+      bug_edge: '💥 สไนเปอร์เดินตกขอบแผนที่! ลองแก้คำสั่งนี้นะครับ',
+      bug_boss: '⚠️ เดินชนบอสโดรน 👾! สไนเปอร์ต้องหยุดเล็งยิงจากระยะไกลนะ',
+      bug_steel: '💥 ชนกำแพงเหล็ก 🪨 (พังไม่ได้) ต้องเดินอ้อมครับ',
+      bug_brick: '🧱 ติดกำแพงอิฐ! ต้องหยุดหน้ากำแพงแล้วใช้คำสั่ง 💣 พังกำแพงก่อน',
+      bug_laser: '🚨 โดนเรดาร์เลเซอร์ตรวจจับ! ลองหาเส้นทางอื่นนะ',
+      bug_no_bomb: '💥 ไม่มีระเบิด (Bomb = 0)! ต้องเดินไปเก็บ 💣 ก่อนครับ',
+      bug_no_brick: '🤔 ไม่มีกำแพงอิฐ 🧱 อยู่ติดตัวให้วางระเบิด! ต้องเดินไปชิดกำแพงก่อนนะ',
+      bug_no_gun: '🔫 ยังไม่มีปืนสไนเปอร์! ต้องเดินไปเก็บ 🔫 ก่อนยิง',
+      bug_no_ammo: '🟨 กระสุนหมด (Ammo = 0)! ต้องเดินไปเก็บกล่องกระสุน 🟨 ก่อนยิง',
+      bug_no_line: '🎯 ไม่ได้อยู่ในแนวเส้นตรงเดียวกับบอส 👾! ลองเดินให้ตรงแถวหรือคอลัมน์เดียวกัน',
+      bug_blocked: '🧱 วิถีกระสุนถูกขวาง! ต้องพังกำแพง 🧱 หรือย้ายมุมยิงใหม่',
+      loot_gun: '🔫 เก็บปืนสไนเปอร์สำเร็จ!',
+      loot_ammo: '🟨 เก็บกระสุน +1 นัด!',
+      loot_bomb: '💣 เก็บระเบิดเจาะเกราะ +1 ลูก!',
+      boom: '💥 ตูม! พังกำแพงอิฐ 🧱 สำเร็จ! เปิดแนวเล็งเรียบร้อย',
+      run_start: '🚀 กำลังปฏิบัติภารกิจตามลำดับโค้ด...',
+      run_incomplete: '🤔 โค้ดทำงานครบแล้วแต่บอสยังไม่ถูกกำจัด ลองเพิ่มคำสั่งเดินเข้าแนวเล็งแล้วยิง 🎯 ดูนะ!',
+      step_incomplete: '🤔 จบคิวคำสั่งแล้วแต่บอสยังอยู่ ลองเพิ่มคำสั่งยิง 🎯 ปิดท้ายนะครับ',
+      empty_queue_run: '⚠️ ยังไม่มีคำสั่งในคิว! กดปุ่มลูกศรหรือปุ่มยุทธวิธีด้านบนก่อนครับ',
+      empty_queue_step: '⚠️ ยังไม่มีคำสั่งให้ทดสอบทีละก้าวครับ',
+      win_1: 'ภารกิจสำเร็จ! จัดการบอสโดรน 👾 ได้แล้ว',
+      win_2: 'ใช้',
+      win_3: 'คำสั่ง',
+      win_4: 'ได้',
+      win_5: 'ดาว',
+      win_solo: 'ทำเอง! ยอดเยี่ยม!',
+      test_pass_1: 'ทดสอบผ่าน! ใช้ไป',
+      test_pass_2: 'คำสั่ง ตั้งค่า Par ให้อัตโนมัติแล้ว กดบันทึกด่านได้เลย!',
+      hint_1: 'คำใบ้ 1/3:',
+      hint_2: '💡 คำใบ้ 2/3: ขึ้นเส้นทางบนแผนที่ให้แล้ว (ตัวเลข = ลำดับก้าว, 💣 = จุดขว้างระเบิด, 🎯 = จุดยิง) ลองนับก้าวแล้วเรียงคำสั่งเองดูนะ',
+      hint_3_prefix: 'คำใบ้ 3/3: ใส่คำสั่งให้ครบแล้ว —',
+      hint_3_suffix: 'กด "รันภารกิจ" ได้เลย หรือกด "ทีละก้าว" ดูทีละคำสั่ง',
+      hint_unsolvable: '💡 หาทางเล่นให้สำเร็จไม่ได้เลย ลองเช็กว่ามีปืน 🔫 กระสุน 🟨 และมีทางเดินไปยืนแนวเดียวกับบอส 👾 ไหม',
+      rewind_none: '↩️ ยังไม่มีก้าวให้ย้อน — กด "ทีละก้าว" หรือ "รันภารกิจ" ก่อนนะ',
+      rewind_1: 'ย้อนกลับไปก่อนคำสั่งที่',
+      rewind_2: 'แล้ว — กด "ทีละก้าว" เพื่อเล่นซ้ำ หรือแก้คำสั่งแล้วรันใหม่',
+      session_restored_1: '📐 คืนคิวคำสั่ง',
+      session_restored_2: 'คำสั่งที่ค้างไว้แล้ว กด "รันภารกิจ" หรือแก้ต่อได้เลย',
+      studio_mode: '🛠️ โหมดออกแบบ: เลือกไอเทมด้านขวาแล้วจิ้มวางบนตาราง 6x6 ได้เลย!',
+      save_1: '💾 บันทึกเป็นด่านที่',
+      save_2: 'เรียบร้อยแล้ว!',
+      code_gen: '🔑 สร้างรหัสลับภารกิจเรียบร้อย! คัดลอกรหัสในช่องไปเปิดเล่นบนเครื่องอื่นได้เลย',
+      load_ok: '📥 โหลดด่านสำเร็จ! กด "ทดสอบเล่น" หรือ "บันทึกเพิ่มเป็นด่านใหม่" ได้เลย',
+      load_err: '⚠️ รหัสลับหรือ JSON ไม่ถูกต้อง กรุณาตรวจสอบอีกครั้งครับ',
+      v_up: 'ขึ้น',
+      v_down: 'ลง',
+      v_left: 'ซ้าย',
+      v_right: 'ขวา',
+      v_BREACH: 'พังกำแพง',
+      v_SNIPE: 'ยิง',
+      then: 'แล้ว'
+    };
+
+    function numKey(n) {
+      return 'n' + n;
+    }
+
+    // Clip key of a built-in level's briefing/nudge; null for custom levels,
+    // which tells speak() to fall back to live TTS of the displayed text.
+    // The key is valid even while voice-pack.js is still loading: speak() falls back to TTS
+    // for exactly as long as hasClip() is false. (Testing for the clip here lost the recorded
+    // briefing on every fresh load, because the pack always arrives after this script.)
+    function levelClip(cfg, kind) {
+      const idx = BUILTIN_LEVELS.indexOf(cfg);
+      return idx === -1 ? null : `lv${idx + 1}_${kind}`;
+    }
+
+    function bugMsg(stepNumber, key) {
+      return `${LINES.bug_prefix} ${stepNumber}: ${LINES[key]}`;
+    }
+
+    function bugVoice(stepNumber, key) {
+      return ['bug_prefix', numKey(stepNumber), key];
+    }
+
+    // ["UP", "UP", "SNIPE"] -> ["v_up", "n2", "then", "v_SNIPE"]
+    function solutionVoice(solution) {
+      const runs = [];
+      solution.forEach(cmd => {
+        const last = runs[runs.length - 1];
+        if (MOVE_CMDS.includes(cmd) && last && last.cmd === cmd) last.n++;
+        else runs.push({ cmd, n: 1 });
+      });
+      const keys = [];
+      runs.forEach(run => {
+        keys.push(`v_${run.cmd}`);
+        if (run.n > 1) keys.push(numKey(run.n));
+        keys.push('then');
+      });
+      keys.pop();
+      return keys;
+    }
+
+    // ==========================================
     // STATE MACHINE: 'PLAY' | 'STUDIO_EDIT' | 'STUDIO_TEST'
     // ==========================================
     let appMode = 'PLAY';
@@ -1242,6 +1916,35 @@
 
     function saveUserLevels() {
       try { localStorage.setItem('robo_sniper_user_levels_v1', JSON.stringify(userLevels)); } catch (e) {}
+    }
+
+    // Remembers the level + command queue so an iOS reload (app switch, memory
+    // pressure, accidental refresh) doesn't wipe a half-built program.
+    let restoredSession = null;
+    try {
+      const savedSession = localStorage.getItem('robo_sniper_session_v1');
+      const parsed = savedSession ? JSON.parse(savedSession) : null;
+      if (parsed && Number.isInteger(parsed.level) && Array.isArray(parsed.queue)) restoredSession = parsed;
+    } catch (e) {}
+
+    function saveSession() {
+      try {
+        if (cmdQueue.length === 0) localStorage.removeItem('robo_sniper_session_v1');
+        else localStorage.setItem('robo_sniper_session_v1', JSON.stringify({ level: activeLevelIdx, queue: cmdQueue }));
+      } catch (e) {}
+    }
+
+    function restoreSession() {
+      if (!restoredSession || !restoredSession.queue.length) return;
+      if (restoredSession.level < 0 || restoredSession.level >= getAllLevels().length) return;
+      activeLevelIdx = restoredSession.level;
+      lastPlayLevelIdx = activeLevelIdx;
+      resetSimulation(false);
+      cmdQueue = restoredSession.queue.filter(cmd => COMMANDS.includes(cmd)).slice(0, 26);
+      resetSimulation(true);
+      renderMissionStrip();
+      setRadio('info', `${LINES.session_restored_1} ${cmdQueue.length} ${LINES.session_restored_2}`,
+        false, true, ['session_restored_1', numKey(cmdQueue.length), 'session_restored_2']);
     }
 
     function getAllLevels() {
@@ -1360,14 +2063,16 @@
       });
     }
 
-    function setRadio(type, text, showNextBtn = false, speakIt = true) {
+    // voice = clip keys that read this message aloud (null -> live TTS of the text).
+    function setRadio(type, text, showNextBtn = false, speakIt = true, voice = null) {
       if (isSimulating) return;
       radioBoxEl.className = 'radio-box' + (type === 'success' ? ' success' : type === 'error' ? ' error' : '');
       radioTextEl.textContent = text;
+      currentRadioVoice = voice;
       const all = getAllLevels();
       const hasNext = appMode === 'PLAY' && activeLevelIdx < all.length - 1;
       btnNextLevel.style.display = (showNextBtn && hasNext) ? 'inline-block' : 'none';
-      if (speakIt) speak(text);
+      if (speakIt) speak(text, voice);
     }
 
     function checkLineOfSight(r1, c1, r2, c2, items) {
@@ -1451,9 +2156,11 @@
       lastBriefKey = briefKey;
 
       if (appMode === 'STUDIO_EDIT') {
-        setRadio('info', '🛠️ โหมดออกแบบ: เลือกไอเทมด้านขวาแล้วจิ้มวางบนตาราง 6x6 ได้เลย!', false, speakNow);
+        setRadio('info', '🛠️ โหมดออกแบบ: เลือกไอเทมด้านขวาแล้วจิ้มวางบนตาราง 6x6 ได้เลย!', false, speakNow, ['studio_mode']);
       } else {
-        setRadio('info', `📻 วิทยุสื่อสาร: ${cfg.briefing || 'วางแผนคำสั่งเพื่อจัดการบอสโดรน 👾!'}`, false, speakNow);
+        const briefClip = levelClip(cfg, 'brief');
+        setRadio('info', `📻 วิทยุสื่อสาร: ${cfg.briefing || 'วางแผนคำสั่งเพื่อจัดการบอสโดรน 👾!'}`, false, speakNow,
+          briefClip ? [briefClip] : null);
       }
     }
 
@@ -1577,6 +2284,7 @@
     }
 
     function renderCmdQueue(activeIdx) {
+      if (!isRunning) saveSession();
       cmdCountLabelEl.textContent = cmdQueue.length;
       if (cmdQueue.length === 0) {
         cmdQueueBoxEl.innerHTML = '<span style="color:var(--muted); font-size:13.5px;">ยังไม่มีคำสั่ง — กดปุ่มคำสั่งด้านบนได้เลย!</span>';
@@ -1612,11 +2320,11 @@
 
         if (nr < 0 || nr >= GRID_SIZE || nc < 0 || nc >= GRID_SIZE) {
           sfx.bug();
-          return { ok: false, msg: `💥 บั๊กคำสั่งที่ ${stepNumber}: สไนเปอร์เดินตกขอบแผนที่! ลองแก้คำสั่งนี้นะครับ` };
+          return { ok: false, msg: bugMsg(stepNumber, "bug_edge"), voice: bugVoice(stepNumber, "bug_edge") };
         }
         if (nr === sniperState.boss.r && nc === sniperState.boss.c) {
           sfx.bug();
-          return { ok: false, msg: `⚠️ บั๊กคำสั่งที่ ${stepNumber}: เดินชนบอสโดรน 👾! สไนเปอร์ต้องหยุดเล็งยิงจากระยะไกลนะ` };
+          return { ok: false, msg: bugMsg(stepNumber, "bug_boss"), voice: bugVoice(stepNumber, "bug_boss") };
         }
 
         const itemIdx = sniperState.items.findIndex(it => it.r === nr && it.c === nc);
@@ -1624,15 +2332,15 @@
           const it = sniperState.items[itemIdx];
           if (it.type === 'STEEL') {
             sfx.bug();
-            return { ok: false, msg: `💥 บั๊กคำสั่งที่ ${stepNumber}: ชนกำแพงเหล็ก 🪨 (พังไม่ได้) ต้องเดินอ้อมครับ` };
+            return { ok: false, msg: bugMsg(stepNumber, "bug_steel"), voice: bugVoice(stepNumber, "bug_steel") };
           }
           if (it.type === 'BRICK') {
             sfx.bug();
-            return { ok: false, msg: `🧱 บั๊กคำสั่งที่ ${stepNumber}: ติดกำแพงอิฐ! ต้องหยุดหน้ากำแพงแล้วใช้คำสั่ง 💣 พังกำแพงก่อน` };
+            return { ok: false, msg: bugMsg(stepNumber, "bug_brick"), voice: bugVoice(stepNumber, "bug_brick") };
           }
           if (it.type === 'LASER') {
             sfx.bug();
-            return { ok: false, msg: `🚨 บั๊กคำสั่งที่ ${stepNumber}: โดนเรดาร์เลเซอร์ตรวจจับ! ลองหาเส้นทางอื่นนะ` };
+            return { ok: false, msg: bugMsg(stepNumber, "bug_laser"), voice: bugVoice(stepNumber, "bug_laser") };
           }
           sniperState.r = nr;
           sniperState.c = nc;
@@ -1640,15 +2348,15 @@
           if (it.type === 'GUN') {
             sniperState.weapon = true;
             sniperState.items.splice(itemIdx, 1);
-            setRadio('info', `🔫 เก็บปืนสไนเปอร์สำเร็จ! (Weapon = พร้อมยิง)`);
+            setRadio('info', `${LINES.loot_gun} (Weapon = พร้อมยิง)`, false, true, ['loot_gun']);
           } else if (it.type === 'AMMO') {
             sniperState.ammo += 1;
             sniperState.items.splice(itemIdx, 1);
-            setRadio('info', `🟨 เก็บกระสุน +1 นัด! (Ammo = ${sniperState.ammo})`);
+            setRadio('info', `${LINES.loot_ammo} (Ammo = ${sniperState.ammo})`, false, true, ['loot_ammo']);
           } else if (it.type === 'BOMB') {
             sniperState.bomb += 1;
             sniperState.items.splice(itemIdx, 1);
-            setRadio('info', `💣 เก็บระเบิดเจาะเกราะ +1 ลูก! (Bomb = ${sniperState.bomb})`);
+            setRadio('info', `${LINES.loot_bomb} (Bomb = ${sniperState.bomb})`, false, true, ['loot_bomb']);
           }
         } else {
           sniperState.r = nr;
@@ -1661,7 +2369,7 @@
       if (cmd === 'BREACH') {
         if (sniperState.bomb <= 0) {
           sfx.bug();
-          return { ok: false, msg: `💥 บั๊กคำสั่งที่ ${stepNumber}: ไม่มีระเบิด (Bomb = 0)! ต้องเดินไปเก็บ 💣 ก่อนครับ` };
+          return { ok: false, msg: bugMsg(stepNumber, "bug_no_bomb"), voice: bugVoice(stepNumber, "bug_no_bomb") };
         }
         const adjOffsets = [[-1, 0], [1, 0], [0, -1], [0, 1]];
         let breached = false;
@@ -1675,13 +2383,13 @@
             explosionCells.push({ r: tr, c: tc });
             breached = true;
             sfx.boom();
-            setRadio('info', `💥 ตูม! พังกำแพงอิฐ 🧱 สำเร็จ! เปิดแนวเล็งเรียบร้อย`);
+            setRadio('info', LINES.boom, false, true, ['boom']);
             break;
           }
         }
         if (!breached) {
           sfx.bug();
-          return { ok: false, msg: `🤔 บั๊กคำสั่งที่ ${stepNumber}: ไม่มีกำแพงอิฐ 🧱 อยู่ติดตัวให้วางระเบิด! ต้องเดินไปชิดกำแพงก่อนนะ` };
+          return { ok: false, msg: bugMsg(stepNumber, "bug_no_brick"), voice: bugVoice(stepNumber, "bug_no_brick") };
         }
         return { ok: true, done: false, fx: 'shake' };
       }
@@ -1689,20 +2397,20 @@
       if (cmd === 'SNIPE') {
         if (!sniperState.weapon) {
           sfx.bug();
-          return { ok: false, msg: `🔫 บั๊กคำสั่งที่ ${stepNumber}: ยังไม่มีปืนสไนเปอร์! ต้องเดินไปเก็บ 🔫 ก่อนยิง` };
+          return { ok: false, msg: bugMsg(stepNumber, "bug_no_gun"), voice: bugVoice(stepNumber, "bug_no_gun") };
         }
         if (sniperState.ammo <= 0) {
           sfx.bug();
-          return { ok: false, msg: `🟨 บั๊กคำสั่งที่ ${stepNumber}: กระสุนหมด (Ammo = 0)! ต้องเดินไปเก็บกล่องกระสุน 🟨 ก่อนยิง` };
+          return { ok: false, msg: bugMsg(stepNumber, "bug_no_ammo"), voice: bugVoice(stepNumber, "bug_no_ammo") };
         }
         const los = checkLineOfSight(sniperState.r, sniperState.c, sniperState.boss.r, sniperState.boss.c, sniperState.items);
         if (!los.aligned) {
           sfx.bug();
-          return { ok: false, msg: `🎯 บั๊กคำสั่งที่ ${stepNumber}: ไม่ได้อยู่ในแนวเส้นตรงเดียวกับบอส 👾! ลองเดินให้ตรงแถวหรือคอลัมน์เดียวกัน` };
+          return { ok: false, msg: bugMsg(stepNumber, "bug_no_line"), voice: bugVoice(stepNumber, "bug_no_line") };
         }
         if (!los.clear) {
           sfx.bug();
-          return { ok: false, msg: `🧱 บั๊กคำสั่งที่ ${stepNumber}: วิถีกระสุนถูกขวาง! ต้องพังกำแพง 🧱 หรือย้ายมุมยิงใหม่` };
+          return { ok: false, msg: bugMsg(stepNumber, "bug_blocked"), voice: bugVoice(stepNumber, "bug_blocked") };
         }
         sniperState.ammo -= 1;
         sniperState.bossAlive = false;
@@ -1838,7 +2546,8 @@
         studioDraft.par = usedCommandsCount;
         studioParInput.value = usedCommandsCount;
         missionParEl.textContent = `เป้าหมายความประหยัด (Par): ≤ ${usedCommandsCount} คำสั่ง`;
-        setRadio('success', `🏆 ทดสอบผ่าน! ใช้ไป ${usedCommandsCount} คำสั่ง (ตั้งค่า Par = ${usedCommandsCount} ให้อัตโนมัติแล้ว กดบันทึกด่านได้เลย!)`);
+        setRadio('success', `🏆 ${LINES.test_pass_1} ${usedCommandsCount} ${LINES.test_pass_2}`,
+          false, true, ['test_pass_1', numKey(usedCommandsCount), 'test_pass_2']);
         return;
       }
       const cfg = getCurrentConfig();
@@ -1865,10 +2574,12 @@
 
       // Solving without the full-solution hint earns a "ทำเอง!" tag; stars are never deducted.
       const solo = !usedSolutionHint;
+      selftestLog('win', `level ${activeLevelIdx + 1} in ${usedCommandsCount} cmds, ${stars} stars`);
       setRadio('success',
-        `🏆 ภารกิจสำเร็จ! จัดการบอสโดรน 👾 ได้แล้ว (ใช้ ${usedCommandsCount} คำสั่ง • ${'⭐'.repeat(stars)})${solo ? ' 🏅 ทำเอง!' : ''}`,
+        `🏆 ${LINES.win_1} (${LINES.win_2} ${usedCommandsCount} ${LINES.win_3} • ${'⭐'.repeat(stars)})${solo ? ' 🏅 ทำเอง!' : ''}`,
         true,
-        `ภารกิจสำเร็จ! จัดการบอสโดรนได้แล้ว ใช้ ${usedCommandsCount} คำสั่ง ได้ ${stars} ดาว${solo ? ' ทำเองด้วย ยอดเยี่ยม!' : ''}`);
+        true,
+        ['win_1', 'win_2', numKey(usedCommandsCount), 'win_3', 'win_4', numKey(stars), 'win_5'].concat(solo ? ['win_solo'] : []));
     }
 
     // ==========================================
@@ -1893,7 +2604,8 @@
       syncModeViews();
       resetSimulation(false);
       renderMissionStrip();
-      setRadio('success', `💾 บันทึก "${newLevel.name}" เป็นด่านที่ ${activeLevelIdx + 1} เรียบร้อยแล้ว!`);
+      setRadio('success', `💾 บันทึก "${newLevel.name}" เป็นด่านที่ ${activeLevelIdx + 1} เรียบร้อยแล้ว!`,
+        false, true, ['save_1', numKey(activeLevelIdx + 1), 'save_2']);
     }
 
     function encodeMissionCode(obj) {
@@ -2009,7 +2721,7 @@
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(code).catch(() => {});
       }
-      setRadio('info', '🔑 สร้างรหัสลับภารกิจเรียบร้อย! คัดลอกรหัสในช่องไปเปิดเล่นบนเครื่องอื่นได้เลย');
+      setRadio('info', LINES.code_gen, false, true, ['code_gen']);
     });
 
     document.getElementById('btn-load-code').addEventListener('click', () => {
@@ -2028,10 +2740,10 @@
         studioParInput.value = studioDraft.par;
         sfx.loot();
         resetSimulation(false);
-        setRadio('success', `📥 โหลดด่าน "${studioDraft.name}" สำเร็จ! กด "ทดสอบเล่น" หรือ "บันทึกเพิ่มเป็นด่านใหม่" ได้เลย`);
+        setRadio('success', `📥 โหลดด่าน "${studioDraft.name}" สำเร็จ! กด "ทดสอบเล่น" หรือ "บันทึกเพิ่มเป็นด่านใหม่" ได้เลย`, false, true, ['load_ok']);
       } catch (e) {
         sfx.bug();
-        setRadio('error', '⚠️ รหัสลับหรือ JSON ไม่ถูกต้อง กรุณาตรวจสอบอีกครั้งครับ');
+        setRadio('error', '⚠️ รหัสลับหรือ JSON ไม่ถูกต้อง กรุณาตรวจสอบอีกครั้งครับ', false, true, ['load_err']);
       }
     });
 
@@ -2150,14 +2862,16 @@
       if (hintStage === 0) {
         hintStage = 1;
         btnHintEl.textContent = '💡 ใบ้เพิ่ม (2/3)';
-        setRadio('info', `💡 คำใบ้ 1/3: ${cfg.nudge || cfg.hint || 'เก็บปืน 🔫 กับกระสุน 🟨 ให้ครบก่อน แล้วเดินเข้าแนวตรงเดียวกับบอส 👾'}`);
+        const nudgeClip = levelClip(cfg, 'nudge');
+        setRadio('info', `💡 ${LINES.hint_1} ${cfg.nudge || cfg.hint || 'เก็บปืน 🔫 กับกระสุน 🟨 ให้ครบก่อน แล้วเดินเข้าแนวตรงเดียวกับบอส 👾'}`,
+          false, true, nudgeClip ? ['hint_1', nudgeClip] : null);
         return;
       }
 
       const solution = getSolution(cfg);
       const trace = solution ? traceSolution(cfg, solution) : null;
       if (!trace || !trace.ok || !trace.done) {
-        setRadio('error', '💡 หาทางเล่นให้สำเร็จไม่ได้เลย ลองเช็กว่ามีปืน 🔫 กระสุน 🟨 และมีทางเดินไปยืนแนวเดียวกับบอส 👾 ไหม');
+        setRadio('error', LINES.hint_unsolvable, false, true, ['hint_unsolvable']);
         return;
       }
 
@@ -2171,7 +2885,7 @@
                 (trace.breach.some(b => b.r === cell.r && b.c === cell.c) ? '💣' : '')
         }));
         renderGrid();
-        setRadio('info', '💡 คำใบ้ 2/3: ขึ้นเส้นทางบนแผนที่ให้แล้ว (ตัวเลข = ลำดับก้าว, 💣 = จุดขว้างระเบิด, 🎯 = จุดยิง) ลองนับก้าวแล้วเรียงคำสั่งเองดูนะ');
+        setRadio('info', LINES.hint_2, false, true, ['hint_2']);
         return;
       }
 
@@ -2182,7 +2896,8 @@
         cmdQueue = solution.slice();
         resetSimulation(true);
       }
-      setRadio('info', `💡 คำใบ้ 3/3: ใส่คำสั่งให้ครบแล้ว — ${describeSolution(solution)} — กด "รันภารกิจ" ได้เลย หรือกด "ทีละก้าว" ดูทีละคำสั่ง`);
+      setRadio('info', `💡 ${LINES.hint_3_prefix} ${describeSolution(solution)} — ${LINES.hint_3_suffix}`,
+        false, true, ['hint_3_prefix'].concat(solutionVoice(solution), ['hint_3_suffix']));
     });
 
     btnNextLevel.addEventListener('click', () => {
@@ -2207,17 +2922,16 @@
       btnVoiceToggle.textContent = voiceEnabled ? '🗣️ เสียงอ่าน: เปิด' : '🗣️ เสียงอ่าน: ปิด';
       try { localStorage.setItem('robo_sniper_voice_v1', voiceEnabled ? '1' : '0'); } catch (e) {}
       if (!voiceEnabled) {
-        speechToken++;
-        if (window.speechSynthesis) window.speechSynthesis.cancel();
+        stopVoice();
         return;
       }
       userActivated = true;
-      speak(radioTextEl.textContent);
+      speak(radioTextEl.textContent, currentRadioVoice);
     });
 
     btnRadioReplay.addEventListener('click', () => {
       userActivated = true;
-      speak(radioTextEl.textContent);
+      speak(radioTextEl.textContent, currentRadioVoice);
     });
 
     document.getElementById('btn-speed-toggle').addEventListener('click', (e) => {
@@ -2238,13 +2952,13 @@
       if (isRunning || appMode === 'STUDIO_EDIT') return;
       if (cmdQueue.length === 0) {
         sfx.bug();
-        setRadio('error', '⚠️ ยังไม่มีคำสั่งในคิว! กดปุ่มลูกศรหรือปุ่มยุทธวิธีด้านบนก่อนครับ');
+        setRadio('error', '⚠️ ยังไม่มีคำสั่งในคิว! กดปุ่มลูกศรหรือปุ่มยุทธวิธีด้านบนก่อนครับ', false, true, ['empty_queue_run']);
         return;
       }
 
       resetSimulation(true);
       isRunning = true;
-      setRadio('info', '🚀 กำลังปฏิบัติภารกิจตามลำดับโค้ด...');
+      setRadio('info', LINES.run_start, false, true, ['run_start']);
 
       const timer = setInterval(() => {
         if (stepPointer >= cmdQueue.length) {
@@ -2255,7 +2969,7 @@
             handleMissionWin(stepPointer);
           } else {
             sfx.bug();
-            setRadio('error', '🤔 โค้ดทำงานครบแล้วแต่บอสยังไม่ถูกกำจัด ลองเพิ่มคำสั่งเดินเข้าแนวเล็งแล้วยิง 🎯 ดูนะ!');
+            setRadio('error', LINES.run_incomplete, false, true, ['run_incomplete']);
           }
           return;
         }
@@ -2264,7 +2978,7 @@
         if (!res.ok) {
           clearInterval(timer);
           isRunning = false;
-          setRadio('error', res.msg);
+          setRadio('error', res.msg, false, true, res.voice);
           return;
         }
 
@@ -2287,7 +3001,7 @@
       if (isRunning || appMode === 'STUDIO_EDIT') return;
       if (cmdQueue.length === 0) {
         sfx.bug();
-        setRadio('error', '⚠️ ยังไม่มีคำสั่งให้ทดสอบทีละก้าวครับ');
+        setRadio('error', '⚠️ ยังไม่มีคำสั่งให้ทดสอบทีละก้าวครับ', false, true, ['empty_queue_step']);
         return;
       }
       if (stepPointer >= cmdQueue.length || !sniperState.bossAlive) {
@@ -2297,7 +3011,7 @@
 
       const res = stepOnce();
       if (!res.ok) {
-        setRadio('error', res.msg);
+        setRadio('error', res.msg, false, true, res.voice);
         stepPointer = cmdQueue.length;
         return;
       }
@@ -2314,7 +3028,7 @@
       }
       if (stepPointer >= cmdQueue.length && sniperState.bossAlive) {
         sfx.bug();
-        setRadio('error', '🤔 จบคิวคำสั่งแล้วแต่บอสยังอยู่ ลองเพิ่มคำสั่งยิง 🎯 ปิดท้ายนะครับ');
+        setRadio('error', LINES.step_incomplete, false, true, ['step_incomplete']);
       }
     });
 
@@ -2323,7 +3037,7 @@
       const snap = stepHistory.pop();
       if (!snap) {
         sfx.bug();
-        setRadio('info', '↩️ ยังไม่มีก้าวให้ย้อน — กด "ทีละก้าว" หรือ "รันภารกิจ" ก่อนนะ');
+        setRadio('info', '↩️ ยังไม่มีก้าวให้ย้อน — กด "ทีละก้าว" หรือ "รันภารกิจ" ก่อนนะ', false, true, ['rewind_none']);
         return;
       }
       sniperState = snap.state;
@@ -2334,20 +3048,217 @@
       renderGrid();
       renderHUD();
       renderCmdQueue(stepPointer);
-      setRadio('info', `↩️ ย้อนกลับไปก่อนคำสั่งที่ ${stepPointer + 1} แล้ว — กด "ทีละก้าว" เพื่อเล่นซ้ำ หรือแก้คำสั่งแล้วรันใหม่`);
+      setRadio('info', `↩️ ย้อนกลับไปก่อนคำสั่งที่ ${stepPointer + 1} ${LINES.rewind_2}`, false, true,
+        ['rewind_1', numKey(stepPointer + 1), 'rewind_2']);
     });
+
+    // ==========================================
+    // SELF-TEST (?selftest=1) — device check for iPad setup, never shown otherwise.
+    //   ?selftest=1&view=report   report expanded (default)
+    //   ?selftest=1&view=layout   collapsed to a badge, for layout screenshots
+    //   &muted=1                  decode voice clips but never play sound
+    // ==========================================
+    const selftestParams = new URLSearchParams(location.search);
+    const selftestOn = selftestParams.get('selftest') === '1';
+    const dryRunAudio = selftestParams.get('muted') === '1';
+    if (dryRunAudio) soundEnabled = false;
+    const selftestEvents = [];
+    let selftestDecoded = null;   // muted check only: null = still decoding, then true / false
+    let lastSfxLog = 0;
+
+    function selftestLog(kind, detail) {
+      if (!selftestOn) return;
+      const now = performance.now();
+      if (kind === 'sfx' && now - lastSfxLog < 400) return;   // jingles fire many tones at once
+      if (kind === 'sfx') lastSfxLog = now;
+      selftestEvents.push(`${(now / 1000).toFixed(1)}s ${kind}: ${detail}`);
+      if (selftestEvents.length > 60) selftestEvents.shift();
+      const log = document.getElementById('st-log');
+      if (log) log.textContent = selftestEvents.join('\n');
+    }
+
+    function selftestChecks() {
+      // state: 'pass' | 'fail' | 'wait' (needs a tap, or the page is still loading) | 'info' (nothing to fail)
+      const add = (name, state, detail) => ({ name, state, detail });
+      const shown = [...document.querySelectorAll('button')].filter(b => b.offsetParent && !b.closest('#selftest-panel'));
+      const small = shown.map(b => {
+        const r = b.getBoundingClientRect();
+        return { label: (b.textContent.trim() || b.id).slice(0, 16), w: Math.round(r.width), h: Math.round(r.height) };
+      }).filter(x => x.w < 44 || x.h < 44);
+      // Measured from the top of the document, i.e. the first screen before any scrolling
+      const bottom = id => Math.round(document.getElementById(id).getBoundingClientRect().bottom + window.scrollY);
+      const top = id => Math.round(document.getElementById(id).getBoundingClientRect().top + window.scrollY);
+      const gridTop = top('arena-grid');
+      const gridBottom = bottom('arena-grid');
+      const paletteBottom = Math.round(document.querySelector('.cmd-palette').getBoundingClientRect().bottom + window.scrollY);
+      const runBottom = bottom('btn-run');
+      const viewH = window.innerHeight;
+      const playMode = appMode === 'PLAY';
+      const fits = playMode && gridTop >= 0 && gridBottom <= viewH && paletteBottom <= viewH && runBottom <= viewH;
+      let storageOk = true;
+      try {
+        localStorage.setItem('__selftest__', '1');
+        localStorage.removeItem('__selftest__');
+      } catch (e) {
+        storageOk = false;
+      }
+      // iPadOS Safari reports itself as a Mac, so look for the touch screen as well
+      const isIos = /iPad|iPhone|iPadOS|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const pack = voicePackLines();
+      const thai = ttsThaiVoices();
+      const audioSession = () => {
+        if (navigator.audioSession) {
+          const type = navigator.audioSession.type;
+          if (type === 'playback') return add('Audio Session API', 'pass', `เสียงไม่เงียบตามสวิตช์ (type = playback)`);
+          return add('Audio Session API', userActivated ? 'fail' : 'wait', `type = ${type} — รอแตะหน้าจอ 1 ครั้ง`);
+        }
+        if (isIos) return add('Audio Session API', 'fail', 'ไม่มี — iOS เก่ากว่า 16.4 เสียงจะเงียบตามสวิตช์เงียบ');
+        return add('Audio Session API', 'info', 'ไม่ใช่ iOS — ไม่ต้องใช้ API นี้');
+      };
+      return [
+        add('หน้าจอ', 'info', `${window.innerWidth}×${window.innerHeight} pt, ${window.devicePixelRatio}x, ${window.innerWidth > window.innerHeight ? 'แนวนอน' : 'แนวตั้ง'}`),
+        add('เบราว์เซอร์', 'info', `${isIos ? 'iOS/iPadOS · ' : ''}${navigator.userAgent.slice(0, 110)}`),
+        add('โหมดแอป', 'info', navigator.standalone ? 'เปิดจากหน้าจอหลัก (standalone)' : 'เปิดในเบราว์เซอร์'),
+        audioSession(),
+        add('ปุ่มทุกปุ่มใหญ่ ≥ 44pt', small.length === 0 ? 'pass' : 'fail',
+          small.length === 0 ? `ผ่านทั้งหมด ${shown.length} ปุ่ม` : `${small.length} ปุ่มเล็ก เช่น ${small.slice(0, 3).map(s => `${s.label} ${s.w}×${s.h}`).join(', ')}`),
+        add('ไม่มีแถบเลื่อนแนวนอน', document.documentElement.scrollWidth <= window.innerWidth ? 'pass' : 'fail',
+          `เนื้อหากว้าง ${document.documentElement.scrollWidth} / จอ ${window.innerWidth}`),
+        add('ตาราง + ปุ่มคำสั่ง + Run อยู่ในหน้าแรกไม่ต้องเลื่อน', fits ? 'pass' : 'fail',
+          `ตาราง ${gridTop}–${gridBottom} · Run จบ ${runBottom} / จอสูง ${viewH}`),
+        add('localStorage', storageOk ? 'pass' : 'fail', storageOk ? 'บันทึกได้' : 'บันทึกไม่ได้'),
+        add('ชุดเสียงอ่าน (voice pack)',
+          !pack ? (document.readyState === 'loading' ? 'wait' : 'fail')
+            : (dryRunAudio && selftestDecoded !== true) ? (selftestDecoded === null ? 'wait' : 'fail') : 'pass',
+          !pack ? 'ยังไม่โหลด voice-pack.js'
+            : `${Object.keys(pack).length} clip โหลดแล้ว` + (dryRunAudio
+              ? (selftestDecoded === true ? ' · เบราว์เซอร์นี้ decode เสียงได้' : selftestDecoded === false ? ' · decode เสียงไม่ได้' : userActivated ? ' · กำลัง decode' : ' · รอแตะหน้าจอเพื่อ decode') : '')),
+        add('เสียงไทย TTS ของเครื่อง', 'info', thai.length ? thai.map(v => v.name).join(', ') : 'ไม่มี — ไม่เป็นไร ใช้ voice pack แทน'),
+        audioCtx
+          ? add('AudioContext', audioCtx.state === 'running' ? 'pass' : 'fail', `state = ${audioCtx.state}`)
+          : add('AudioContext', userActivated ? 'fail' : 'wait', 'รอแตะหน้าจอ 1 ครั้ง'),
+      ];
+    }
+
+    const SELFTEST_ICON = { pass: '✅', fail: '❌', wait: '⏳', info: 'ℹ️' };
+
+    function renderSelftestChecks() {
+      const host = document.getElementById('st-checks');
+      if (!host) return;
+      const checks = selftestChecks();
+      host.innerHTML = checks.map(c => `
+        <div class="st-check">
+          <span>${SELFTEST_ICON[c.state]} <strong>${c.name}</strong></span>
+          <span class="st-detail">${c.detail}</span>
+        </div>`).join('');
+      document.getElementById('st-summary').textContent =
+        `✅ ${checks.filter(c => c.state === 'pass').length} · ❌ ${checks.filter(c => c.state === 'fail').length}` +
+        (checks.some(c => c.state === 'wait') ? ` · ⏳ ${checks.filter(c => c.state === 'wait').length}` : '');
+    }
+
+    function buildSelftestPanel() {
+      const panel = document.createElement('div');
+      panel.id = 'selftest-panel';
+      panel.className = 'selftest-panel' + (selftestParams.get('view') === 'layout' ? ' collapsed' : '');
+      panel.innerHTML = `
+        <div class="st-head">
+          <strong>🧪 ตรวจเครื่อง</strong>
+          <span id="st-summary"></span>
+          <button type="button" class="btn btn-secondary" id="st-toggle">ย่อ / ขยาย</button>
+        </div>
+        <div class="st-body">
+          ${dryRunAudio ? '<p>🔇 โหมดเงียบ (muted=1): ตรวจแค่ว่าไฟล์เสียงโหลดและ decode ได้ ไม่ได้เปิดเสียงจริง</p>' : ''}
+          <div class="st-actions">
+            <button type="button" class="btn btn-primary" id="st-sfx">🔊 ทดสอบเสียงเอฟเฟกต์</button>
+            <span id="st-sfx-result">ยังไม่ทดสอบ</span>
+          </div>
+          <div class="st-actions">
+            <button type="button" class="btn btn-purple" id="st-voice">🗣️ ทดสอบเสียงอ่าน</button>
+            <span id="st-voice-result">ยังไม่ทดสอบ</span>
+          </div>
+          <div class="st-actions">
+            <span>ในฐานะผู้ฟัง: ได้ยินเสียงจริงไหม?</span>
+            <button type="button" class="btn btn-secondary" id="st-heard-yes">✅ ได้ยิน</button>
+            <button type="button" class="btn btn-secondary" id="st-heard-no">❌ ไม่ได้ยิน</button>
+            <strong id="st-heard-result">ยังไม่ได้ตอบ</strong>
+          </div>
+          <div id="st-checks"></div>
+          <pre id="st-log"></pre>
+        </div>`;
+      document.body.appendChild(panel);
+      window.addEventListener('error', e => selftestLog('error', String(e.message).slice(0, 90)));
+      window.addEventListener('unhandledrejection', e => selftestLog('error', 'promise: ' + String(e.reason).slice(0, 70)));
+
+      const byId = id => document.getElementById(id);
+      byId('st-toggle').addEventListener('click', () => panel.classList.toggle('collapsed'));
+      byId('st-sfx').addEventListener('click', () => {
+        sfx.fanfare();
+        renderSelftestChecks();
+        byId('st-sfx-result').textContent =
+          `เล่นเพลงชนะแล้ว · เสียงเอฟเฟกต์${soundEnabled ? 'เปิด' : 'ปิด'}อยู่ · AudioContext = ${audioCtx ? audioCtx.state : 'none'}`;
+      });
+      byId('st-voice').addEventListener('click', () => {
+        const out = byId('st-voice-result');
+        // The first real tap anywhere already unlocked audio (capture listener on the document).
+        // A scripted click is not a user gesture on iOS, so it must not create the context here.
+        if (!userActivated) {
+          out.textContent = 'ยังไม่ปลดล็อกเสียง — แตะปุ่มนี้ด้วยนิ้ว ไม่ใช่คลิกจากสคริปต์';
+          return;
+        }
+        stopVoice();
+        playClip('lv1_brief').then(played => {
+          if (played) selftestDecoded = true;
+          out.textContent = !played ? 'เล่นไม่ได้ — ไม่มี clip หรือ AudioContext'
+            : dryRunAudio ? `ไฟล์เสียงโหลดและ decode ได้ (โหมดเงียบ ไม่ได้เปิดเสียง) · AudioContext = ${audioCtx ? audioCtx.state : 'none'}`
+            : 'เล่นจบแล้ว (คำสั่งด่าน 1)';
+          renderSelftestChecks();
+        });
+      });
+      byId('st-heard-yes').addEventListener('click', () => { byId('st-heard-result').textContent = '✅ ได้ยิน'; });
+      byId('st-heard-no').addEventListener('click', () => { byId('st-heard-result').textContent = '❌ ไม่ได้ยิน'; });
+      renderSelftestChecks();
+
+      let resizeTimer = null;
+      const rerun = () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(renderSelftestChecks, 300);
+      };
+      window.addEventListener('resize', rerun);
+      window.addEventListener('orientationchange', rerun);
+    }
 
     syncModeViews();
     renderMissionStrip();
     resetSimulation(false);
 
-    document.addEventListener('pointerdown', activateVoice, { capture: true });
-    document.addEventListener('keydown', activateVoice, { capture: true });
+    // First tap anywhere unlocks audio for the session; then bring back a saved queue.
+    // Touch starts at pointerdown: unlocking there also covers a slow press whose click only comes
+    // from the hold timer (which iOS does not count as a user gesture).
+    document.addEventListener('pointerdown', onFirstGesture, { capture: true });
+    document.addEventListener('touchstart', onFirstGesture, { capture: true, passive: true });   // older iOS counts touches, not pointer events
+    document.addEventListener('click', onFirstGesture, { capture: true });
+    document.addEventListener('keydown', onFirstGesture, { capture: true });
+    addSlowPressFallback();
+    restoreSession();
     if (window.speechSynthesis && window.speechSynthesis.addEventListener) {
       window.speechSynthesis.addEventListener('voiceschanged', refreshVoiceControls);
     }
     btnVoiceToggle.textContent = voiceEnabled ? '🗣️ เสียงอ่าน: เปิด' : '🗣️ เสียงอ่าน: ปิด';
     refreshVoiceControls();
+    if (selftestOn) buildSelftestPanel();
+
+    // Rules box: collapsed wherever height is scarce (tap to open), open once there is room.
+    // Keep in sync with the .legend-box / .howto-rules media queries in the CSS.
+    const howtoEl = document.getElementById('howto');
+    const compactScreen = window.matchMedia('(max-width: 920px), (min-width: 921px) and (max-height: 860px)');
+    howtoEl.open = !compactScreen.matches;
+    if (compactScreen.addEventListener) {
+      compactScreen.addEventListener('change', e => { if (!e.matches) howtoEl.open = true; });
+    }
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => { if (selftestOn) renderSelftestChecks(); });
+    }
   </script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Level checker for Robo-Sniper — zero dependencies.
+// Level + voice checker for Robo-Sniper — zero dependencies.
 //
 //   node tools/verify-levels.mjs
 //
@@ -10,47 +10,21 @@
 //   3. the stored solution is within par (hint 3/3 earns 3 stars)
 //   4. an independent BFS finds a win within par (3 stars are reachable at all)
 //   5. the in-page solver (used when a level has no stored solution) agrees with the BFS
-// Exit code 1 when any level fails.
+// then checks the recorded voice pack:
+//   6. every line the game can say has a clip whose text still matches the game
+// Exit code 1 when anything fails.
 
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import vm from 'node:vm';
+import { collectVoiceLines, makeExtractor, readGameLines, root } from './extract-game.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const lines = readFileSync(join(root, 'index.html'), 'utf8').split('\n');
+const lines = readGameLines();
+const { extractConst, extractFunction } = makeExtractor(lines);
 
-// Top-level statements of the game script are indented by exactly 4 spaces.
-const TOP = '^ {4}';
-
-function lineIndex(re, what) {
-  const i = lines.findIndex(l => re.test(l));
-  if (i === -1) throw new Error(`cannot find ${what} in index.html`);
-  return i;
-}
-
-// "function name(" through its top-level closing "    }"
-function extractFunction(name) {
-  const start = lineIndex(new RegExp(`${TOP}function ${name}\\(`), `function ${name}()`);
-  const end = lines.findIndex((l, i) => i > start && /^ {4}\}\s*$/.test(l));
-  if (end === -1) throw new Error(`cannot find the end of function ${name}()`);
-  return lines.slice(start, end + 1).join('\n');
-}
-
-// "const name = ..." on one line, or through the top-level "    ];" / "    };"
-function extractConst(name) {
-  const start = lineIndex(new RegExp(`${TOP}const ${name} = `), `const ${name}`);
-  const head = lines[start].trimEnd();
-  const closer = head.endsWith('[') ? ']' : head.endsWith('{') ? '}' : null;
-  if (!closer) return lines[start];
-  const end = lines.findIndex((l, i) => i > start && new RegExp(`^ {4}\\${closer};\\s*$`).test(l));
-  if (end === -1) throw new Error(`cannot find the end of const ${name}`);
-  return lines.slice(start, end + 1).join('\n');
-}
-
-const CONSTS = ['GRID_SIZE', 'BUILTIN_LEVELS', 'COMMANDS', 'MOVE_CMDS', 'CMD_LABELS', 'BEAM_STEP_MS', 'SOLVER_NODE_LIMIT'];
+const CONSTS = ['GRID_SIZE', 'BUILTIN_LEVELS', 'COMMANDS', 'MOVE_CMDS', 'CMD_LABELS', 'BEAM_STEP_MS', 'SOLVER_NODE_LIMIT', 'LINES'];
 const FUNCTIONS = [
-  'checkLineOfSight', 'buildInitialState', 'executeSingleCommand',
+  'checkLineOfSight', 'buildInitialState', 'executeSingleCommand', 'bugMsg', 'bugVoice', 'numKey',
   'cloneState', 'stateKey', 'beginSilentSim', 'endSilentSim',
   'solveFrom', 'solveLevel', 'getSolution', 'traceSolution', 'describeSolution',
 ];
@@ -71,7 +45,7 @@ const sandbox = {
 const source = [...CONSTS.map(extractConst), ...FUNCTIONS.map(extractFunction)].join('\n');
 const api = vm.runInNewContext(`${source}\n;({ ${[...CONSTS, ...FUNCTIONS].join(', ')} })`, sandbox);
 
-const { BUILTIN_LEVELS, GRID_SIZE, COMMANDS } = api;
+const { BUILTIN_LEVELS, GRID_SIZE, COMMANDS, LINES } = api;
 const ITEM_TYPES = new Set(['GUN', 'AMMO', 'BOMB', 'BRICK', 'STEEL', 'LASER']);
 const isCell = p => Boolean(p) && Number.isInteger(p.r) && Number.isInteger(p.c) &&
   p.r >= 0 && p.r < GRID_SIZE && p.c >= 0 && p.c < GRID_SIZE;
@@ -111,6 +85,12 @@ function bfsShortestWin(cfg, idx) {
 }
 
 let failed = 0;
+const fail = (label, problems) => {
+  failed++;
+  console.error(`❌ ${label}`);
+  problems.forEach(p => console.error(`     - ${p}`));
+};
+
 BUILTIN_LEVELS.forEach((cfg, idx) => {
   const problems = [];
   const label = `L${idx + 1} ${typeof cfg.name === 'string' ? cfg.name : '(no name)'}`;
@@ -152,12 +132,7 @@ BUILTIN_LEVELS.forEach((cfg, idx) => {
       problems.push('solution must end with SNIPE (anything after it still counts against par)');
     }
   }
-  if (problems.length) {
-    failed++;
-    console.error(`❌ ${label}`);
-    problems.forEach(p => console.error(`     - ${p}`));
-    return;
-  }
+  if (problems.length) return fail(label, problems);
 
   // 2 + 3. stored solution replays to a win, within par
   useLevel(idx);
@@ -185,19 +160,38 @@ BUILTIN_LEVELS.forEach((cfg, idx) => {
   }
   if (api.getSolution(cfg) !== cfg.solution) problems.push('getSolution() does not return the stored solution');
 
-  if (problems.length) {
-    failed++;
-    console.error(`❌ ${label}`);
-    problems.forEach(p => console.error(`     - ${p}`));
-    return;
-  }
+  if (problems.length) return fail(label, problems);
   const stars = starsFor(used, cfg.par);
   console.log(`✅ ${label} — par ${cfg.par} · solution ${used} (${'★'.repeat(stars)}) · shortest ${shortest} · solver ${solverLen}`);
 });
 
-const total = BUILTIN_LEVELS.length;
+// 6. voice pack: every speakable line recorded, and still saying the same thing
+const packPath = join(root, 'voice-pack.js');
+const expected = collectVoiceLines(lines);
+const packSandbox = { window: {} };
+if (existsSync(packPath)) vm.runInNewContext(readFileSync(packPath, 'utf8'), packSandbox);
+const pack = packSandbox.window.ROBO_VOICE_PACK || null;
+if (!pack) {
+  fail('voice pack', ['voice-pack.js is missing - run: node tools/gen-voice.mjs']);
+} else {
+  const problems = [];
+  Object.entries(expected).forEach(([key, { text }]) => {
+    const clip = pack.lines[key];
+    if (!clip || !clip.startsWith('data:audio/')) problems.push(`no clip for "${key}" - run: node tools/gen-voice.mjs`);
+    else if (pack.texts[key] !== text) problems.push(`clip "${key}" is stale: recorded "${pack.texts[key]}", game now says "${text}"`);
+  });
+  Object.keys(pack.lines).forEach(key => {
+    if (!(key in expected)) problems.push(`clip "${key}" is no longer used by the game - run: node tools/gen-voice.mjs`);
+  });
+  if (problems.length) fail('voice pack', problems);
+  else {
+    const kb = Math.round(readFileSync(packPath).length / 1024);
+    console.log(`✅ voice pack — ${Object.keys(expected).length} clips (${LINES && Object.keys(LINES).length} lines + ${BUILTIN_LEVELS.length * 2} level texts + 41 numbers), ${kb} KB, every clip matches the game text`);
+  }
+}
+
 if (failed) {
-  console.error(`\n${failed}/${total} level(s) FAILED`);
+  console.error(`\n${failed} check group(s) FAILED`);
   process.exit(1);
 }
-console.log(`\nAll ${total} levels OK — every hint path wins within par, 3 stars reachable, solver matches BFS.`);
+console.log(`\nAll ${BUILTIN_LEVELS.length} levels OK — every hint path wins within par, 3 stars reachable, solver matches BFS. Voice pack in sync.`);
