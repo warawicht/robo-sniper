@@ -5,12 +5,12 @@
 //
 // Loads the real level data and rule functions straight out of index.html (no
 // copy of the game logic) and checks every built-in level for:
-//   1. schema sanity (cells inside the grid, no overlaps, hint fields present)
+//   1. schema sanity (cells inside the grid, no overlaps, hint fields present, id + chapter)
 //   2. the stored `solution` wins when replayed through executeSingleCommand
 //   3. the stored solution is within par (hint 3/3 earns 3 stars)
 //   4. an independent BFS finds a win within par (3 stars are reachable at all)
 //   5. the in-page solver (used when a level has no stored solution) agrees with the BFS
-// then checks the recorded voice pack:
+// then the progression tables (chapter ids, rank ladder, skins), then the recorded voice pack:
 //   6. every line the game can say has a clip whose text still matches the game
 // Exit code 1 when anything fails.
 
@@ -22,7 +22,9 @@ import { collectVoiceLines, makeExtractor, readGameLines, root } from './extract
 const lines = readGameLines();
 const { extractConst, extractFunction } = makeExtractor(lines);
 
-const CONSTS = ['GRID_SIZE', 'BUILTIN_LEVELS', 'COMMANDS', 'MOVE_CMDS', 'CMD_LABELS', 'BEAM_STEP_MS', 'SOLVER_NODE_LIMIT', 'LINES'];
+// In source order: the progression tables read their names out of LINES.
+const CONSTS = ['GRID_SIZE', 'BUILTIN_LEVELS', 'COMMANDS', 'MOVE_CMDS', 'CMD_LABELS', 'BEAM_STEP_MS', 'SOLVER_NODE_LIMIT',
+  'LINES', 'CHAPTERS', 'MAX_STARS', 'RANKS', 'SKINS'];
 const FUNCTIONS = [
   'checkLineOfSight', 'buildInitialState', 'executeSingleCommand', 'bugMsg', 'bugVoice', 'numKey',
   'cloneState', 'stateKey', 'beginSilentSim', 'endSilentSim',
@@ -45,7 +47,7 @@ const sandbox = {
 const source = [...CONSTS.map(extractConst), ...FUNCTIONS.map(extractFunction)].join('\n');
 const api = vm.runInNewContext(`${source}\n;({ ${[...CONSTS, ...FUNCTIONS].join(', ')} })`, sandbox);
 
-const { BUILTIN_LEVELS, GRID_SIZE, COMMANDS, LINES } = api;
+const { BUILTIN_LEVELS, GRID_SIZE, COMMANDS, LINES, CHAPTERS, MAX_STARS, RANKS, SKINS } = api;
 const ITEM_TYPES = new Set(['GUN', 'AMMO', 'BOMB', 'BRICK', 'STEEL', 'LASER']);
 const isCell = p => Boolean(p) && Number.isInteger(p.r) && Number.isInteger(p.c) &&
   p.r >= 0 && p.r < GRID_SIZE && p.c >= 0 && p.c < GRID_SIZE;
@@ -97,6 +99,12 @@ BUILTIN_LEVELS.forEach((cfg, idx) => {
 
   // 1. schema
   if (typeof cfg.name !== 'string' || !cfg.name.trim()) problems.push('name is missing');
+  if (typeof cfg.id !== 'string' || !/^l\d+$/.test(cfg.id)) {
+    problems.push('id must be a string like "l1" (stars are saved under it: never change or reuse one)');
+  }
+  if (!Number.isInteger(cfg.chapter) || !CHAPTERS.some(c => c.n === cfg.chapter)) {
+    problems.push(`chapter must be the number of one of CHAPTERS (${CHAPTERS.map(c => c.n).join(', ')})`);
+  }
   if (!(Number.isInteger(cfg.par) && cfg.par >= 1)) problems.push('par must be an integer >= 1');
   if (!isCell(cfg.start)) problems.push('start is outside the grid');
   if (!isCell(cfg.boss)) problems.push('boss is outside the grid');
@@ -164,6 +172,42 @@ BUILTIN_LEVELS.forEach((cfg, idx) => {
   const stars = starsFor(used, cfg.par);
   console.log(`✅ ${label} — par ${cfg.par} · solution ${used} (${'★'.repeat(stars)}) · shortest ${shortest} · solver ${solverLen}`);
 });
+
+// Progression tables: the ids stars hang on, the chapters on the map, the rank ladder and its skins.
+{
+  const problems = [];
+  const ids = BUILTIN_LEVELS.map(lvl => lvl.id);
+  const dupId = ids.find((id, i) => ids.indexOf(id) !== i);
+  if (dupId !== undefined) problems.push(`id "${dupId}" is used by more than one level`);
+  const chapters = BUILTIN_LEVELS.map(lvl => lvl.chapter);
+  CHAPTERS.forEach(c => {
+    if (!chapters.includes(c.n)) problems.push(`chapter ${c.n} (${c.name}) has no level`);
+    if (LINES[`chapter_${c.n}`] !== c.name) problems.push(`CHAPTERS ${c.n} name "${c.name}" does not match LINES.chapter_${c.n}`);
+  });
+  chapters.forEach((ch, i) => {
+    if (i > 0 && ch < chapters[i - 1]) problems.push(`${ids[i]} (chapter ${ch}) comes after a level of chapter ${chapters[i - 1]}: a chapter's levels must sit together, in order`);
+  });
+  if (MAX_STARS !== BUILTIN_LEVELS.length * 3) problems.push(`MAX_STARS ${MAX_STARS} is not 3 × ${BUILTIN_LEVELS.length} levels`);
+  RANKS.forEach((r, i) => {
+    if (i === 0 ? r.at !== 0 : !(r.at > RANKS[i - 1].at)) problems.push(`rank ${i + 1} ("${r.name}", ${r.at} stars) must start at 0 and then climb`);
+    if (r.at > MAX_STARS) problems.push(`rank ${i + 1} ("${r.name}") needs ${r.at} stars, more than the campaign has (${MAX_STARS})`);
+    if (LINES[`rank_${i + 1}`] !== r.name) problems.push(`rank ${i + 1} name "${r.name}" does not match LINES.rank_${i + 1}`);
+    if (!SKINS.some(s => s.rank === i)) problems.push(`rank ${i + 1} ("${r.name}") opens no skin: every rank must open exactly one`);
+  });
+  const skinIds = SKINS.map(s => s.id);
+  SKINS.forEach(s => {
+    if (skinIds.filter(id => id === s.id).length > 1) problems.push(`skin id "${s.id}" is used twice`);
+    if (!RANKS[s.rank]) problems.push(`skin "${s.id}" opens at rank ${s.rank}, which does not exist`);
+    if (LINES[`skin_${s.id}`] !== s.name) problems.push(`skin "${s.id}" name "${s.name}" does not match LINES.skin_${s.id}`);
+    if (!s.emoji || !s.color) problems.push(`skin "${s.id}" needs an emoji and a colour`);
+  });
+  if (problems.length) fail('progression tables', problems);
+  else {
+    const ladder = RANKS.map(r => `${r.at}⭐ ${r.name} → ${SKINS.find(s => s.rank === RANKS.indexOf(r)).emoji}`).join(' · ');
+    console.log(`✅ progression — ${CHAPTERS.length} chapters (${chapters.filter((ch, i) => chapters.indexOf(ch) === i).map(ch => chapters.filter(c => c === ch).length).join('+')} levels), ids ${ids.join(',')} unique, ${MAX_STARS} stars max`);
+    console.log(`   ${ladder}`);
+  }
+}
 
 // 6. voice pack: every speakable line recorded, and still saying the same thing
 const packPath = join(root, 'voice-pack.js');

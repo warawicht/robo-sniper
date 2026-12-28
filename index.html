@@ -115,11 +115,18 @@
       background: #1e293b;
       border: 1px solid #475569;
       padding: 6px 12px;
+      min-height: 44px;                     /* it opens the rank and skins card, so it is a button */
       border-radius: 99px;
       font-family: var(--font-heading);
       font-size: 14px;
+      line-height: 1.2;
       color: #fde68a;
       font-weight: 600;
+      cursor: pointer;
+    }
+
+    .rank-badge:hover {
+      border-color: #fde68a;
     }
 
     .btn-icon {
@@ -153,13 +160,15 @@
       padding: 18px 24px 40px;
     }
 
-    /* Mission Progress Strip */
+    /* Mission Progress Strip: one 44pt row. [🗺️ แผนที่] + the current chapter's levels + the next
+       chapter, shut. Everything here is as tall as a touch target, so the row never changes height. */
     .mission-strip {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
       margin-bottom: 18px;
       align-items: center;
+      min-height: 44px;
     }
 
     .mission-pill {
@@ -171,51 +180,120 @@
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--muted);
-      cursor: pointer;
-      transition: all 0.15s ease;
       display: inline-flex;
       align-items: center;
       gap: 5px;
-    }
-
-    .mission-pill:hover {
-      border-color: #60a5fa;
-      color: #fff;
-    }
-
-    .mission-pill.active {
-      background: var(--brand);
-      border-color: #60a5fa;
-      color: #fff;
-      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3);
-    }
-
-    .mission-pill.cleared {
-      border-color: var(--emerald);
-      color: #6ee7b7;
-    }
-
-    .mission-pill.cleared.active {
-      background: var(--emerald);
-      color: #022c22;
-    }
-
-    .mission-pill.user-level {
-      border-style: dashed;
-      border-color: #a78bfa;
-      color: #ddd6fe;
-    }
-
-    .mission-pill.user-level.active {
-      background: #7c3aed;
-      border-style: solid;
-      color: #fff;
     }
 
     .mission-pill.studio-pill {
       border-color: #a78bfa;
       background: #4c1d95;
       color: #fff;
+    }
+
+    .strip-map {
+      font-family: var(--font-heading);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 99px;
+      border: 1px solid #60a5fa;
+      background: #1e3a8a;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .chap-chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 6px 12px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: #e2e8f0;
+      font-family: var(--font-heading);
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .chap-chip.locked {
+      border-style: dashed;
+      color: var(--muted);
+    }
+
+    /* A level button: number + stars when open, a padlock when shut. 44pt on the strip, 72pt on the map. */
+    .lv-node {
+      width: 44px;
+      height: 44px;
+      flex: none;
+      padding: 0;
+      border-radius: 50%;
+      border: 2px solid #475569;
+      background: var(--surface);
+      color: #fff;
+      font-family: var(--font-heading);
+      cursor: pointer;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .lv-node .lv-num {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .lv-node .lv-stars {
+      font-size: 8px;
+      letter-spacing: -0.5px;
+      margin-top: 1px;
+    }
+
+    .lv-node.cleared {
+      border-color: var(--accent);
+      background: #422006;
+    }
+
+    .lv-node.current {
+      border-color: #93c5fd;
+      box-shadow: 0 0 0 3px rgba(147, 197, 253, 0.55);
+    }
+
+    .lv-node.locked {
+      border-style: dashed;
+      background: #1e293b;
+    }
+
+    .lv-node.locked .lv-lock {
+      font-size: 16px;
+    }
+
+    .lv-node.shake {
+      animation: chipShake 0.3s ease-in-out;
+    }
+
+    .map-body .lv-node {
+      width: 72px;
+      height: 72px;
+      border-width: 3px;
+    }
+
+    .map-body .lv-node .lv-num {
+      font-size: 24px;
+    }
+
+    .map-body .lv-node .lv-stars {
+      font-size: 12px;
+      letter-spacing: -1px;
+      margin-top: 3px;
+    }
+
+    .map-body .lv-node.locked .lv-lock {
+      font-size: 28px;
     }
 
     /* Two-column Workspace */
@@ -423,9 +501,10 @@
       box-shadow: 0 0 16px #fbbf24;
     }
 
+    /* The robot's own colour (the skin the player chose) */
     .grid-cell.sniper-here {
-      background: #2563eb;
-      box-shadow: 0 0 0 2px #93c5fd;
+      background: var(--skin-color, #2563eb);
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.8);
     }
 
     /* Radio Box */
@@ -921,6 +1000,480 @@
       .grid-cell.boss.locked { box-shadow: 0 0 0 3px #34d399; }
     }
 
+    /* ---- Full-screen cards: start screen, win card, map, skins ----
+       Layers: start screen 20 (under the header at 30, so its sound buttons stay reachable) ·
+       win card 55 (under the confetti at 60) · map and skins 70 · self-test 80.
+       A card centres with margin: auto, so a card taller than the screen starts at its top
+       and the layer scrolls instead of losing its heading. */
+    [hidden] { display: none !important; }
+
+    .screen-overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: calc(16px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px))
+        calc(16px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));
+      background: rgba(2, 6, 23, 0.8);
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    #start-screen { z-index: 20; background: rgba(2, 6, 23, 0.86); }
+    #win-overlay { z-index: 55; }
+    #map-overlay, #skin-overlay { z-index: 70; }
+
+    .overlay-card {
+      width: 100%;
+      max-width: 1100px;
+      margin: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      padding: 16px;
+    }
+
+    .overlay-head {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .overlay-title {
+      font-family: var(--font-heading);
+      font-size: 20px;
+      color: #fff;
+      margin-right: auto;
+    }
+
+    .rank-chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 6px 14px;
+      border-radius: 99px;
+      border: 1px solid #475569;
+      background: #1e293b;
+      color: #fde68a;
+      font-family: var(--font-heading);
+      font-size: 14px;
+      line-height: 1.2;
+      font-weight: 600;
+    }
+
+    button.rank-chip {
+      cursor: pointer;
+    }
+
+    /* Start screen: the robot, the rank so far, one big way in */
+    .start-card {
+      width: 100%;          /* the layer centres its items, so the card says its own width */
+      max-width: 440px;
+      margin: auto;
+      text-align: center;
+      padding: 8px;
+    }
+
+    .start-robot {
+      font-size: 104px;
+      line-height: 1.15;
+      filter: drop-shadow(0 0 20px var(--skin-color, #60a5fa));
+      animation: robotBob 2.6s ease-in-out infinite;
+    }
+
+    @keyframes robotBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .start-title {
+      font-family: var(--font-heading);
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1.2;
+      color: #fff;
+    }
+
+    .start-rank {
+      font-family: var(--font-heading);
+      font-size: 17px;
+      font-weight: 600;
+      color: #fde68a;
+      margin-bottom: 18px;
+    }
+
+    #btn-start-play {
+      width: 100%;
+      min-height: 64px;
+      font-size: 24px;
+    }
+
+    .start-next {
+      margin: 8px 0 16px;
+      font-size: 15px;
+      color: #cbd5e1;
+    }
+
+    .start-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .start-row .btn {
+      flex: 1;
+      min-height: 56px;
+      font-size: 16px;
+    }
+
+    /* Win card */
+    .win-card {
+      max-width: 420px;
+      text-align: center;
+      border-color: var(--accent);
+    }
+
+    .win-title {
+      font-family: var(--font-heading);
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: #fde68a;
+    }
+
+    .win-stars {
+      font-size: 64px;
+      line-height: 1.15;
+      letter-spacing: 6px;
+      margin: 4px 0;
+    }
+
+    /* The stars come up one by one (JS adds "on"); a star not earned stays a faint outline */
+    .win-star {
+      display: inline-block;
+      opacity: 0;
+      transform: scale(0.3);
+    }
+
+    .win-star.on {
+      opacity: 1;
+      transform: none;
+      animation: starPop 0.45s cubic-bezier(0.2, 1.5, 0.4, 1);
+    }
+
+    .win-star.empty {
+      opacity: 0.3;
+      transform: none;
+    }
+
+    @keyframes starPop {
+      0% { transform: scale(0.2) rotate(-25deg); }
+      70% { transform: scale(1.25) rotate(6deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    .win-detail {
+      font-size: 17px;
+    }
+
+    .win-extra {
+      margin-top: 6px;
+      display: grid;
+      gap: 2px;
+      font-family: var(--font-heading);
+      font-size: 16px;
+      font-weight: 600;
+      color: #6ee7b7;
+    }
+
+    .win-extra:empty {
+      display: none;
+    }
+
+    #btn-win-next {
+      width: 100%;
+      min-height: 64px;
+      font-size: 20px;
+      margin-top: 14px;
+    }
+
+    #btn-win-again {
+      width: 100%;
+      min-height: 56px;
+      font-size: 16px;
+      margin-top: 8px;
+    }
+
+    /* Map: a card per chapter, its levels as big round buttons with their names */
+    .map-card {
+      max-width: 1100px;
+    }
+
+    .map-note {
+      margin-bottom: 12px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: #422006;
+      border: 1px solid var(--accent);
+      color: #fde68a;
+      font-family: var(--font-heading);
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .map-body {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+      align-items: start;
+    }
+
+    .chap-card {
+      background: var(--surface-light);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px 12px;
+    }
+
+    .chap-card.is-locked {
+      border-style: dashed;
+    }
+
+    .chap-head {
+      font-family: var(--font-heading);
+      font-size: 16px;
+      font-weight: 600;
+      color: #fff;
+      margin: 0 0 10px;
+    }
+
+    .chap-card.is-locked .chap-head {
+      color: var(--muted);
+    }
+
+    .chap-levels {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 12px;
+    }
+
+    .lv-slot {
+      width: 92px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      text-align: center;
+    }
+
+    .lv-name {
+      font-size: 12.5px;
+      line-height: 1.25;
+      color: #cbd5e1;
+      word-break: break-word;
+    }
+
+    .gate-open {
+      flex: none;
+      min-height: 44px;
+      font-size: 14px;
+    }
+
+    /* With the gate open the card sits at the top: the answer field needs the keyboard, which rises
+       from the bottom and would cover the row in the middle of a landscape screen. */
+    #map-overlay.gating .map-card {
+      margin-top: 0;
+    }
+
+    /* Parent gate: lives inside the map card and takes the map's place while open */
+    .gate {
+      display: grid;
+      gap: 10px;
+      padding: 12px;
+      border: 1px dashed #64748b;
+      border-radius: var(--radius-md);
+      background: rgba(15, 23, 42, 0.7);
+      font-size: 15px;
+    }
+
+    .gate-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .gate-prompt {
+      font-family: var(--font-heading);
+      font-size: 20px;
+      font-weight: 600;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .gate-prompt.shake {
+      animation: chipShake 0.3s ease-in-out;
+    }
+
+    /* 16px: a smaller field makes iPadOS zoom the page in when it takes focus */
+    .gate-input {
+      width: 100px;
+      min-height: 44px;
+      padding: 6px;
+      font-size: 16px;
+      font-family: var(--font-mono);
+      text-align: center;
+      color: #fff;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
+
+    .gate-input::-webkit-outer-spin-button,
+    .gate-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .switch {
+      position: relative;
+      flex: none;
+      width: 64px;
+      height: 44px;
+      padding: 0;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: #334155;
+      cursor: pointer;
+    }
+
+    .switch .knob {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #fff;
+      transition: left 0.15s ease;
+    }
+
+    .switch[aria-checked="true"] {
+      background: var(--emerald);
+    }
+
+    .switch[aria-checked="true"] .knob {
+      left: 24px;
+    }
+
+    /* Skins: one card per robot, the ladder that opens them underneath */
+    .skin-card-box {
+      max-width: 860px;
+    }
+
+    .skin-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 10px;
+    }
+
+    .skin-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      min-height: 44px;
+      padding: 10px 6px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border);
+      background: var(--surface-light);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .skin-card .skin-emoji {
+      font-size: 52px;
+      line-height: 1.2;
+    }
+
+    .skin-card .skin-name {
+      font-family: var(--font-heading);
+      font-weight: 600;
+    }
+
+    .skin-card .skin-need {
+      min-height: 1.4em;
+      font-size: 13px;
+      color: #fde68a;
+    }
+
+    .skin-card.selected {
+      border-color: var(--accent);
+      background: #422006;
+    }
+
+    /* Shut: shown greyed, so the player can see what the stars will bring */
+    .skin-card.locked .skin-emoji {
+      filter: grayscale(1) brightness(0.55);
+    }
+
+    .skin-card.shake {
+      animation: chipShake 0.3s ease-in-out;
+    }
+
+    .rank-ladder {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .rank-step {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--surface-light);
+      font-family: var(--font-heading);
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+
+    .rank-step.current {
+      border-color: #fde68a;
+      color: #fde68a;
+      background: #422006;
+    }
+
+    .skin-note {
+      margin-top: 10px;
+      font-family: var(--font-heading);
+      font-size: 15px;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    /* After the card rules on purpose: same specificity, so this one has to come last to win.
+       Under Reduce Motion the stars are simply there and nothing bobs or shakes. */
+    @media (prefers-reduced-motion: reduce) {
+      .start-robot, .lv-node.shake, .skin-card.shake, .gate-prompt.shake { animation: none; }
+      .win-star, .win-star.on { opacity: 1; transform: none; animation: none; }
+      .win-star.empty { opacity: 0.3; }
+      .switch .knob { transition: none; }
+    }
+
     /* ---- Touch (iPad Safari) ---- */
     html {
       touch-action: manipulation;            /* no double-tap zoom; pinch zoom still works */
@@ -941,7 +1494,8 @@
     }
 
     /* Apple's guideline: nothing tappable below 44pt */
-    .btn, .btn-icon, .cmd-btn, .map-tool-btn, .mission-pill, .cmd-chip {
+    .btn, .btn-icon, .cmd-btn, .map-tool-btn, .mission-pill, .cmd-chip, .strip-map, .lv-node,
+    .rank-chip, .rank-badge, .skin-card, .switch {
       min-height: 44px;
     }
 
@@ -969,10 +1523,12 @@
     /* W: the arena panel has to fit the height — an iPad mini is only 744pt tall.
        410px = header + level strip + panel chrome + title row + HUD + radio box (incl. the
        "next level" button after a win and the "ลบตั้งแต่ก้าว" button after a bug, so neither
-       makes the page jump). Measured on an 11" iPad in landscape (2026-12-27). */
+       makes the page jump). Measured on an 11" iPad in landscape (2026-12-27).
+       --arena-cut: what the radio needs beyond that (a third line, a second button row), set
+       by fitArenaToScreen(): the arena gives way by exactly as much as the panel overflows. */
     @media (min-width: 921px) {
       .arena-grid {
-        max-width: clamp(240px, calc(100dvh - 410px - env(safe-area-inset-bottom, 0px)), 410px);
+        max-width: clamp(240px, calc(100dvh - 410px - env(safe-area-inset-bottom, 0px) - var(--arena-cut, 0px)), 410px);
       }
       .hud-label {
         white-space: nowrap;                  /* a wrapped label makes the HUD 16pt taller */
@@ -1021,10 +1577,6 @@
         gap: 6px;
         margin-bottom: 12px;
       }
-      .mission-pill {
-        padding: 7px 9px;
-        font-size: 13px;
-      }
       .legend-box {
         padding: 0 12px;                     /* a slim collapsed bar: the height goes to the buttons instead */
       }
@@ -1061,7 +1613,7 @@
        palette side by side, so grid, queue and Run share one screen without scrolling. */
     @media (min-width: 700px) and (max-width: 920px) {
       .app-header {
-        position: static;                    /* a sticky header would eat an eighth of the screen */
+        position: relative;                 /* scrolls with the page (not sticky), but keeps its layer: above the start screen */
         padding: calc(8px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) 8px calc(14px + env(safe-area-inset-left, 0px));
       }
       .header-inner {
@@ -1080,9 +1632,6 @@
       .mission-strip {
         gap: 6px;
         margin-bottom: 10px;
-      }
-      .mission-pill {
-        padding: 7px 10px;
       }
       .workspace-grid {
         grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
@@ -1118,7 +1667,7 @@
     /* N: one column — arena, palette, queue and Run stacked as compactly as possible */
     @media (max-width: 699px) {
       .app-header {
-        position: static;
+        position: relative;
       }
       .container {
         padding-top: 10px;
@@ -1265,7 +1814,7 @@
       </div>
 
       <div class="header-actions">
-        <span class="rank-badge" id="total-stars-badge">⭐ ดาวสะสม: 0 / 24</span>
+        <button type="button" class="rank-badge" id="total-stars-badge" title="ยศและหุ่นยนต์">🐣 มือใหม่ · ⭐ 0 / 24</button>
         <button type="button" class="btn-icon" id="btn-sound-toggle">🔊 เสียง: เปิด</button>
         <button type="button" class="btn-icon" id="btn-voice-toggle" style="display:none;">🗣️ เสียงอ่าน: เปิด</button>
         <button type="button" class="btn-icon" id="btn-speed-toggle">⚡ ความเร็ว: ปกติ</button>
@@ -1382,7 +1931,7 @@
             </div>
             <strong class="heading-font" style="color:#e2e8f0;">คำอธิบายสัญลักษณ์ในแผนที่:</strong>
             <div class="legend-grid">
-              <div>🤖 สไนเปอร์ (ตัวเรา)</div>
+              <div id="legend-sniper">🤖 สไนเปอร์ (ตัวเรา)</div>
               <div>👾 บอสโดรน (เป้าหมาย)</div>
               <div>🔫 ปืนสไนเปอร์</div>
               <div>🟨 กล่องกระสุน (+1)</div>
@@ -1454,6 +2003,74 @@
 
   </main>
 
+  <!-- Start screen: one big way in. It sits under the header, so the sound buttons stay reachable. -->
+  <div class="screen-overlay start-screen" id="start-screen" hidden>
+    <div class="start-card">
+      <div class="start-robot" id="start-robot">🤖</div>
+      <div class="start-title">Robo-Sniper</div>
+      <div class="start-rank" id="start-rank">🐣 มือใหม่ · ⭐ 0 / 24</div>
+      <button type="button" class="btn btn-primary" id="btn-start-play">▶ เล่นต่อ</button>
+      <div class="start-next" id="start-next"></div>
+      <div class="start-row">
+        <button type="button" class="btn btn-secondary" id="btn-start-map">🗺️ แผนที่</button>
+        <button type="button" class="btn btn-secondary" id="btn-start-skins">🎨 หุ่นยนต์</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Win card: over the play screen, under the confetti -->
+  <div class="screen-overlay" id="win-overlay" hidden>
+    <div class="overlay-card win-card">
+      <div class="win-title" id="win-title">🏆 ภารกิจสำเร็จ!</div>
+      <div class="win-stars" id="win-stars"></div>
+      <div class="win-detail" id="win-detail"></div>
+      <div class="win-extra" id="win-extra"></div>
+      <button type="button" class="btn btn-primary" id="btn-win-next">▶ ด่านถัดไป</button>
+      <button type="button" class="btn btn-secondary" id="btn-win-again">🔁 เล่นอีก</button>
+    </div>
+  </div>
+
+  <!-- Map: every chapter and level, plus the grown-up switch that opens the whole campaign -->
+  <div class="screen-overlay" id="map-overlay" hidden>
+    <div class="overlay-card map-card">
+      <div class="overlay-head">
+        <strong class="overlay-title">🗺️ แผนที่ด่าน</strong>
+        <button type="button" class="rank-chip" id="map-rank">🐣 มือใหม่ · ⭐ 0 / 24</button>
+        <button type="button" class="btn btn-secondary" id="btn-map-close">✖️ ปิด</button>
+      </div>
+      <div class="map-note" id="map-note" hidden></div>
+      <div class="map-body" id="map-body"></div>
+      <div class="gate" id="parent-gate" hidden>
+        <strong>👤 สำหรับผู้ปกครอง</strong>
+        <div class="gate-row" id="gate-question">
+          <label class="gate-prompt" for="gate-answer" id="gate-prompt">7 × 8 =</label>
+          <input type="number" inputmode="numeric" pattern="[0-9]*" id="gate-answer" class="gate-input" autocomplete="off" aria-label="คำตอบ">
+          <button type="button" class="btn btn-secondary" id="btn-gate-check">ตกลง</button>
+          <button type="button" class="btn btn-secondary" id="btn-gate-back">ยกเลิก</button>
+        </div>
+        <div class="gate-row" id="gate-controls" hidden>
+          <span id="gate-state">ปลดล็อกทุกด่าน</span>
+          <button type="button" class="switch" id="btn-unlock-all" role="switch" aria-checked="false" aria-label="ปลดล็อกทุกด่าน"><span class="knob"></span></button>
+        </div>
+      </div>
+    </div>
+    <button type="button" class="btn btn-secondary gate-open" id="btn-parent-gate">👤 ผู้ปกครอง</button>
+  </div>
+
+  <!-- Robot skins and the rank ladder that opens them -->
+  <div class="screen-overlay" id="skin-overlay" hidden>
+    <div class="overlay-card skin-card-box">
+      <div class="overlay-head">
+        <strong class="overlay-title">🎨 เลือกหุ่นยนต์</strong>
+        <span class="rank-chip" id="skin-rank">🐣 มือใหม่ · ⭐ 0 / 24</span>
+        <button type="button" class="btn btn-secondary" id="btn-skin-close">✖️ ปิด</button>
+      </div>
+      <div class="skin-grid" id="skin-grid"></div>
+      <div class="rank-ladder" id="rank-ladder"></div>
+      <div class="skin-note" id="skin-note" hidden></div>
+    </div>
+  </div>
+
   <script>
     // ==========================================
     // AUDIO SYNTHESIZER (WEB AUDIO API)
@@ -1508,7 +2125,8 @@
       win: () => { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.16, 'triangle', 0.09), i * 110)); },
       bug: () => playTone(180, 0.22, 'sawtooth', 0.09),
       rewind: () => { playTone(660, 0.07, 'triangle', 0.06); setTimeout(() => playTone(440, 0.1, 'triangle', 0.06), 70); },
-      fanfare: () => { [523, 659, 784, 1046, 784, 1046, 1319].forEach((f, i) => setTimeout(() => playTone(f, 0.18, 'triangle', 0.1), i * 95)); }
+      fanfare: () => { [523, 659, 784, 1046, 784, 1046, 1319].forEach((f, i) => setTimeout(() => playTone(f, 0.18, 'triangle', 0.1), i * 95)); },
+      ding: () => playTone(1319, 0.16, 'sine', 0.09)      // one per star on the win card
     };
 
     // ==========================================
@@ -1526,7 +2144,7 @@
     let voiceToken = 0;             // a newer message invalidates the one still playing
     let voiceSource = null;
     let voiceBusy = false;          // a message is playing now
-    let voicePending = [];          // minor messages waiting for it (oldest first, at most 2)
+    let voicePending = [];          // minor messages waiting for it (oldest first, at most 3: a win can bring three)
     try { voiceEnabled = localStorage.getItem('robo_sniper_voice_v1') !== '0'; } catch (e) {}
 
     function voicePackLines() {
@@ -1650,7 +2268,7 @@
     function playVoice(keys, fallbackText, minor = false) {
       if (!userActivated || !keys.some(hasClip)) return false;
       if (minor && voiceBusy) {
-        if (voicePending.length >= 2) voicePending.shift();
+        if (voicePending.length >= 3) voicePending.shift();
         voicePending.push({ keys, fallbackText });
         selftestLog('voice', `${keys[0]} (queued)`);
         return true;
@@ -1832,10 +2450,14 @@
 
     // ==========================================
     // BUILT-IN CAMPAIGN LEVELS (8 MISSIONS)
+    // `id` is what stars and saved queues hang on: a level keeps its stars
+    // whatever happens to the other levels, so never reuse or renumber one.
+    // `chapter` groups the levels on the map (see CHAPTERS).
     // ==========================================
     const GRID_SIZE = 6;
     const BUILTIN_LEVELS = [
       {
+        id: "l1", chapter: 1,
         name: "ด่าน 1: ซ้อมยิงแนวตรง",
         par: 4,
         initWeapon: true, initAmmo: 1, initBomb: 0,
@@ -1846,6 +2468,7 @@
         solution: ["UP", "UP", "UP", "SNIPE"]
       },
       {
+        id: "l2", chapter: 1,
         name: "ด่าน 2: เตรียมปืนและกระสุน",
         par: 8,
         initWeapon: false, initAmmo: 0, initBomb: 0,
@@ -1860,6 +2483,7 @@
         solution: ["RIGHT", "RIGHT", "UP", "UP", "UP", "UP", "UP", "SNIPE"]
       },
       {
+        id: "l3", chapter: 2,
         name: "ด่าน 3: หลบเรดาร์เลเซอร์",
         par: 6,
         initWeapon: false, initAmmo: 0, initBomb: 0,
@@ -1875,6 +2499,7 @@
         solution: ["UP", "UP", "RIGHT", "RIGHT", "RIGHT", "SNIPE"]
       },
       {
+        id: "l4", chapter: 2,
         name: "ด่าน 4: ระเบิดพังกำแพง",
         par: 7,
         initWeapon: true, initAmmo: 1, initBomb: 0,
@@ -1890,6 +2515,7 @@
         solution: ["RIGHT", "RIGHT", "UP", "UP", "UP", "BREACH", "SNIPE"]
       },
       {
+        id: "l5", chapter: 3,
         name: "ด่าน 5: ระเบิดเปิดทางสองชั้น",
         par: 11,
         initWeapon: true, initAmmo: 1, initBomb: 1,
@@ -1906,6 +2532,7 @@
         solution: ["UP", "UP", "UP", "UP", "UP", "RIGHT", "RIGHT", "RIGHT", "BREACH", "SNIPE"]
       },
       {
+        id: "l6", chapter: 3,
         name: "ด่าน 6: คลังแสงกลางดงเรดาร์",
         par: 10,
         initWeapon: false, initAmmo: 0, initBomb: 0,
@@ -1924,6 +2551,7 @@
         solution: ["LEFT", "LEFT", "LEFT", "UP", "UP", "LEFT", "LEFT", "UP", "BREACH", "SNIPE"]
       },
       {
+        id: "l7", chapter: 4,
         name: "ด่าน 7: สไนเปอร์จอมประหยัด",
         par: 8,
         initWeapon: false, initAmmo: 0, initBomb: 0,
@@ -1938,6 +2566,7 @@
         solution: ["UP", "UP", "RIGHT", "RIGHT", "RIGHT", "DOWN", "DOWN", "SNIPE"]
       },
       {
+        id: "l8", chapter: 4,
         name: "ด่าน 8: โค่นบอสใหญ่ (Master)",
         par: 10,
         initWeapon: false, initAmmo: 0, initBomb: 0,
@@ -1963,6 +2592,10 @@
       BREACH: '💣 ระเบิด', SNIPE: '🎯 ยิง'
     };
     const MAX_COMMANDS = 26;      // longest program a level can hold (numbers above this are not recorded)
+    // The hint button's later captions stay as narrow as "💡 คำใบ้": on a short landscape screen the five
+    // controls share one row, and "ใบ้เพิ่ม (2/3)" was wide enough to wrap it. The radio says which stage it is.
+    const HINT_MORE = '💡 ใบ้อีก';
+    const HINT_LISTEN = '💡 ฟังเฉลย';
     // Stars for a program that wins with `used` commands on a level with par `par`.
     function starsFor(used, par) {
       if (used <= par) return 3;
@@ -2043,7 +2676,32 @@
       v_right: 'ขวา',
       v_BREACH: 'พังกำแพง',
       v_SNIPE: 'ยิง',
-      then: 'แล้ว'
+      then: 'แล้ว',
+      // Map, ranks and robot skins. A locked level says which one opens it
+      // ("map_locked_1" + its number + "map_locked_2").
+      map_locked_1: 'ยังล็อกอยู่! ผ่านด่าน',
+      map_locked_2: 'ก่อน แล้วด่านนี้จะเปิด',
+      chapter_1: 'ซ้อมยิง',
+      chapter_2: 'ฝ่ากับดัก',
+      chapter_3: 'ระเบิดเปิดทาง',
+      chapter_4: 'มืออาชีพ',
+      all_cleared: '🏆 ผ่านทุกด่านแล้ว! เก่งมาก',
+      rank_up: '🎖️ เลื่อนยศเป็น',
+      rank_1: 'มือใหม่',
+      rank_2: 'แม่นมาก',
+      rank_3: 'นักโค้ด',
+      rank_4: 'มือทอง',
+      rank_5: 'สุดยอด',
+      skin_new: '🎨 ได้หุ่นใหม่!',
+      skin_robot: 'หุ่นยนต์',
+      skin_astro: 'นักบินอวกาศ',
+      skin_dino: 'ไดโนเสาร์',
+      skin_ufo: 'จานบิน',
+      skin_dragon: 'มังกร',
+      skin_pick_1: 'ใช้หุ่น',
+      skin_pick_2: 'แล้ว',
+      skin_locked_1: 'หุ่นนี้ยังล็อกอยู่! ต้องได้',
+      skin_locked_2: 'ดาวก่อน'
     };
 
     // Button captions that are never read aloud, so they are not recorded.
@@ -2054,8 +2712,45 @@
       clearArmed: 'แตะอีกครั้ง = ล้าง',
       won: 'ภารกิจสำเร็จ!',
       solo: '🏅 ทำเอง!',
-      under: 'ไม่เกิน'
+      under: 'ไม่เกิน',
+      map: '🗺️ แผนที่',
+      next: '▶ ด่านถัดไป',
+      chapter: 'บท',
+      level: 'ด่าน',
+      ownLevels: 'ด่านที่สร้างเอง',
+      used: 'ใช้',
+      cmds: 'คำสั่ง'
     };
+
+    // The campaign in four chapters. Each is a container for the levels of one idea; more
+    // levels can join a chapter later without moving the others.
+    const CHAPTERS = [
+      { n: 1, icon: '🎯', name: LINES.chapter_1 },
+      { n: 2, icon: '🚨', name: LINES.chapter_2 },
+      { n: 3, icon: '💣', name: LINES.chapter_3 },
+      { n: 4, icon: '🎖️', name: LINES.chapter_4 }
+    ];
+    const OWN_CHAPTER = { n: 0, icon: '✨', name: UI_LABELS.ownLevels };   // the levels the player made
+
+    // Stars of the built-in levels add up to a rank. Each rank opens one robot skin.
+    const MAX_STARS = BUILTIN_LEVELS.length * 3;
+    const RANKS = [
+      { at: 0, icon: '🐣', name: LINES.rank_1 },
+      { at: 6, icon: '🎯', name: LINES.rank_2 },
+      { at: 12, icon: '💻', name: LINES.rank_3 },
+      { at: 18, icon: '🎖️', name: LINES.rank_4 },
+      { at: 24, icon: '🏆', name: LINES.rank_5 }
+    ];
+    // `rank` is the rank (index into RANKS) that opens the skin; `color` is its colour on the board.
+    // The five were checked at the board's real size (about 26px in a 56pt cell) on iPadOS: each
+    // reads at a glance, and no two share a colour.
+    const SKINS = [
+      { id: 'robot', rank: 0, emoji: '🤖', color: '#2563eb', name: LINES.skin_robot },
+      { id: 'astro', rank: 1, emoji: '👨‍🚀', color: '#db2777', name: LINES.skin_astro },
+      { id: 'dino', rank: 2, emoji: '🦖', color: '#7c3aed', name: LINES.skin_dino },
+      { id: 'ufo', rank: 3, emoji: '🛸', color: '#d97706', name: LINES.skin_ufo },
+      { id: 'dragon', rank: 4, emoji: '🐲', color: '#b91c1c', name: LINES.skin_dragon }
+    ];
 
     function numKey(n) {
       return 'n' + n;
@@ -2104,45 +2799,131 @@
     let activeLevelIdx = 0;
     let lastPlayLevelIdx = 0;
 
+    // ---- Saved progress ----
+    // Everything a level owns (its stars, the queue parked on it, the saved session) hangs on
+    // the level's id, never on its position: deleting a level the player made moves nothing.
+    const STARS_KEY = 'robo_sniper_stars_v3';
+    const OLD_STARS_KEY = 'robo_sniper_stars_v2';   // keyed by position, read once on first load
+    const SESSION_KEY = 'robo_sniper_session_v2';
+
     let userLevels = [];
-    let levelStars = {};
+    let levelStars = {};            // level id -> stars (1-3); a level without an entry has none
     try {
-      const savedStars = localStorage.getItem('robo_sniper_stars_v2');
-      if (savedStars) levelStars = JSON.parse(savedStars);
       const savedUserLvls = localStorage.getItem('robo_sniper_user_levels_v1');
       if (savedUserLvls) userLevels = JSON.parse(savedUserLvls);
     } catch (e) {}
-    // Drop star entries that point past the last level (left behind by the old delete bug).
-    Object.keys(levelStars).forEach(k => {
-      if (!(Number(k) >= 0 && Number(k) < BUILTIN_LEVELS.length + userLevels.length)) delete levelStars[k];
-    });
+    if (!Array.isArray(userLevels)) userLevels = [];
+    ensureUserLevelIds();
+
+    // Stars used to be saved by the level's position. They are moved onto the ids once: the old
+    // table stays where it is, and the new one is written even when empty, so this runs one time.
+    function migrateStars() {
+      try {
+        const saved = localStorage.getItem(STARS_KEY);
+        if (saved !== null) {
+          const parsed = JSON.parse(saved);
+          levelStars = parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+          return;
+        }
+        const old = JSON.parse(localStorage.getItem(OLD_STARS_KEY) || 'null');
+        if (old && typeof old === 'object') {
+          getAllLevels().forEach((lvl, idx) => {
+            const stars = Math.floor(Number(old[idx]));
+            if (stars >= 1) levelStars[lvl.id] = Math.min(3, stars);
+          });
+        }
+        localStorage.setItem(STARS_KEY, JSON.stringify(levelStars));
+      } catch (e) {}
+    }
+    migrateStars();
 
     function saveUserLevels() {
       try { localStorage.setItem('robo_sniper_user_levels_v1', JSON.stringify(userLevels)); } catch (e) {}
     }
 
+    function saveStars() {
+      try { localStorage.setItem(STARS_KEY, JSON.stringify(levelStars)); } catch (e) {}
+    }
+
+    function starsOf(id) {
+      return levelStars[id] || 0;
+    }
+
+    // Rank counts the built-in campaign only: a level the player made cannot buy a rank.
+    function totalStars() {
+      return BUILTIN_LEVELS.reduce((sum, lvl) => sum + starsOf(lvl.id), 0);
+    }
+
+    function allCleared() {
+      return BUILTIN_LEVELS.every(lvl => starsOf(lvl.id) >= 1);
+    }
+
+    function levelIdOf(idx) {
+      const lvl = getAllLevels()[idx];
+      return lvl ? lvl.id : null;
+    }
+
+    function levelIndexById(id) {
+      return getAllLevels().findIndex(lvl => lvl.id === id);
+    }
+
+    // A level opens once the one before it has a star. The player's own levels are always open,
+    // and a grown-up can open the whole campaign from the map (see the parent gate).
+    let unlockAll = false;
+    try { unlockAll = localStorage.getItem('robo_sniper_unlock_all_v1') === '1'; } catch (e) {}
+
+    function isLevelUnlocked(idx) {
+      if (unlockAll || idx <= 0 || idx >= BUILTIN_LEVELS.length) return true;
+      return starsOf(BUILTIN_LEVELS[idx - 1].id) >= 1;
+    }
+
     // Remembers the level + command queue so an iOS reload (app switch, memory
     // pressure, accidental refresh) doesn't wipe a half-built program.
-    let restoredSession = null;
+    let restoredSession = null;     // { levelId, queue } as the last visit left it
     try {
-      const savedSession = localStorage.getItem('robo_sniper_session_v1');
-      const parsed = savedSession ? JSON.parse(savedSession) : null;
-      if (parsed && Number.isInteger(parsed.level) && Array.isArray(parsed.queue)) restoredSession = parsed;
+      const v2 = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+      if (v2 && typeof v2.levelId === 'string' && Array.isArray(v2.queue)) {
+        restoredSession = v2;
+      } else {
+        // A session saved by the older build names the level by its position.
+        const v1 = JSON.parse(localStorage.getItem('robo_sniper_session_v1') || 'null');
+        const lvl = v1 && getAllLevels()[v1.level];
+        if (lvl && Array.isArray(v1.queue)) {
+          restoredSession = { levelId: lvl.id, queue: v1.queue };
+          localStorage.setItem(SESSION_KEY, JSON.stringify(restoredSession));
+        }
+        localStorage.removeItem('robo_sniper_session_v1');
+      }
     } catch (e) {}
 
     function saveSession() {
       if (appMode !== 'PLAY') return;   // a Studio test program is not the player's own queue
       try {
-        if (cmdQueue.length === 0) localStorage.removeItem('robo_sniper_session_v1');
-        else localStorage.setItem('robo_sniper_session_v1', JSON.stringify({ level: activeLevelIdx, queue: cmdQueue }));
+        if (cmdQueue.length === 0) localStorage.removeItem(SESSION_KEY);
+        else localStorage.setItem(SESSION_KEY, JSON.stringify({ levelId: levelIdOf(activeLevelIdx), queue: cmdQueue }));
       } catch (e) {}
+    }
+
+    // Where "เล่นต่อ" goes: the level that still has a queue from the last visit, else the
+    // first level without a star, else (everything cleared) the last one.
+    function continueIdx() {
+      if (restoredSession) {
+        const idx = levelIndexById(restoredSession.levelId);
+        if (idx !== -1 && isLevelUnlocked(idx)) return idx;
+      }
+      const all = getAllLevels();
+      for (let i = 0; i < all.length; i++) {
+        if (starsOf(all[i].id) === 0 && isLevelUnlocked(i)) return i;
+      }
+      return all.length - 1;
     }
 
     function restoreSession() {
       if (!restoredSession || !restoredSession.queue.length) return;
-      if (restoredSession.level < 0 || restoredSession.level >= getAllLevels().length) return;
-      activeLevelIdx = restoredSession.level;
-      lastPlayLevelIdx = activeLevelIdx;
+      const idx = levelIndexById(restoredSession.levelId);
+      if (idx === -1 || !isLevelUnlocked(idx)) return;
+      activeLevelIdx = idx;
+      lastPlayLevelIdx = idx;
       resetSimulation(false);
       cmdQueue = restoredSession.queue.filter(cmd => COMMANDS.includes(cmd)).slice(0, MAX_COMMANDS);
       resetSimulation(true);
@@ -2153,6 +2934,46 @@
 
     function getAllLevels() {
       return [...BUILTIN_LEVELS, ...userLevels];
+    }
+
+    function chapterOf(idx) {
+      const lvl = getAllLevels()[idx];
+      return lvl && lvl.chapter ? lvl.chapter : 0;   // 0 = a level the player made
+    }
+
+    // "บท 1 ซ้อมยิง" for a campaign level, "✨ ด่านที่สร้างเอง" for one of the player's own.
+    function chapterLabel(idx) {
+      const ch = chapterOf(idx);
+      const meta = ch ? CHAPTERS[ch - 1] : OWN_CHAPTER;
+      return `${meta.icon} ${ch ? `${UI_LABELS.chapter} ${ch} ` : ''}${meta.name}`;
+    }
+
+    // A new id for a level the player makes: the time plus a random tail, checked against
+    // every id in play (a level shared from another device keeps its own id until it is
+    // saved here, and saving always makes a new one).
+    function newUserLevelId() {
+      const used = new Set(getAllLevels().map(lvl => lvl.id));
+      let id;
+      do {
+        id = 'u' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36).padStart(2, '0');
+      } while (used.has(id));
+      return id;
+    }
+
+    // Levels saved before ids existed get theirs now, and the list is written back.
+    function ensureUserLevelIds() {
+      if (!Array.isArray(userLevels)) userLevels = [];
+      const used = new Set(BUILTIN_LEVELS.map(lvl => lvl.id));
+      let changed = false;
+      userLevels.forEach(lvl => {
+        if (!lvl || typeof lvl !== 'object') return;
+        if (typeof lvl.id !== 'string' || !lvl.id || used.has(lvl.id)) {
+          lvl.id = newUserLevelId();
+          changed = true;
+        }
+        used.add(lvl.id);
+      });
+      if (changed) saveUserLevels();
     }
 
     let studioDraft = {
@@ -2194,7 +3015,7 @@
     // For a young player: nothing they built is lost to one tap.
     let bugIdx = -1;            // command that hit a bug (red chip), -1 = none
     let bugStreak = 0;          // bugs in a row on this level: the 2nd and 4th offer a hint
-    const levelQueues = new Map();   // level index -> the queue left there this session
+    const levelQueues = new Map();   // level id -> the queue left there this session
 
     // DOM Refs
     const missionStripEl = document.getElementById('mission-strip');
@@ -2229,6 +3050,33 @@
     const btnRadioReplay = document.getElementById('btn-radio-replay');
     const btnHintEl = document.getElementById('btn-hint');
 
+    // Start screen, map, skins and the win card (full-screen layers over the play screen)
+    const startScreenEl = document.getElementById('start-screen');
+    const startRobotEl = document.getElementById('start-robot');
+    const startRankEl = document.getElementById('start-rank');
+    const startNextEl = document.getElementById('start-next');
+    const mapOverlayEl = document.getElementById('map-overlay');
+    const mapBodyEl = document.getElementById('map-body');
+    const mapNoteEl = document.getElementById('map-note');
+    const mapRankEl = document.getElementById('map-rank');
+    const gatePanelEl = document.getElementById('parent-gate');
+    const gatePromptEl = document.getElementById('gate-prompt');
+    const gateAnswerEl = document.getElementById('gate-answer');
+    const gateQuestionEl = document.getElementById('gate-question');
+    const gateControlsEl = document.getElementById('gate-controls');
+    const btnUnlockAll = document.getElementById('btn-unlock-all');
+    const skinOverlayEl = document.getElementById('skin-overlay');
+    const skinGridEl = document.getElementById('skin-grid');
+    const skinNoteEl = document.getElementById('skin-note');
+    const rankLadderEl = document.getElementById('rank-ladder');
+    const winOverlayEl = document.getElementById('win-overlay');
+    const winStarsEl = document.getElementById('win-stars');
+    const winDetailEl = document.getElementById('win-detail');
+    const winExtraEl = document.getElementById('win-extra');
+    const btnWinNext = document.getElementById('btn-win-next');
+    const legendSniperEl = document.getElementById('legend-sniper');
+    const toolStartBtn = document.querySelector('.map-tool-btn[data-tool="START"]');
+
     function getCurrentConfig() {
       if (appMode === 'STUDIO_EDIT' || appMode === 'STUDIO_TEST') return studioDraft;
       const all = getAllLevels();
@@ -2246,28 +3094,67 @@
       btnToggleStudio.textContent = (inEdit || inTest) ? '🎮 กลับไปเล่น' : '🛠️ สร้างด่าน';
     }
 
+    function chapterIdxs(ch) {
+      return getAllLevels().map((lvl, i) => (chapterOf(i) === ch ? i : -1)).filter(i => i !== -1);
+    }
+
+    // A chapter is shut while its first level is.
+    function chapterLocked(ch) {
+      const idxs = chapterIdxs(ch);
+      return idxs.length > 0 && !isLevelUnlocked(idxs[0]);
+    }
+
+    function chapterChipHtml(ch) {
+      const meta = ch ? CHAPTERS[ch - 1] : OWN_CHAPTER;
+      const locked = ch ? chapterLocked(ch) : false;
+      return `<span class="chap-chip ${locked ? 'locked' : ''}">${locked ? '🔒 ' : ''}${meta.icon} ` +
+        `${ch ? `${UI_LABELS.chapter} ${ch} ` : ''}${meta.name}</span>`;
+    }
+
+    // One round level button: its number and stars when open, a padlock when shut. 44pt on the
+    // strip, 72pt on the map.
+    function nodeHtml(idx) {
+      const stars = starsOf(levelIdOf(idx));
+      const open = isLevelUnlocked(idx);
+      const current = appMode === 'PLAY' && idx === activeLevelIdx;
+      const cls = ['lv-node', stars ? 'cleared' : '', open ? '' : 'locked', current ? 'current' : '']
+        .filter(Boolean).join(' ');
+      const inner = open
+        ? `<span class="lv-num">${idx + 1}</span><span class="lv-stars">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}</span>`
+        : '<span class="lv-lock">🔒</span>';
+      return `<button type="button" class="${cls}" data-lvl="${idx}" aria-label="${UI_LABELS.level} ${idx + 1}${open ? '' : ' 🔒'}">${inner}</button>`;
+    }
+
     function renderMissionStrip() {
-      const all = getAllLevels();
-      let totalStars = 0;
-      all.forEach((_, idx) => { totalStars += (levelStars[idx] || 0); });
-      totalStarsBadgeEl.textContent = `⭐ ดาวสะสม: ${totalStars} / ${all.length * 3}`;
+      const rank = rankFor(totalStars());
+      totalStarsBadgeEl.textContent = `${rank.icon} ${rank.name} · ⭐ ${totalStars()} / ${MAX_STARS}`;
 
-      let html = all.map((lvl, idx) => {
-        const stars = levelStars[idx] || 0;
-        const isUser = idx >= BUILTIN_LEVELS.length;
-        const isActive = appMode === 'PLAY' && activeLevelIdx === idx;
-        const cls = `mission-pill ${isActive ? 'active' : ''} ${stars > 0 ? 'cleared' : ''} ${isUser ? 'user-level' : ''}`;
-        const starStr = stars > 0 ? ` ${'⭐'.repeat(stars)}` : '';
-        return `<button type="button" class="${cls}" data-lvl="${idx}">ด่าน ${idx + 1}${isUser ? ' ✨' : ''}${starStr}</button>`;
-      }).join('');
-
-      if (appMode === 'STUDIO_EDIT' || appMode === 'STUDIO_TEST') {
-        html += `<span class="mission-pill studio-pill">${appMode === 'STUDIO_EDIT' ? '🛠️ กำลังออกแบบด่าน' : '🧪 กำลังทดสอบด่าน'}</span>`;
+      if (appMode !== 'PLAY') {
+        missionStripEl.innerHTML = `<span class="mission-pill studio-pill">${appMode === 'STUDIO_EDIT' ? '🛠️ กำลังออกแบบด่าน' : '🧪 กำลังทดสอบด่าน'}</span>`;
+        return;
       }
 
+      // The current chapter's levels in one 44pt row, then the next chapter with its padlock, so
+      // the strip says "there is more" without opening anything. The map has every level.
+      const ch = chapterOf(activeLevelIdx);
+      let idxs = chapterIdxs(ch);
+      if (idxs.length > 5) {                    // many own levels: a window around the current one
+        const at = idxs.indexOf(activeLevelIdx);
+        const from = Math.max(0, Math.min(at - 2, idxs.length - 5));
+        idxs = idxs.slice(from, from + 5);
+      }
+      let html = `<button type="button" class="strip-map" id="btn-open-map">${UI_LABELS.map}</button>`;
+      html += chapterChipHtml(ch) + idxs.map(nodeHtml).join('');
+      for (let next = ch + 1; ch > 0 && next <= CHAPTERS.length; next++) {
+        if (chapterIdxs(next).length) {
+          html += chapterChipHtml(next);
+          break;
+        }
+      }
       missionStripEl.innerHTML = html;
 
-      missionStripEl.querySelectorAll('.mission-pill[data-lvl]').forEach(btn => {
+      document.getElementById('btn-open-map').addEventListener('click', openMap);
+      missionStripEl.querySelectorAll('.lv-node[data-lvl]').forEach(btn => {
         btn.addEventListener('click', () => {
           if (isRunning) return;
           switchLevel(Number(btn.dataset.lvl));
@@ -2275,18 +3162,23 @@
       });
     }
 
-    // Going to another level keeps the queue left behind: a tap on the wrong pill, or a visit to
-    // the next level, never costs the player the program being built. (This session only.)
+    // Going to another level keeps the queue left behind: a tap on the wrong button, or a visit
+    // to the next level, never costs the player the program being built. (This session only.)
     function stashPlayQueue() {
-      if (appMode === 'PLAY') levelQueues.set(activeLevelIdx, cmdQueue.slice());
+      if (appMode === 'PLAY') levelQueues.set(levelIdOf(activeLevelIdx), cmdQueue.slice());
     }
 
     function takePlayQueue(idx) {
-      const kept = levelQueues.get(idx);
+      const kept = levelQueues.get(levelIdOf(idx));
       return kept && kept.length ? kept.slice() : [];
     }
 
+    // Returns false and says why when the level is still shut.
     function switchLevel(idx) {
+      if (appMode === 'PLAY' && !isLevelUnlocked(idx)) {
+        refuseLocked(idx);
+        return false;
+      }
       stashPlayQueue();
       appMode = 'PLAY';
       activeLevelIdx = idx;
@@ -2299,6 +3191,23 @@
       syncModeViews();
       resetSimulation(cmdQueue.length > 0);
       renderMissionStrip();
+      return true;
+    }
+
+    // A shut level stays shut: its buttons shake and the radio says which level opens it.
+    function refuseLocked(idx) {
+      sfx.bug();
+      setRadio('info', `🔒 ${LINES.map_locked_1} ${idx} ${LINES.map_locked_2}`, false, true,
+        ['map_locked_1', numKey(idx), 'map_locked_2']);
+      shakeNodes(idx);
+    }
+
+    function shakeNodes(idx) {
+      document.querySelectorAll(`.lv-node[data-lvl="${idx}"]`).forEach(el => {
+        el.classList.remove('shake');
+        void el.offsetWidth;
+        el.classList.add('shake');
+      });
     }
 
     // Leaving Studio for the level that was being played brings that level's queue back.
@@ -2335,6 +3244,29 @@
       btnRadioAction.style.display = 'inline-block';
       btnRadioAction.onclick = () => { clearRadioAction(); onClick(); };
     }
+
+    // On a short landscape screen the arena is sized to what the 410px rule leaves, and the radio
+    // box under it is as tall as its message. A third line (a long briefing, a read-out solution)
+    // or a second button row would push the panel past the screen, so the arena gives way by
+    // exactly as much as the panel overflows: --arena-cut, in pixels (see the W rule in the CSS).
+    const wideScreen = window.matchMedia('(min-width: 921px)');
+    const ARENA_MIN = 240;          // the rule's own floor: below it the cells get too small to play
+    let arenaCut = 0;
+    function fitArenaToScreen() {
+      let next = 0;
+      if (wideScreen.matches) {
+        const panel = arenaGridEl.closest('.panel');
+        const padBottom = parseFloat(getComputedStyle(panel.closest('.container')).paddingBottom) || 0;
+        const overflow = Math.ceil(panel.getBoundingClientRect().bottom + padBottom - window.innerHeight);
+        const room = arenaGridEl.getBoundingClientRect().width - ARENA_MIN;
+        next = Math.max(0, Math.min(arenaCut + overflow, room));
+      }
+      if (next === arenaCut) return;
+      arenaCut = next;
+      document.documentElement.style.setProperty('--arena-cut', arenaCut + 'px');
+    }
+    if (window.ResizeObserver) new ResizeObserver(fitArenaToScreen).observe(arenaGridEl.closest('.panel'));
+    window.addEventListener('resize', fitArenaToScreen);
 
     function clearRadioAction() {
       btnRadioAction.style.display = 'none';
@@ -2436,7 +3368,7 @@
       if (appMode !== 'PLAY') {
         missionStarsDisplayEl.textContent = appMode === 'STUDIO_EDIT' ? '🛠️' : '🧪';
       } else {
-        const earned = levelStars[activeLevelIdx] || 0;
+        const earned = starsOf(levelIdOf(activeLevelIdx));
         missionStarsDisplayEl.textContent = '⭐'.repeat(earned) + '☆'.repeat(3 - earned);
       }
 
@@ -2527,7 +3459,7 @@
 
           if (isSniper) {
             cell.classList.add('sniper-here');
-            cell.textContent = '🤖';
+            cell.textContent = currentSkin().emoji;
           } else if (isBoss) {
             cell.classList.add('boss');
             if (los.clear) cell.classList.add('locked');   // the shot can go through: the boss shows it
@@ -2865,13 +3797,16 @@
       bugStreak = 0;
       btnHintEl.classList.remove('suggest');
 
-      const prev = levelStars[activeLevelIdx] || 0;
+      const before = totalStars();          // the rank this win counts up from
+      const prev = starsOf(cfg.id);
       if (stars > prev) {
-        levelStars[activeLevelIdx] = stars;
-        try { localStorage.setItem('robo_sniper_stars_v2', JSON.stringify(levelStars)); } catch (e) {}
+        levelStars[cfg.id] = stars;
+        saveStars();
       }
       missionStarsDisplayEl.textContent = '⭐'.repeat(Math.max(stars, prev)) + '☆'.repeat(3 - Math.max(stars, prev));
       renderMissionStrip();
+      // The program is finished, so there is no half-built queue to bring back next time.
+      try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
 
       if (stars === 3) {
         burstConfetti(70);
@@ -2883,7 +3818,7 @@
 
       // Solving without the full-solution hint earns a "ทำเอง!" tag; stars are never deducted.
       const solo = !usedSolutionHint;
-      selftestLog('win', `level ${activeLevelIdx + 1} in ${usedCommandsCount} cmds, ${stars} stars`);
+      selftestLog('win', `level ${cfg.id} in ${usedCommandsCount} cmds, ${stars} stars`);
       // The radio reads the whole message but shows a short form: it has to stay on two lines, or
       // winning makes the page jump on a short landscape screen.
       const voice = ['win_1', 'win_2', numKey(usedCommandsCount), 'win_3', 'win_4', numKey(stars), 'win_5'].concat(solo ? ['win_solo'] : []);
@@ -2893,8 +3828,332 @@
         text += ` · ${UI_LABELS.under} ${par} = ⭐⭐⭐`;
         voice.push('win_better_1', numKey(par), 'win_better_2');
       }
+      const extra = progressionLines(before, prev);
+      openWinOverlay({ stars, usedCommandsCount, solo, par, extra });
       setRadio('success', text, true, true, voice);
+      // What the win opened is good news, not the headline: each line waits for the one before it.
+      extra.forEach(line => speak(line.text, line.voice, true));
     }
+
+    // ==========================================
+    // PROGRESSION: rank, skins, map, start screen, win card
+    // ==========================================
+    const WIN_STAR_MS = 350;        // one star at a time on the win card
+    const winTimers = [];
+    let winOpenedAt = 0;
+
+    function prefersReduce() {
+      return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function hasNextLevel() {
+      return appMode === 'PLAY' && activeLevelIdx < getAllLevels().length - 1;
+    }
+
+    // What this win opened: the whole campaign, a new rank, and the skin that comes with it.
+    // (One win adds at most 3 stars and the ranks are 6 apart, so it can climb one rank.)
+    function progressionLines(before, prevStars) {
+      const after = totalStars();
+      const lines = [];
+      if (prevStars === 0 && allCleared()) lines.push({ text: LINES.all_cleared, voice: ['all_cleared'] });
+      if (rankIndex(after) > rankIndex(before)) {
+        const rank = rankFor(after);
+        lines.push({
+          text: `${LINES.rank_up} ${rank.icon} ${rank.name}!`,
+          voice: ['rank_up', `rank_${rankIndex(after) + 1}`]
+        });
+      }
+      const skin = SKINS.find(s => s.rank === rankIndex(after) && rankIndex(before) < s.rank);
+      if (skin) lines.push({ text: `${LINES.skin_new} ${skin.emoji} ${skin.name}`, voice: ['skin_new', `skin_${skin.id}`] });
+      return lines;
+    }
+
+    // The win card: the stars come up one by one, then the one big thing to do next. While it
+    // is up the game counts as running, so nothing under it can be tapped.
+    function openWinOverlay(info) {
+      document.getElementById('win-title').textContent = `🏆 ${UI_LABELS.won}`;
+      winStarsEl.innerHTML = [0, 1, 2].map(i => {
+        const earned = i < info.stars;
+        return `<span class="win-star ${earned ? 'earned' : 'empty'}">${earned ? '⭐' : '☆'}</span>`;
+      }).join('');
+      let detail = `${UI_LABELS.used} ${info.usedCommandsCount} ${UI_LABELS.cmds}` + (info.solo ? ` · ${UI_LABELS.solo}` : '');
+      if (info.stars < 3) detail += ` · ${UI_LABELS.under} ${info.par} = ⭐⭐⭐`;
+      winDetailEl.textContent = detail;
+      winExtraEl.innerHTML = info.extra.map(line => `<div>${escapeHtml(line.text)}</div>`).join('');
+      btnWinNext.textContent = hasNextLevel() ? UI_LABELS.next : UI_LABELS.map;
+      winOverlayEl.hidden = false;
+      isRunning = true;
+      winOpenedAt = performance.now();
+      winStarsEl.querySelectorAll('.win-star.earned').forEach((el, i) => {
+        if (prefersReduce()) {
+          el.classList.add('on');            // no movement: all the stars are simply there
+          return;
+        }
+        winTimers.push(setTimeout(() => { el.classList.add('on'); sfx.ding(); }, WIN_STAR_MS * i + 280));
+      });
+    }
+
+    function closeWinOverlay() {
+      winTimers.forEach(clearTimeout);
+      winTimers.length = 0;
+      winOverlayEl.hidden = true;
+      isRunning = false;
+    }
+
+    btnWinNext.addEventListener('click', () => {
+      sfx.click();
+      closeWinOverlay();
+      if (hasNextLevel()) switchLevel(activeLevelIdx + 1);
+      else openMap();
+    });
+
+    document.getElementById('btn-win-again').addEventListener('click', () => {
+      closeWinOverlay();
+      switchLevel(activeLevelIdx);           // the winning program is still there to run or trim
+    });
+
+    // Tapping beside the card closes it too, but not at once: a tap that was still falling when
+    // the card came up must not skip the celebration.
+    winOverlayEl.addEventListener('click', e => {
+      if (e.target !== winOverlayEl || performance.now() - winOpenedAt < WIN_STAR_MS * 3 + 300) return;
+      closeWinOverlay();
+    });
+
+    // ---- Rank: the stars of the campaign, and a robot skin for each step ----
+    function rankIndex(total) {
+      let i = 0;
+      RANKS.forEach((r, k) => { if (total >= r.at) i = k; });
+      return i;
+    }
+
+    function rankFor(total) {
+      return RANKS[rankIndex(total)];
+    }
+
+    function rankLabel(total) {
+      const r = rankFor(total);
+      return `${r.icon} ${r.name} · ⭐ ${total} / ${MAX_STARS}`;
+    }
+
+    let skinId = '';
+    try { skinId = localStorage.getItem('robo_sniper_skin_v1') || ''; } catch (e) {}
+
+    function skinUnlocked(skin) {
+      return totalStars() >= RANKS[skin.rank].at;
+    }
+
+    // The chosen skin, as long as it is open; otherwise the first one.
+    function currentSkin() {
+      return SKINS.find(skin => skin.id === skinId && skinUnlocked(skin)) || SKINS[0];
+    }
+
+    // The robot wears the chosen skin wherever it stands: board, legend, the Studio's spawn tool.
+    function applySkin() {
+      const skin = currentSkin();
+      document.documentElement.style.setProperty('--skin-color', skin.color);
+      startRobotEl.textContent = skin.emoji;
+      legendSniperEl.textContent = `${skin.emoji} สไนเปอร์ (ตัวเรา)`;
+      toolStartBtn.textContent = `${skin.emoji} จุดเกิด`;
+    }
+
+    function openSkins() {
+      if (isRunning) return;
+      startScreenEl.hidden = true;
+      skinNoteEl.hidden = true;
+      renderSkins();
+      skinOverlayEl.hidden = false;
+    }
+
+    function renderSkins() {
+      const total = totalStars();
+      const now = rankIndex(total);
+      const chosen = currentSkin();
+      document.getElementById('skin-rank').textContent = rankLabel(total);
+      rankLadderEl.innerHTML = RANKS.map((r, i) =>
+        `<span class="rank-step ${i === now ? 'current' : ''}">${i > now ? '🔒 ' : ''}${r.icon} ${r.name} · ${r.at} ⭐</span>`).join('');
+      // A shut skin is shown greyed out, so the player can see what the stars will bring.
+      skinGridEl.innerHTML = SKINS.map(skin => {
+        const open = skinUnlocked(skin);
+        const cls = ['skin-card', open ? '' : 'locked', skin === chosen ? 'selected' : ''].filter(Boolean).join(' ');
+        const foot = !open ? `🔒 ${RANKS[skin.rank].at} ⭐` : skin === chosen ? '✅ ใช้อยู่' : '';
+        return `<button type="button" class="${cls}" data-skin="${skin.id}">
+          <span class="skin-emoji">${skin.emoji}</span>
+          <span class="skin-name">${escapeHtml(skin.name)}</span>
+          <span class="skin-need">${foot}</span>
+        </button>`;
+      }).join('');
+      skinGridEl.querySelectorAll('.skin-card').forEach(card => {
+        card.addEventListener('click', () => pickSkin(SKINS.find(s => s.id === card.dataset.skin)));
+      });
+    }
+
+    function pickSkin(skin) {
+      const card = skinGridEl.querySelector(`.skin-card[data-skin="${skin.id}"]`);
+      if (!skinUnlocked(skin)) {
+        sfx.bug();
+        const text = `🔒 ${LINES.skin_locked_1} ${RANKS[skin.rank].at} ${LINES.skin_locked_2}`;
+        skinNoteEl.textContent = text;
+        skinNoteEl.hidden = false;
+        setRadio('info', text, false, true, ['skin_locked_1', numKey(RANKS[skin.rank].at), 'skin_locked_2']);
+        card.classList.remove('shake');
+        void card.offsetWidth;
+        card.classList.add('shake');
+        return;
+      }
+      selectSkin(skin);
+      sfx.loot();
+      renderSkins();
+      const text = `${LINES.skin_pick_1} ${skin.name} ${LINES.skin_pick_2}`;
+      skinNoteEl.textContent = `✅ ${text}`;
+      skinNoteEl.hidden = false;
+      setRadio('info', text, false, true, ['skin_pick_1', `skin_${skin.id}`, 'skin_pick_2']);
+    }
+
+    function selectSkin(skin) {
+      skinId = skin.id;
+      try { localStorage.setItem('robo_sniper_skin_v1', skinId); } catch (e) {}
+      applySkin();
+      renderGrid();
+    }
+
+    // ---- Map: every chapter, every level ----
+    function openMap() {
+      if (isRunning) return;
+      startScreenEl.hidden = true;
+      gatePanelEl.hidden = true;
+      mapBodyEl.hidden = false;
+      mapNoteEl.hidden = true;
+      mapOverlayEl.classList.remove('gating');
+      renderMap();
+      mapOverlayEl.hidden = false;
+    }
+
+    function closeMap() {
+      mapOverlayEl.hidden = true;
+    }
+
+    // "ด่าน 3: หลบเรดาร์เลเซอร์" -> "หลบเรดาร์เลเซอร์" (the node already carries the number)
+    function shortName(lvl) {
+      return escapeHtml(String(lvl.name || '').replace(/^ด่าน\s*\d+\s*[:：]\s*/, ''));
+    }
+
+    function renderMap() {
+      mapRankEl.textContent = rankLabel(totalStars());
+      const all = getAllLevels();
+      const chapters = CHAPTERS.map(c => c.n).concat(userLevels.length ? [0] : []);
+      mapBodyEl.innerHTML = chapters.map(ch => {
+        const meta = ch ? CHAPTERS[ch - 1] : OWN_CHAPTER;
+        const idxs = all.map((lvl, i) => (chapterOf(i) === ch ? i : -1)).filter(i => i !== -1);
+        return `<section class="chap-card ${chapterLocked(ch) ? 'is-locked' : ''}">
+          <h3 class="chap-head">${meta.icon} ${ch ? `${UI_LABELS.chapter} ${ch} · ` : ''}${escapeHtml(meta.name)}</h3>
+          <div class="chap-levels">${idxs.map(i => `<div class="lv-slot">${nodeHtml(i)}<div class="lv-name">${shortName(all[i])}</div></div>`).join('')}</div>
+        </section>`;
+      }).join('');
+      mapBodyEl.querySelectorAll('.lv-node[data-lvl]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (isRunning) return;
+          const idx = Number(btn.dataset.lvl);
+          if (switchLevel(idx)) closeMap();
+          else {
+            mapNoteEl.textContent = `🔒 ${LINES.map_locked_1} ${idx} ${LINES.map_locked_2}`;
+            mapNoteEl.hidden = false;
+          }
+        });
+      });
+    }
+
+    // ---- Parent gate: a grown-up can open the whole campaign ----
+    // A multiplication the player has not met at school yet (6-9 times 6-9) keeps the switch
+    // away from young hands. It is a speed bump, not a lock.
+    let gateProduct = 0;
+
+    function openParentGate() {
+      const a = 6 + Math.floor(Math.random() * 4);
+      const b = 6 + Math.floor(Math.random() * 4);
+      gateProduct = a * b;
+      gatePromptEl.textContent = `${a} × ${b} =`;
+      gateAnswerEl.value = '';
+      gatePanelEl.hidden = false;
+      gateQuestionEl.hidden = false;
+      gateControlsEl.hidden = true;
+      mapBodyEl.hidden = true;
+      mapOverlayEl.classList.add('gating');
+    }
+
+    function closeParentGate() {
+      gatePanelEl.hidden = true;
+      mapBodyEl.hidden = false;
+      mapOverlayEl.classList.remove('gating');
+    }
+
+    function checkGateAnswer() {
+      if (Number(gateAnswerEl.value) !== gateProduct) {
+        sfx.bug();
+        gateAnswerEl.value = '';
+        gatePromptEl.classList.remove('shake');
+        void gatePromptEl.offsetWidth;
+        gatePromptEl.classList.add('shake');
+        return;
+      }
+      sfx.loot();
+      renderGateControls();
+      gateQuestionEl.hidden = true;
+      gateControlsEl.hidden = false;
+    }
+
+    function renderGateControls() {
+      btnUnlockAll.setAttribute('aria-checked', unlockAll ? 'true' : 'false');
+      document.getElementById('gate-state').textContent = unlockAll ? 'เปิดอยู่: เล่นด่านไหนก็ได้' : 'ปิดอยู่: ต้องผ่านด่านก่อนหน้า';
+    }
+
+    document.getElementById('btn-parent-gate').addEventListener('click', openParentGate);
+    document.getElementById('btn-gate-back').addEventListener('click', () => { sfx.click(); closeParentGate(); });
+    document.getElementById('btn-gate-check').addEventListener('click', checkGateAnswer);
+    gateAnswerEl.addEventListener('keydown', e => { if (e.key === 'Enter') checkGateAnswer(); });
+    btnUnlockAll.addEventListener('click', () => {
+      unlockAll = !unlockAll;
+      try { localStorage.setItem('robo_sniper_unlock_all_v1', unlockAll ? '1' : '0'); } catch (e) {}
+      sfx.click();
+      renderGateControls();
+      renderMap();
+      renderMissionStrip();
+    });
+
+    // ---- Start screen: the way in, and where "เล่นต่อ" leads ----
+    // (The play screen under it already shows the level to continue on, so the first tap is the
+    // one that unlocks the sound and reads that level's briefing.)
+    function showStartScreen() {
+      if (selftestOn) return;            // the device check, like the test scripts, starts on the play screen
+      const idx = continueIdx();
+      const cleared = !restoredSession && allCleared();
+      startRankEl.textContent = rankLabel(totalStars());
+      startNextEl.textContent = cleared ? LINES.all_cleared
+        : `${chapterLabel(idx)} · ${UI_LABELS.level} ${idx + 1}`;
+      startScreenEl.hidden = false;
+    }
+
+    document.getElementById('btn-start-play').addEventListener('click', () => {
+      sfx.click();
+      startScreenEl.hidden = true;
+    });
+    document.getElementById('btn-start-map').addEventListener('click', openMap);
+    document.getElementById('btn-start-skins').addEventListener('click', openSkins);
+    totalStarsBadgeEl.addEventListener('click', openSkins);
+    mapRankEl.addEventListener('click', openSkins);      // the skins card sits on top of the map
+    document.getElementById('btn-map-close').addEventListener('click', () => { sfx.click(); closeMap(); });
+    document.getElementById('btn-skin-close').addEventListener('click', () => { sfx.click(); skinOverlayEl.hidden = true; });
+
+    // Escape (a keyboard) closes whatever card is up; the start screen stays for its tap.
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      if (!winOverlayEl.hidden) closeWinOverlay();
+      else if (!mapOverlayEl.hidden) closeMap();
+      else if (!skinOverlayEl.hidden) skinOverlayEl.hidden = true;
+    });
 
     // ==========================================
     // STUDIO ACTIONS
@@ -2923,6 +4182,7 @@
     function saveDraftAsNewLevel() {
       sfx.loot();
       const newLevel = {
+        id: newUserLevelId(),
         name: studioNameInput.value.trim() || `ด่านพิเศษ ${getAllLevels().length + 1}`,
         par: Math.max(1, Number(studioParInput.value) || 8),
         start: { ...studioDraft.start },
@@ -2959,6 +4219,7 @@
 
     btnToggleStudio.addEventListener('click', () => {
       if (isRunning) return;
+      startScreenEl.hidden = true;          // a grown-up heading straight for Studio is past the start screen
       if (appMode !== 'PLAY') {
         returnToPlay();
         return;
@@ -3008,27 +4269,14 @@
 
     function deleteUserLevel() {
       sfx.bug();
-      const uIdx = activeLevelIdx - BUILTIN_LEVELS.length;
-      const removedIdx = activeLevelIdx;
-      userLevels.splice(uIdx, 1);
-      // Levels after the removed one shift down a slot; their stars and parked queues must follow.
-      const shifted = {};
-      Object.keys(levelStars).forEach(k => {
-        const i = Number(k);
-        if (i < removedIdx) shifted[i] = levelStars[k];
-        else if (i > removedIdx) shifted[i - 1] = levelStars[k];
-      });
-      levelStars = shifted;
-      const shiftedQueues = new Map();
-      levelQueues.forEach((q, i) => {
-        if (i < removedIdx) shiftedQueues.set(i, q);
-        else if (i > removedIdx) shiftedQueues.set(i - 1, q);
-      });
-      levelQueues.clear();
-      shiftedQueues.forEach((q, i) => levelQueues.set(i, q));
+      const removedId = levelIdOf(activeLevelIdx);
+      userLevels.splice(activeLevelIdx - BUILTIN_LEVELS.length, 1);
+      // Stars and parked queues hang on ids, so nothing else moves: only this level's go.
+      delete levelStars[removedId];
+      levelQueues.delete(removedId);
       saveUserLevels();
-      try { localStorage.setItem('robo_sniper_stars_v2', JSON.stringify(levelStars)); } catch (e) {}
-      activeLevelIdx = Math.max(0, removedIdx - 1);
+      saveStars();
+      activeLevelIdx = Math.max(0, activeLevelIdx - 1);
       lastPlayLevelIdx = activeLevelIdx;
       bugIdx = -1;
       cmdQueue = takePlayQueue(activeLevelIdx);
@@ -3220,7 +4468,7 @@
 
       if (hintStage === 0) {
         hintStage = 1;
-        btnHintEl.textContent = '💡 ใบ้เพิ่ม (2/3)';
+        btnHintEl.textContent = HINT_MORE;       // short: a wider label would wrap the one-row buttons on a short landscape screen
         const nudgeClip = levelClip(cfg, 'nudge');
         setRadio('info', `💡 ${LINES.hint_1} ${cfg.nudge || cfg.hint || 'เก็บปืน 🔫 กับกระสุน 🟨 ให้ครบก่อน แล้วเดินเข้าแนวตรงเดียวกับบอส 👾'}`,
           false, true, nudgeClip ? ['hint_1', nudgeClip] : null);
@@ -3236,7 +4484,7 @@
 
       if (hintStage === 1) {
         hintStage = 2;
-        btnHintEl.textContent = '💡 ใบ้เพิ่ม (3/3)';
+        btnHintEl.textContent = HINT_MORE;
         hintPathCells = trace.cells.map((cell, i) => ({
           ...cell,
           step: i,
@@ -3251,7 +4499,7 @@
       if (hintStage === 2) {
         hintStage = 3;
         usedSolutionHint = true;
-        btnHintEl.textContent = '💡 ฟังเฉลยอีกครั้ง';
+        btnHintEl.textContent = HINT_LISTEN;
         cmdQueue = solution.slice();
         bugIdx = -1;
         resetSimulation(true);
@@ -3474,9 +4722,10 @@
         const r = b.getBoundingClientRect();
         return { label: (b.textContent.trim() || b.id).slice(0, 16), w: Math.round(r.width), h: Math.round(r.height) };
       }).filter(x => x.w < 44 || x.h < 44);
-      // The buttons a child aims at all the time (Run, the palette, what the radio offers) are
-      // held to 56pt: 44 is the floor for adults
-      const main = ['btn-run', 'btn-next-level', 'btn-radio-action'].map(id => document.getElementById(id))
+      // The buttons a child aims at all the time (Run, the palette, what the radio offers, and
+      // the way on from each full-screen card) are held to 56pt: 44 is the floor for adults
+      const main = ['btn-run', 'btn-next-level', 'btn-radio-action', 'btn-start-play', 'btn-start-map',
+        'btn-start-skins', 'btn-win-next', 'btn-win-again'].map(id => document.getElementById(id))
         .concat([...document.querySelectorAll('.cmd-btn')])
         .filter(b => b.offsetParent);
       const undersized = main.filter(b => b.getBoundingClientRect().height < 56)
@@ -3634,6 +4883,10 @@
       window.addEventListener('orientationchange', rerun);
     }
 
+    // The play screen starts on the level "เล่นต่อ" leads to; the start screen then covers it.
+    activeLevelIdx = continueIdx();
+    lastPlayLevelIdx = activeLevelIdx;
+    applySkin();
     syncModeViews();
     renderMissionStrip();
     resetSimulation(false);
@@ -3647,6 +4900,7 @@
     document.addEventListener('keydown', onFirstGesture, { capture: true });
     addSlowPressFallback();
     restoreSession();
+    showStartScreen();
     if (window.speechSynthesis && window.speechSynthesis.addEventListener) {
       window.speechSynthesis.addEventListener('voiceschanged', refreshVoiceControls);
     }
