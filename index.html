@@ -50,7 +50,7 @@
       min-height: 100vh;
       min-height: 100dvh;                   /* iOS: 100vh is the taller toolbar-hidden viewport, which left a 29pt scroll */
       line-height: 1.5;
-      font-size: 15.5px;
+      font-size: 16px;
     }
 
     h1, h2, h3, h4, .heading-font {
@@ -100,14 +100,8 @@
 
     .brand-block h1 {
       font-size: clamp(19px, 2.5vw, 24px);
-      margin-bottom: 2px;
+      margin-bottom: 0;
       color: #fff;
-    }
-
-    .brand-block p {
-      margin: 0;
-      font-size: 13px;
-      color: #93c5fd;
     }
 
     .header-actions {
@@ -123,14 +117,14 @@
       padding: 6px 12px;
       border-radius: 99px;
       font-family: var(--font-heading);
-      font-size: 13px;
+      font-size: 14px;
       color: #fde68a;
       font-weight: 600;
     }
 
     .btn-icon {
       font-family: var(--font-heading);
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 600;
       padding: 7px 12px;
       border-radius: var(--radius-sm);
@@ -170,7 +164,7 @@
 
     .mission-pill {
       font-family: var(--font-heading);
-      font-size: 12.5px;
+      font-size: 14px;
       font-weight: 600;
       padding: 7px 12px;
       border-radius: 99px;
@@ -271,14 +265,14 @@
     }
 
     .hud-label {
-      font-size: 11px;
+      font-size: 13px;
       color: var(--muted);
       display: block;
     }
 
     .hud-val {
       display: inline-block;
-      font-size: 14px;
+      font-size: 17px;
       font-weight: 700;
       color: #fde68a;
     }
@@ -366,9 +360,21 @@
       border: 2px solid #c084fc;
     }
 
+    /* Cells between the sniper and the boss once the shot can go through: bright, so "ready to
+       shoot" reads from the board itself */
     .grid-cell.los-guide {
-      background: rgba(16, 185, 129, 0.14);
-      border-color: rgba(52, 211, 153, 0.35);
+      background: rgba(16, 185, 129, 0.36);
+      border-color: rgba(52, 211, 153, 0.85);
+    }
+
+    /* Boss with the sniper's sights on it */
+    .grid-cell.boss.locked {
+      animation: bossLocked 0.9s ease-in-out infinite;
+    }
+
+    @keyframes bossLocked {
+      0%, 100% { box-shadow: 0 0 0 3px #34d399, 0 0 12px rgba(52, 211, 153, 0.5); }
+      50% { box-shadow: 0 0 0 4px #6ee7b7, 0 0 24px rgba(52, 211, 153, 0.85); }
     }
 
     /* Beam lights up cell by cell from the sniper towards the boss.
@@ -427,7 +433,7 @@
       padding: 12px 14px;
       border-radius: var(--radius-sm);
       font-family: var(--font-heading);
-      font-size: 13.5px;
+      font-size: 15px;
       font-weight: 500;
       background: #0f172a;
       color: #e2e8f0;
@@ -581,7 +587,7 @@
 
     .cmd-btn {
       font-family: var(--font-heading);
-      font-size: 14px;
+      font-size: 16px;
       font-weight: 600;
       padding: 10px 12px;
       border-radius: var(--radius-sm);
@@ -662,13 +668,26 @@
 
     .btn {
       font-family: var(--font-heading);
-      font-size: 13.5px;
+      font-size: 15px;
       font-weight: 600;
       padding: 9px 14px;
       border-radius: var(--radius-sm);
       border: 1px solid transparent;
       cursor: pointer;
       transition: all 0.15s ease;
+    }
+
+    /* Run is the action a young player looks for: its own full row above the other controls */
+    #btn-run {
+      flex: 1 1 100%;
+      min-height: 56px;
+      font-size: 17px;
+    }
+
+    /* The radio's offers are as big as Run: next level, undo, cut */
+    #btn-next-level,
+    #btn-radio-action {
+      min-height: 56px;
     }
 
     .btn-primary {
@@ -713,7 +732,7 @@
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       padding: 12px;
-      font-size: 13px;
+      font-size: 15px;
       color: var(--muted);
     }
 
@@ -729,7 +748,7 @@
       border: 1px solid rgba(245, 158, 11, 0.35);
       border-radius: var(--radius-sm);
       padding: 10px 12px;
-      font-size: 13px;
+      font-size: 15px;
       color: #fde68a;
       margin-bottom: 14px;
     }
@@ -809,6 +828,99 @@
       .grid-cell.boss-defeat .boss-ghost { display: none; }
     }
 
+    /* ---- For a 6-7 year old ----
+       Budget: commands the program would use against par, with the stars that count earns */
+    .queue-label {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .cmd-budget {
+      display: inline-block;
+      min-width: 68px;
+      margin: 0 2px;
+      padding: 2px 10px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      font-size: 15px;
+      text-align: center;
+      color: var(--ink);
+    }
+
+    .cmd-budget.ok { color: #34d399; border-color: rgba(52, 211, 153, 0.6); }
+    .cmd-budget.warn { color: #fbbf24; border-color: rgba(251, 191, 36, 0.7); }
+    .cmd-budget.low { color: #f87171; border-color: rgba(248, 113, 113, 0.7); }
+
+    .queue-help {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .queue-empty {
+      font-size: 15px;
+      color: var(--muted);
+    }
+
+    /* The command that hit a bug */
+    .cmd-chip.bug-step {
+      background: #991b1b;
+      color: #fecaca;
+      border-color: #f87171;
+      box-shadow: 0 0 0 2px rgba(248, 113, 113, 0.45);
+      animation: chipShake 0.3s ease-in-out;
+    }
+
+    @keyframes chipShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+
+    /* Stuck twice in a row on a level: the hint button asks to be pressed */
+    #btn-hint.suggest {
+      border-color: #fde68a;
+      color: #fde68a;
+      animation: hintPulse 1s ease-in-out infinite;
+    }
+
+    @keyframes hintPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(253, 230, 138, 0); }
+      50% { box-shadow: 0 0 0 6px rgba(253, 230, 138, 0.35); }
+    }
+
+    /* Armed by a first tap: the next tap really deletes */
+    .btn.armed {
+      background: #b91c1c;
+      color: #fff;
+      border-color: #f87171;
+    }
+
+    /* Studio: sharing a level (code, JSON) is for grown-ups, so it starts folded */
+    .studio-io > summary {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      cursor: pointer;
+      font-family: var(--font-heading);
+      font-weight: 600;
+      font-size: 14px;
+      color: #cbd5e1;
+      list-style: none;
+    }
+
+    .studio-io > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    /* After the rules above on purpose: same specificity, so this one has to come last to win.
+       Under Reduce Motion the movement goes and the signals stay: a red chip, an amber hint
+       button, a ringed boss (its ring lives in the keyframes, so it is restated here). */
+    @media (prefers-reduced-motion: reduce) {
+      .cmd-chip.bug-step, #btn-hint.suggest, .grid-cell.boss.locked { animation: none; }
+      .grid-cell.boss.locked { box-shadow: 0 0 0 3px #34d399; }
+    }
+
     /* ---- Touch (iPad Safari) ---- */
     html {
       touch-action: manipulation;            /* no double-tap zoom; pinch zoom still works */
@@ -834,7 +946,7 @@
     }
 
     .cmd-chip {
-      font-size: 13.5px;
+      font-size: 15px;
       padding: 8px 11px;
     }
 
@@ -855,11 +967,12 @@
        N  < 700px        one column: phones, iPad Split View                            */
 
     /* W: the arena panel has to fit the height — an iPad mini is only 744pt tall.
-       400px = header + level strip + panel chrome + title row + HUD + radio box (incl. the
-       taller "next level" state after a win, so winning does not make the page jump). */
+       410px = header + level strip + panel chrome + title row + HUD + radio box (incl. the
+       "next level" button after a win and the "ลบตั้งแต่ก้าว" button after a bug, so neither
+       makes the page jump). Measured on an 11" iPad in landscape (2026-12-27). */
     @media (min-width: 921px) {
       .arena-grid {
-        max-width: clamp(240px, calc(100dvh - 400px - env(safe-area-inset-bottom, 0px)), 410px);
+        max-width: clamp(240px, calc(100dvh - 410px - env(safe-area-inset-bottom, 0px)), 410px);
       }
       .hud-label {
         white-space: nowrap;                  /* a wrapped label makes the HUD 16pt taller */
@@ -867,6 +980,9 @@
       .hud-stat {
         padding-left: 4px;
         padding-right: 4px;
+      }
+      .cmd-btn {
+        min-height: 56px;                    /* big buttons for small hands, on every iPad in landscape */
       }
       .cmd-queue-box {
         max-height: 180px;                    /* a long program must not push Run off the screen */
@@ -880,7 +996,6 @@
       .app-header {
         padding: calc(8px + env(safe-area-inset-top, 0px)) calc(20px + env(safe-area-inset-right, 0px)) 8px calc(20px + env(safe-area-inset-left, 0px));
       }
-      .brand-block p,
       .brand-block .title-long {
         display: none;
       }
@@ -896,7 +1011,7 @@
       }
       .btn-icon {
         padding: 7px 9px;
-        font-size: 12.5px;
+        font-size: 13.5px;
       }
       .container {
         padding-top: 12px;
@@ -908,14 +1023,37 @@
       }
       .mission-pill {
         padding: 7px 9px;
-        font-size: 12px;
+        font-size: 13px;
       }
-    }
-
-    /* W with room to spare: bigger command buttons for small hands */
-    @media (min-width: 921px) and (min-height: 861px) {
-      .cmd-btn {
-        min-height: 52px;
+      .legend-box {
+        padding: 0 12px;                     /* a slim collapsed bar: the height goes to the buttons instead */
+      }
+      /* The queue is always two chip rows tall: Run and the controls under it stay where they are
+         while commands are added, and a long queue scrolls inside the box (following its newest chip) */
+      .cmd-queue-box {
+        height: 115px;
+        max-height: none;
+      }
+      /* The five smaller controls share one row: that is what pays for the second chip row */
+      .btn-row {
+        gap: 8px 6px;
+      }
+      .btn-row .btn:not(#btn-run) {
+        padding-left: 9px;
+        padding-right: 9px;
+        font-size: 14px;
+      }
+      /* The taller HUD and radio text have to stay inside the arena's height budget */
+      .hud-stat {
+        padding-top: 6px;
+        padding-bottom: 6px;
+      }
+      .tactical-hud {
+        margin-bottom: 10px;
+      }
+      .radio-box {
+        padding-top: 10px;
+        padding-bottom: 10px;
       }
     }
 
@@ -934,7 +1072,7 @@
       }
       .btn-icon {
         padding: 7px 10px;
-        font-size: 12.5px;
+        font-size: 13.5px;
       }
       .container {
         padding: 12px calc(14px + env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px));
@@ -968,7 +1106,7 @@
         padding-right: 4px;
       }
       .cmd-btn {
-        min-height: 52px;
+        min-height: 56px;
       }
       .cmd-queue-box {
         max-height: 220px;
@@ -1015,7 +1153,7 @@
       align-items: center;
       font-family: var(--font-heading);
       font-weight: 600;
-      font-size: 14px;
+      font-size: 15px;
       color: #e2e8f0;
       list-style: none;
     }
@@ -1038,7 +1176,7 @@
       border-radius: var(--radius-sm);
       padding: 10px 12px;
       margin: 4px 0 10px;
-      font-size: 13px;
+      font-size: 15px;
       color: #fde68a;
     }
 
@@ -1123,7 +1261,6 @@
         <div class="brand-icon">🎯</div>
         <div>
           <h1>Robo-Sniper<span class="title-long">: Tactical Code Mission</span></h1>
-          <p>เกมฝึกตรรกะการเขียนโปรแกรม + Hybrid Level Studio สำหรับน้องวัย 7 ขวบ</p>
         </div>
       </div>
 
@@ -1132,7 +1269,7 @@
         <button type="button" class="btn-icon" id="btn-sound-toggle">🔊 เสียง: เปิด</button>
         <button type="button" class="btn-icon" id="btn-voice-toggle" style="display:none;">🗣️ เสียงอ่าน: เปิด</button>
         <button type="button" class="btn-icon" id="btn-speed-toggle">⚡ ความเร็ว: ปกติ</button>
-        <button type="button" class="btn-icon" id="btn-toggle-studio">🛠️ Level Studio (สร้างด่าน)</button>
+        <button type="button" class="btn-icon" id="btn-toggle-studio">🛠️ สร้างด่าน</button>
       </div>
     </div>
   </header>
@@ -1148,43 +1285,44 @@
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
           <div>
             <h2 id="mission-title" style="font-size:18px; margin-bottom:2px; color:#fff;">ด่าน 1: ซ้อมยิงแนวตรง</h2>
-            <span id="mission-par" style="font-size:12.5px; color:var(--muted); font-family:var(--font-heading);">เป้าหมายความประหยัด (Par): ≤ 4 คำสั่ง</span>
+            <span id="mission-par" style="font-size:14px; color:var(--muted); font-family:var(--font-heading);">⭐⭐⭐ ใช้คำสั่งไม่เกิน 4</span>
           </div>
           <div style="display:flex; align-items:center; gap:8px;">
-            <span id="mission-stars-display" style="font-size:18px;">☆☆☆</span>
-            <button type="button" id="btn-delete-user-level" class="btn btn-danger" style="padding:4px 10px; font-size:12px; display:none;">🗑️ ลบด่านนี้</button>
+            <span id="mission-stars-display" style="font-size:22px;">☆☆☆</span>
+            <button type="button" id="btn-delete-user-level" class="btn btn-danger" data-label="🗑️ ลบด่านนี้" style="padding:4px 10px; font-size:13.5px; display:none;">🗑️ ลบด่านนี้</button>
           </div>
         </div>
 
         <!-- Tactical HUD -->
         <div class="tactical-hud">
           <div class="hud-stat">
-            <span class="hud-label">🔫 ปืน (Weapon)</span>
+            <span class="hud-label">🔫 ปืน</span>
             <span class="hud-val" id="hud-weapon">ไม่มี</span>
           </div>
           <div class="hud-stat">
-            <span class="hud-label">🟨 กระสุน (Ammo)</span>
+            <span class="hud-label">🟨 กระสุน</span>
             <span class="hud-val" id="hud-ammo">0</span>
           </div>
           <div class="hud-stat">
-            <span class="hud-label">💣 ระเบิด (Bomb)</span>
+            <span class="hud-label">💣 ระเบิด</span>
             <span class="hud-val" id="hud-bomb">0</span>
           </div>
           <div class="hud-stat">
-            <span class="hud-label">🎯 แนวเล็ง (LOS)</span>
-            <span class="hud-val" id="hud-los">ไม่ตรง</span>
+            <span class="hud-label">🎯 แนวยิง</span>
+            <span class="hud-val" id="hud-los">ยังไม่ตรง</span>
           </div>
         </div>
 
         <!-- 6x6 Arena Grid -->
         <div class="arena-grid" id="arena-grid" aria-label="แผนที่ภารกิจ Robo-Sniper"></div>
 
-        <!-- Tactical Radio Box -->
+        <!-- Tactical Radio Box: the message, plus the buttons for what to do next -->
         <div id="radio-box" class="radio-box">
           <span id="radio-text">📻 วิทยุสื่อสาร: กดปุ่มคำสั่งด้านขวาเพื่อวางแผนภารกิจ!</span>
-          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-            <button type="button" id="btn-radio-replay" class="btn btn-secondary" style="padding:6px 12px; font-size:12.5px; display:none;">📻 ฟังวิทยุ</button>
-            <button type="button" id="btn-next-level" class="btn btn-primary" style="padding:6px 12px; font-size:12.5px; display:none;">➡️ ด่านถัดไป</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <button type="button" id="btn-radio-action" class="btn btn-primary" style="display:none;"></button>
+            <button type="button" id="btn-next-level" class="btn btn-primary" style="display:none;">➡️ ด่านถัดไป</button>
+            <button type="button" id="btn-radio-replay" class="btn btn-secondary" style="padding:6px 12px; display:none;">📻 ฟังวิทยุ</button>
           </div>
         </div>
       </section>
@@ -1213,32 +1351,32 @@
             <button type="button" class="cmd-btn" data-cmd="DOWN">⬇️ เดินลง</button>
             <button type="button" class="cmd-btn" data-cmd="LEFT">⬅️ เดินซ้าย</button>
             <button type="button" class="cmd-btn" data-cmd="RIGHT">➡️ เดินขวา</button>
-            <button type="button" class="cmd-btn tactical" data-cmd="BREACH">💣 ขว้างระเบิดพังกำแพง</button>
-            <button type="button" class="cmd-btn tactical" data-cmd="SNIPE">🎯 ล็อกเป้ายิงสไนเปอร์</button>
+            <button type="button" class="cmd-btn tactical" data-cmd="BREACH">💣 ระเบิด</button>
+            <button type="button" class="cmd-btn tactical" data-cmd="SNIPE">🎯 ยิง</button>
           </div>
 
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-            <label class="heading-font" style="font-size:13.5px; font-weight:600;">
-              คิวคำสั่งของน้อง (<span id="cmd-count-label">0</span> คำสั่ง)
-            </label>
-            <span style="font-size:12px; color:var(--muted);">แตะที่คำสั่งในคิวเพื่อลบทิ้งได้</span>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px 10px; margin-bottom:6px;">
+            <span class="heading-font queue-label">
+              คิวคำสั่ง <span class="cmd-budget" id="cmd-budget">0 / 4</span> <span id="cmd-stars-preview">☆☆☆</span>
+            </span>
+            <span class="queue-help">แตะคำสั่งในคิว = ลบ</span>
           </div>
 
           <div class="cmd-queue-box" id="cmd-queue-box">
-            <span style="color:var(--muted); font-size:13.5px;">ยังไม่มีคำสั่ง — กดปุ่มคำสั่งด้านบนได้เลย!</span>
+            <span class="queue-empty">ยังไม่มีคำสั่ง — กดปุ่มคำสั่งด้านบนได้เลย!</span>
           </div>
 
           <div class="btn-row">
-            <button type="button" class="btn btn-primary" id="btn-run">▶️ รันภารกิจ (Run)</button>
-            <button type="button" class="btn btn-secondary" id="btn-step">⏭️ ทีละก้าว (Step)</button>
+            <button type="button" class="btn btn-primary" id="btn-run">▶️ รัน!</button>
+            <button type="button" class="btn btn-secondary" id="btn-step">⏭️ ทีละก้าว</button>
             <button type="button" class="btn btn-secondary" id="btn-step-back">↩️ ย้อนก้าว</button>
             <button type="button" class="btn btn-secondary" id="btn-hint">💡 คำใบ้</button>
-            <button type="button" class="btn btn-secondary" id="btn-undo">⏪ ลบตัวท้าย</button>
-            <button type="button" class="btn btn-secondary" id="btn-reset">🔄 รีเซ็ต</button>
+            <button type="button" class="btn btn-secondary" id="btn-undo">⏪ ลบท้าย</button>
+            <button type="button" class="btn btn-secondary" id="btn-reset">🔄 เริ่มใหม่</button>
           </div>
 
           <details class="legend-box" id="howto" open>
-            <summary>📖 วิธีเล่นและความหมายของสัญลักษณ์</summary>
+            <summary>📖 วิธีเล่น</summary>
             <div class="howto-rules">
               <strong>💡 กติกา 3 ขั้นตอน:</strong> 1) เก็บ 🔫 ปืน + 🟨 กระสุน (+ 💣 ระเบิดถ้ามีกำแพงอิฐ) 2) พังกำแพง 🧱 ด้วยระเบิด 3) เดินเข้า<strong>แนวเส้นตรง</strong>เดียวกับบอส 👾 แล้วกด <strong>🎯 ยิงสไนเปอร์</strong>!
             </div>
@@ -1259,10 +1397,10 @@
         <!-- VIEW B: STUDIO EDIT MODE (Replaces Algorithm Builder so it's 100% clear) -->
         <div id="view-studio" class="right-view">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
-            <h3 style="margin:0; font-size:17px; color:#ddd6fe;">🛠️ Level Studio (ออกแบบด่านใหม่)</h3>
+            <h3 style="margin:0; font-size:17px; color:#ddd6fe;">🛠️ สร้างด่านใหม่</h3>
             <div style="display:flex; gap:6px;">
-              <button type="button" id="btn-clear-custom" class="btn btn-secondary" style="padding:6px 10px; font-size:12px;">🧹 ล้างกระดาน</button>
-              <button type="button" id="btn-exit-studio" class="btn btn-secondary" style="padding:6px 10px; font-size:12px;">✖️ ปิด Studio</button>
+              <button type="button" id="btn-clear-custom" class="btn btn-secondary" data-label="🧹 ล้างกระดาน" style="padding:6px 10px; font-size:13.5px;">🧹 ล้างกระดาน</button>
+              <button type="button" id="btn-exit-studio" class="btn btn-secondary" style="padding:6px 10px; font-size:13.5px;">✖️ กลับไปเล่น</button>
             </div>
           </div>
 
@@ -1295,9 +1433,10 @@
             <button type="button" id="btn-save-new-level" class="btn btn-purple">💾 บันทึกเพิ่มเป็นด่านใหม่</button>
           </div>
 
-          <!-- Mission Code & JSON Import/Export -->
-          <div class="studio-io-box">
-            <label class="studio-label" for="mission-code-input">รหัสลับภารกิจ (Mission Code) / JSON สำหรับส่งข้ามเครื่อง:</label>
+          <!-- Mission Code & JSON Import/Export: folded away, it is for grown-ups -->
+          <details class="studio-io-box studio-io">
+            <summary>🔗 แชร์ด่าน (สำหรับผู้ใหญ่)</summary>
+            <label class="studio-label" for="mission-code-input">รหัสด่าน หรือ JSON:</label>
             <input type="text" id="mission-code-input" class="code-share-input" placeholder="วางรหัสลับภารกิจ หรือ JSON ที่นี่เพื่อนำเข้าด่าน...">
             <div style="display:flex; flex-wrap:wrap; gap:8px;">
               <button type="button" id="btn-gen-code" class="btn btn-secondary" style="padding:7px 11px; font-size:12.5px;">🔑 สร้าง &amp; คัดลอกรหัส</button>
@@ -1307,7 +1446,7 @@
                 📂 Import .JSON <input type="file" id="file-import-json" accept=".json" style="display:none;">
               </label>
             </div>
-          </div>
+          </details>
         </div>
 
       </section>
@@ -1320,6 +1459,7 @@
     // AUDIO SYNTHESIZER (WEB AUDIO API)
     // ==========================================
     let soundEnabled = true;
+    try { if (localStorage.getItem('robo_sniper_sound_v1') === '0') soundEnabled = false; } catch (e) {}
     let audioCtx = null;
     let audioRetries = 0;   // taps in a row that found the context still suspended
 
@@ -1385,6 +1525,8 @@
     const clipCache = new Map();    // clip key -> Promise<AudioBuffer | null>
     let voiceToken = 0;             // a newer message invalidates the one still playing
     let voiceSource = null;
+    let voiceBusy = false;          // a message is playing now
+    let voicePending = [];          // minor messages waiting for it (oldest first, at most 2)
     try { voiceEnabled = localStorage.getItem('robo_sniper_voice_v1') !== '0'; } catch (e) {}
 
     function voicePackLines() {
@@ -1491,6 +1633,8 @@
     // Cuts off whatever is playing; any queued sequence stops with it.
     function stopVoice() {
       voiceToken++;
+      voiceBusy = false;
+      voicePending = [];
       if (voiceSource) {
         try { voiceSource.stop(); } catch (e) {}
         voiceSource = null;
@@ -1500,11 +1644,21 @@
 
     // Plays clip keys back to back. Returns false at once when nothing can play. If a clip turns
     // out to be undecodable on this device, the rest of the message is said by the system voice.
-    function playVoice(keys, fallbackText) {
+    // A minor message (a pickup: one step of a running program later) queues behind the message
+    // that is playing instead of cutting it off after a few syllables. Anything else plays at
+    // once, and whatever was still waiting is dropped.
+    function playVoice(keys, fallbackText, minor = false) {
       if (!userActivated || !keys.some(hasClip)) return false;
+      if (minor && voiceBusy) {
+        if (voicePending.length >= 2) voicePending.shift();
+        voicePending.push({ keys, fallbackText });
+        selftestLog('voice', `${keys[0]} (queued)`);
+        return true;
+      }
       stopVoice();
       const token = voiceToken;
       if (!ensureAudioCtx()) return false;
+      voiceBusy = true;
       (async () => {
         for (let i = 0; i < keys.length; i++) {
           if (token !== voiceToken) return;
@@ -1514,14 +1668,31 @@
           if (token === voiceToken) speakTts(rest || fallbackText || '');
           return;
         }
+        if (token === voiceToken) playPendingVoice();
       })();
       return true;
     }
 
+    // Called when a message has finished: starts the next one that was waiting, if any.
+    function playPendingVoice() {
+      while (voicePending.length) {
+        voiceBusy = false;
+        const next = voicePending.shift();
+        const rest = voicePending;
+        voicePending = [];                 // playVoice() stops everything first; put the rest back after
+        playVoice(next.keys, next.fallbackText);
+        if (voiceBusy) {
+          voicePending = rest;
+          return;
+        }
+      }
+      voiceBusy = false;
+    }
+
     // Speaks a radio message: the recorded clip keys when given, else live TTS.
-    function speak(text, voice) {
+    function speak(text, voice, minor = false) {
       if (!voiceEnabled || !userActivated) return;
-      if (Array.isArray(voice) && playVoice(voice, text)) return;
+      if (Array.isArray(voice) && playVoice(voice, text, minor)) return;
       speakTts(text);
     }
 
@@ -1789,8 +1960,14 @@
     const MOVE_CMDS = ['UP', 'DOWN', 'LEFT', 'RIGHT'];
     const CMD_LABELS = {
       UP: '⬆️ ขึ้น', DOWN: '⬇️ ลง', LEFT: '⬅️ ซ้าย', RIGHT: '➡️ ขวา',
-      BREACH: '💣 พังกำแพง', SNIPE: '🎯 ยิง'
+      BREACH: '💣 ระเบิด', SNIPE: '🎯 ยิง'
     };
+    const MAX_COMMANDS = 26;      // longest program a level can hold (numbers above this are not recorded)
+    // Stars for a program that wins with `used` commands on a level with par `par`.
+    function starsFor(used, par) {
+      if (used <= par) return 3;
+      return used <= par + 3 ? 2 : 1;
+    }
     const BEAM_STEP_MS = 55;          // must match the per-cell delay in CSS (.sniper-beam)
     const SOLVER_NODE_LIMIT = 30000;  // BFS budget for levels without a stored solution
 
@@ -1800,47 +1977,60 @@
     // tools/gen-voice.mjs records them into voice-pack.js, and
     // tools/verify-levels.mjs checks the two still match. Numbered messages are
     // composed from fragments + number clips ("n5") on screen and aloud.
+    // Written for a 6-7 year old: one problem + one way forward, short words,
+    // no parentheses and no English. (Captions that are never read aloud live
+    // in UI_LABELS, so they are not recorded.)
     // ==========================================
     const LINES = {
       bug_prefix: 'บั๊กคำสั่งที่',
-      bug_edge: '💥 สไนเปอร์เดินตกขอบแผนที่! ลองแก้คำสั่งนี้นะครับ',
-      bug_boss: '⚠️ เดินชนบอสโดรน 👾! สไนเปอร์ต้องหยุดเล็งยิงจากระยะไกลนะ',
-      bug_steel: '💥 ชนกำแพงเหล็ก 🪨 (พังไม่ได้) ต้องเดินอ้อมครับ',
-      bug_brick: '🧱 ติดกำแพงอิฐ! ต้องหยุดหน้ากำแพงแล้วใช้คำสั่ง 💣 พังกำแพงก่อน',
-      bug_laser: '🚨 โดนเรดาร์เลเซอร์ตรวจจับ! ลองหาเส้นทางอื่นนะ',
-      bug_no_bomb: '💥 ไม่มีระเบิด (Bomb = 0)! ต้องเดินไปเก็บ 💣 ก่อนครับ',
-      bug_no_brick: '🤔 ไม่มีกำแพงอิฐ 🧱 อยู่ติดตัวให้วางระเบิด! ต้องเดินไปชิดกำแพงก่อนนะ',
-      bug_no_gun: '🔫 ยังไม่มีปืนสไนเปอร์! ต้องเดินไปเก็บ 🔫 ก่อนยิง',
-      bug_no_ammo: '🟨 กระสุนหมด (Ammo = 0)! ต้องเดินไปเก็บกล่องกระสุน 🟨 ก่อนยิง',
-      bug_no_line: '🎯 ไม่ได้อยู่ในแนวเส้นตรงเดียวกับบอส 👾! ลองเดินให้ตรงแถวหรือคอลัมน์เดียวกัน',
-      bug_blocked: '🧱 วิถีกระสุนถูกขวาง! ต้องพังกำแพง 🧱 หรือย้ายมุมยิงใหม่',
-      loot_gun: '🔫 เก็บปืนสไนเปอร์สำเร็จ!',
-      loot_ammo: '🟨 เก็บกระสุน +1 นัด!',
-      loot_bomb: '💣 เก็บระเบิดเจาะเกราะ +1 ลูก!',
-      boom: '💥 ตูม! พังกำแพงอิฐ 🧱 สำเร็จ! เปิดแนวเล็งเรียบร้อย',
-      run_start: '🚀 กำลังปฏิบัติภารกิจตามลำดับโค้ด...',
-      run_incomplete: '🤔 โค้ดทำงานครบแล้วแต่บอสยังไม่ถูกกำจัด ลองเพิ่มคำสั่งเดินเข้าแนวเล็งแล้วยิง 🎯 ดูนะ!',
-      step_incomplete: '🤔 จบคิวคำสั่งแล้วแต่บอสยังอยู่ ลองเพิ่มคำสั่งยิง 🎯 ปิดท้ายนะครับ',
-      empty_queue_run: '⚠️ ยังไม่มีคำสั่งในคิว! กดปุ่มลูกศรหรือปุ่มยุทธวิธีด้านบนก่อนครับ',
-      empty_queue_step: '⚠️ ยังไม่มีคำสั่งให้ทดสอบทีละก้าวครับ',
+      bug_edge: '💥 ถึงขอบแผนที่แล้ว! ไปทางนี้ต่อไม่ได้ ลองเดินอ้อม',
+      bug_boss: 'ชนบอส! ต้องยืนห่าง ๆ แล้วกดยิง',
+      bug_steel: '💥 ชนกำแพงเหล็ก! พังไม่ได้ ต้องเดินอ้อม',
+      bug_brick: '💥 ชนกำแพงอิฐ! ต้องกดระเบิดพังก่อน แล้วค่อยเดิน',
+      bug_laser: '🚨 โดนเลเซอร์! ช่องแดงเหยียบไม่ได้ ต้องเดินหลบ',
+      bug_no_bomb: '💥 ยังไม่มีระเบิด! ไปเก็บ 💣 ก่อน',
+      bug_no_brick: 'ไม่มีกำแพงอิฐอยู่ข้าง ๆ ! ต้องเดินไปชิดกำแพงอิฐก่อน',
+      bug_no_gun: '🔫 ยังไม่มีปืน! ไปเก็บ 🔫 ก่อน',
+      bug_no_ammo: '🟨 ยังไม่มีกระสุน! ไปเก็บ 🟨 ก่อน',
+      bug_no_line: '🎯 ยิงไม่ได้! ต้องยืนตรงแถวหรือคอลัมน์เดียวกับบอส 👾',
+      bug_blocked: '🎯 กระสุนติดกำแพง! พังกำแพงก่อน หรือย้ายที่ยิง',
+      loot_gun: '🔫 เก็บปืนแล้ว!',
+      loot_ammo: '🟨 เก็บกระสุนแล้ว!',
+      loot_bomb: '💣 เก็บระเบิดแล้ว!',
+      boom: '💥 ตูม! กำแพงอิฐพังแล้ว',
+      run_start: '🚀 รันภารกิจ!',
+      run_incomplete: '🤔 คำสั่งหมดแล้วแต่บอสยังอยู่! เดินเข้าแนวบอสแล้วกดยิง 🎯',
+      step_incomplete: '🤔 คำสั่งหมดแล้วแต่บอสยังอยู่! เดินเข้าแนวบอสแล้วกดยิง 🎯',
+      empty_queue_run: '⚠️ ยังไม่มีคำสั่ง! กดปุ่มลูกศรด้านบนก่อนนะ',
+      empty_queue_step: '⚠️ ยังไม่มีคำสั่งให้เดินทีละก้าว! กดปุ่มลูกศรก่อนนะ',
       win_1: 'ภารกิจสำเร็จ! จัดการบอสโดรน 👾 ได้แล้ว',
       win_2: 'ใช้',
       win_3: 'คำสั่ง',
       win_4: 'ได้',
       win_5: 'ดาว',
       win_solo: 'ทำเอง! ยอดเยี่ยม!',
+      win_better_1: 'ครั้งหน้าใช้คำสั่งไม่เกิน',
+      win_better_2: 'จะได้ 3 ดาวนะ',
       test_pass_1: 'ทดสอบผ่าน! ใช้ไป',
       test_pass_2: 'คำสั่ง ตั้งค่า Par ให้อัตโนมัติแล้ว กดบันทึกด่านได้เลย!',
       hint_1: 'คำใบ้ 1/3:',
-      hint_2: '💡 คำใบ้ 2/3: ขึ้นเส้นทางบนแผนที่ให้แล้ว (ตัวเลข = ลำดับก้าว, 💣 = จุดขว้างระเบิด, 🎯 = จุดยิง) ลองนับก้าวแล้วเรียงคำสั่งเองดูนะ',
+      hint_2: '💡 คำใบ้ 2/3: เดินตามตัวเลขบนแผนที่ เจอ 💣 ให้กดระเบิด เจอ 🎯 ให้กดยิง',
       hint_3_prefix: 'คำใบ้ 3/3: ใส่คำสั่งให้ครบแล้ว —',
-      hint_3_suffix: 'กด "รันภารกิจ" ได้เลย หรือกด "ทีละก้าว" ดูทีละคำสั่ง',
+      hint_3_suffix: 'กดรันได้เลย หรือกดทีละก้าวดูทีละคำสั่ง',
       hint_unsolvable: '💡 หาทางเล่นให้สำเร็จไม่ได้เลย ลองเช็กว่ามีปืน 🔫 กระสุน 🟨 และมีทางเดินไปยืนแนวเดียวกับบอส 👾 ไหม',
-      rewind_none: '↩️ ยังไม่มีก้าวให้ย้อน — กด "ทีละก้าว" หรือ "รันภารกิจ" ก่อนนะ',
+      stuck_hint: 'ติดอยู่ไหม? กดปุ่มสีเหลืองเพื่อขอคำใบ้ได้เลย',
+      queue_full: 'คำสั่งเต็มแล้ว! ลบคำสั่งเก่าออกก่อนนะ',
+      reset_done: '🔄 ล้างคำสั่งทั้งหมดแล้ว',
+      delete_done_1: 'ลบคำสั่งที่',
+      delete_done_2: 'แล้ว',
+      cut_done_1: '✂️ ลบตั้งแต่คำสั่งที่',
+      cut_done_2: 'แล้ว เพิ่มคำสั่งใหม่ต่อได้เลย',
+      undo_done: '↩️ เอาคืนแล้ว! คำสั่งกลับมาครบ',
+      rewind_none: '↩️ ยังไม่มีก้าวให้ย้อน กดทีละก้าวหรือรันก่อนนะ',
       rewind_1: 'ย้อนกลับไปก่อนคำสั่งที่',
-      rewind_2: 'แล้ว — กด "ทีละก้าว" เพื่อเล่นซ้ำ หรือแก้คำสั่งแล้วรันใหม่',
+      rewind_2: 'แล้ว กดทีละก้าวเพื่อเดินซ้ำ หรือแก้คำสั่งแล้วรันใหม่',
       session_restored_1: '📐 คืนคิวคำสั่ง',
-      session_restored_2: 'คำสั่งที่ค้างไว้แล้ว กด "รันภารกิจ" หรือแก้ต่อได้เลย',
+      session_restored_2: 'คำสั่งที่ค้างไว้แล้ว รันต่อหรือแก้ได้เลย',
       studio_mode: '🛠️ โหมดออกแบบ: เลือกไอเทมด้านขวาแล้วจิ้มวางบนตาราง 6x6 ได้เลย!',
       save_1: '💾 บันทึกเป็นด่านที่',
       save_2: 'เรียบร้อยแล้ว!',
@@ -1854,6 +2044,17 @@
       v_BREACH: 'พังกำแพง',
       v_SNIPE: 'ยิง',
       then: 'แล้ว'
+    };
+
+    // Button captions that are never read aloud, so they are not recorded.
+    const UI_LABELS = {
+      cut: '✂️ ลบตั้งแต่ก้าว',
+      undo: '↩️ เอาคืน',
+      deleteArmed: 'แตะอีกครั้ง = ลบด่าน',
+      clearArmed: 'แตะอีกครั้ง = ล้าง',
+      won: 'ภารกิจสำเร็จ!',
+      solo: '🏅 ทำเอง!',
+      under: 'ไม่เกิน'
     };
 
     function numKey(n) {
@@ -1930,6 +2131,7 @@
     } catch (e) {}
 
     function saveSession() {
+      if (appMode !== 'PLAY') return;   // a Studio test program is not the player's own queue
       try {
         if (cmdQueue.length === 0) localStorage.removeItem('robo_sniper_session_v1');
         else localStorage.setItem('robo_sniper_session_v1', JSON.stringify({ level: activeLevelIdx, queue: cmdQueue }));
@@ -1942,7 +2144,7 @@
       activeLevelIdx = restoredSession.level;
       lastPlayLevelIdx = activeLevelIdx;
       resetSimulation(false);
-      cmdQueue = restoredSession.queue.filter(cmd => COMMANDS.includes(cmd)).slice(0, 26);
+      cmdQueue = restoredSession.queue.filter(cmd => COMMANDS.includes(cmd)).slice(0, MAX_COMMANDS);
       resetSimulation(true);
       renderMissionStrip();
       setRadio('info', `${LINES.session_restored_1} ${cmdQueue.length} ${LINES.session_restored_2}`,
@@ -1984,6 +2186,15 @@
     const solutionCache = new Map();
     let selectedMapTool = 'START';
     let stepDelayMs = 430;
+    try {
+      const savedSpeed = Number(localStorage.getItem('robo_sniper_speed_v1'));
+      if ([430, 200, 120].includes(savedSpeed)) stepDelayMs = savedSpeed;
+    } catch (e) {}
+
+    // For a young player: nothing they built is lost to one tap.
+    let bugIdx = -1;            // command that hit a bug (red chip), -1 = none
+    let bugStreak = 0;          // bugs in a row on this level: the 2nd and 4th offer a hint
+    const levelQueues = new Map();   // level index -> the queue left there this session
 
     // DOM Refs
     const missionStripEl = document.getElementById('mission-strip');
@@ -1994,10 +2205,14 @@
     const btnDeleteUserLevel = document.getElementById('btn-delete-user-level');
     const arenaGridEl = document.getElementById('arena-grid');
     const cmdQueueBoxEl = document.getElementById('cmd-queue-box');
-    const cmdCountLabelEl = document.getElementById('cmd-count-label');
+    const cmdBudgetEl = document.getElementById('cmd-budget');
+    const cmdStarsEl = document.getElementById('cmd-stars-preview');
     const radioBoxEl = document.getElementById('radio-box');
     const radioTextEl = document.getElementById('radio-text');
     const btnNextLevel = document.getElementById('btn-next-level');
+    const btnRadioAction = document.getElementById('btn-radio-action');
+    const btnSoundToggle = document.getElementById('btn-sound-toggle');
+    const btnSpeedToggle = document.getElementById('btn-speed-toggle');
     const hudWeaponEl = document.getElementById('hud-weapon');
     const hudAmmoEl = document.getElementById('hud-ammo');
     const hudBombEl = document.getElementById('hud-bomb');
@@ -2028,7 +2243,7 @@
       viewStudioEl.classList.toggle('active', inEdit);
       testModeBannerEl.classList.toggle('active', inTest);
       btnToggleStudio.classList.toggle('active-studio', inEdit || inTest);
-      btnToggleStudio.textContent = (inEdit || inTest) ? '🎮 กลับสู่โหมดเล่นด่าน' : '🛠️ Level Studio (สร้างด่าน)';
+      btnToggleStudio.textContent = (inEdit || inTest) ? '🎮 กลับไปเล่น' : '🛠️ สร้างด่าน';
     }
 
     function renderMissionStrip() {
@@ -2055,27 +2270,102 @@
       missionStripEl.querySelectorAll('.mission-pill[data-lvl]').forEach(btn => {
         btn.addEventListener('click', () => {
           if (isRunning) return;
-          sfx.click();
-          appMode = 'PLAY';
-          activeLevelIdx = Number(btn.dataset.lvl);
-          lastPlayLevelIdx = activeLevelIdx;
-          syncModeViews();
-          resetSimulation(false);
-          renderMissionStrip();
+          switchLevel(Number(btn.dataset.lvl));
         });
       });
     }
 
+    // Going to another level keeps the queue left behind: a tap on the wrong pill, or a visit to
+    // the next level, never costs the player the program being built. (This session only.)
+    function stashPlayQueue() {
+      if (appMode === 'PLAY') levelQueues.set(activeLevelIdx, cmdQueue.slice());
+    }
+
+    function takePlayQueue(idx) {
+      const kept = levelQueues.get(idx);
+      return kept && kept.length ? kept.slice() : [];
+    }
+
+    function switchLevel(idx) {
+      stashPlayQueue();
+      appMode = 'PLAY';
+      activeLevelIdx = idx;
+      lastPlayLevelIdx = idx;
+      clearHints();
+      bugIdx = -1;
+      bugStreak = 0;
+      cmdQueue = takePlayQueue(idx);
+      sfx.click();
+      syncModeViews();
+      resetSimulation(cmdQueue.length > 0);
+      renderMissionStrip();
+    }
+
+    // Leaving Studio for the level that was being played brings that level's queue back.
+    function returnToPlay() {
+      appMode = 'PLAY';
+      activeLevelIdx = lastPlayLevelIdx;
+      clearHints();
+      bugIdx = -1;
+      cmdQueue = takePlayQueue(activeLevelIdx);
+      sfx.click();
+      syncModeViews();
+      resetSimulation(cmdQueue.length > 0);
+      renderMissionStrip();
+    }
+
     // voice = clip keys that read this message aloud (null -> live TTS of the text).
-    function setRadio(type, text, showNextBtn = false, speakIt = true, voice = null) {
+    // minor = a small message (a pickup): it waits for the clip that is playing instead of cutting it.
+    function setRadio(type, text, showNextBtn = false, speakIt = true, voice = null, minor = false) {
       if (isSimulating) return;
       radioBoxEl.className = 'radio-box' + (type === 'success' ? ' success' : type === 'error' ? ' error' : '');
       radioTextEl.textContent = text;
       currentRadioVoice = voice;
+      clearRadioAction();
       const all = getAllLevels();
       const hasNext = appMode === 'PLAY' && activeLevelIdx < all.length - 1;
       btnNextLevel.style.display = (showNextBtn && hasNext) ? 'inline-block' : 'none';
-      if (speakIt) speak(text, voice);
+      if (speakIt) speak(text, voice, minor);
+    }
+
+    // The radio's one big "do this next" button (undo a delete, cut a broken tail). Every new
+    // message takes it away, so it never points at something that no longer applies.
+    function setRadioAction(label, onClick) {
+      btnRadioAction.textContent = label;
+      btnRadioAction.style.display = 'inline-block';
+      btnRadioAction.onclick = () => { clearRadioAction(); onClick(); };
+    }
+
+    function clearRadioAction() {
+      btnRadioAction.style.display = 'none';
+      btnRadioAction.onclick = null;
+    }
+
+    // "เอาคืน" for commands that were just taken out: puts them back where they were.
+    function offerUndo(idx, removed) {
+      setRadioAction(UI_LABELS.undo, () => {
+        sfx.click();
+        cmdQueue.splice(Math.min(idx, cmdQueue.length), 0, ...removed);
+        cmdQueue = cmdQueue.slice(0, MAX_COMMANDS);
+        bugIdx = -1;
+        resetSimulation(true);
+        setRadio('info', LINES.undo_done, false, true, ['undo_done']);
+      });
+    }
+
+    // Removes one command and offers to put it back: a child taps chips out of curiosity.
+    function deleteCommandAt(idx) {
+      if (isRunning || idx < 0 || idx >= cmdQueue.length) return;
+      sfx.click();
+      const removed = cmdQueue.splice(idx, 1);
+      if (idx < bugIdx) {
+        bugIdx--;
+      } else if (idx === bugIdx) {
+        bugIdx = -1;
+      }
+      resetSimulation(true);
+      setRadio('info', `${LINES.delete_done_1} ${idx + 1} ${LINES.delete_done_2}`, false, false, null, true);
+      offerUndo(idx, removed);
     }
 
     function checkLineOfSight(r1, c1, r2, c2, items) {
@@ -2119,6 +2409,7 @@
       hintPathCells = [];
       usedSolutionHint = false;
       btnHintEl.textContent = '💡 คำใบ้';
+      btnHintEl.classList.remove('suggest');
     }
 
     function resetSimulation(keepQueue = false) {
@@ -2127,6 +2418,7 @@
 
       if (!keepQueue) {
         cmdQueue = [];
+        bugIdx = -1;
         clearHints();
       }
       isRunning = false;
@@ -2136,7 +2428,7 @@
       explosionCells = [];
 
       missionTitleEl.textContent = cfg.name;
-      missionParEl.textContent = `เป้าหมายความประหยัด (Par): ≤ ${cfg.par || 8} คำสั่ง เพื่อรับ 3 ดาว ⭐`;
+      missionParEl.textContent = `⭐⭐⭐ ใช้คำสั่งไม่เกิน ${cfg.par || 8}`;
 
       const isUserLevel = appMode === 'PLAY' && activeLevelIdx >= BUILTIN_LEVELS.length;
       btnDeleteUserLevel.style.display = isUserLevel ? 'inline-block' : 'none';
@@ -2180,7 +2472,7 @@
     }
 
     function renderHUD() {
-      setHudVal(hudWeaponEl, sniperState.weapon ? 'พร้อมยิง' : 'ไม่มี', sniperState.weapon ? 'ready' : 'empty');
+      setHudVal(hudWeaponEl, sniperState.weapon ? 'พร้อม' : 'ไม่มี', sniperState.weapon ? 'ready' : 'empty');
       setHudVal(hudAmmoEl, sniperState.ammo, sniperState.ammo > 0 ? 'ready' : 'empty');
       setHudVal(hudBombEl, sniperState.bomb, sniperState.bomb > 0 ? 'ready' : '');
 
@@ -2190,11 +2482,11 @@
       }
       const los = checkLineOfSight(sniperState.r, sniperState.c, sniperState.boss.r, sniperState.boss.c, sniperState.items);
       if (!los.aligned) {
-        setHudVal(hudLosEl, 'ไม่ตรงแนว', '');
+        setHudVal(hudLosEl, 'ยังไม่ตรง', '');
       } else if (!los.clear) {
-        setHudVal(hudLosEl, 'ถูกขวาง!', 'empty');
+        setHudVal(hudLosEl, 'ติดกำแพง', 'empty');
       } else {
-        setHudVal(hudLosEl, 'ล็อกเป้า!', 'ready');
+        setHudVal(hudLosEl, 'ยิงได้!', 'ready');
       }
     }
 
@@ -2238,6 +2530,7 @@
             cell.textContent = '🤖';
           } else if (isBoss) {
             cell.classList.add('boss');
+            if (los.clear) cell.classList.add('locked');   // the shot can go through: the boss shows it
             if (sniperState.bossAlive) {
               cell.textContent = '👾';
             } else {
@@ -2286,27 +2579,39 @@
       resetSimulation(false);
     }
 
+    // Redraws the queue. activeIdx = the command about to run (-1 = none); the command that hit
+    // a bug (bugIdx) is shown red. Above it, the budget: what the program would use against par.
+    // The box scrolls to keep that chip, or the newest one, in view.
     function renderCmdQueue(activeIdx) {
       if (!isRunning) saveSession();
-      cmdCountLabelEl.textContent = cmdQueue.length;
+      const par = getCurrentConfig().par || 8;
+      const snipeAt = cmdQueue.indexOf('SNIPE');
+      const used = snipeAt === -1 ? cmdQueue.length : snipeAt + 1;   // only what runs before the shot counts
+      const stars = cmdQueue.length ? starsFor(used, par) : 0;
+      cmdBudgetEl.textContent = `${cmdQueue.length} / ${par}`;
+      cmdBudgetEl.className = 'cmd-budget ' + (!cmdQueue.length ? '' : stars === 3 ? 'ok' : stars === 2 ? 'warn' : 'low');
+      cmdStarsEl.textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
       if (cmdQueue.length === 0) {
-        cmdQueueBoxEl.innerHTML = '<span style="color:var(--muted); font-size:13.5px;">ยังไม่มีคำสั่ง — กดปุ่มคำสั่งด้านบนได้เลย!</span>';
+        cmdQueueBoxEl.innerHTML = '<span class="queue-empty">ยังไม่มีคำสั่ง — กดปุ่มคำสั่งด้านบนได้เลย!</span>';
         return;
       }
       cmdQueueBoxEl.innerHTML = cmdQueue.map((cmd, i) => `
-        <button type="button" class="cmd-chip ${i === activeIdx ? 'active-step' : ''}" data-idx="${i}" title="คลิกเพื่อลบคำสั่งนี้">
+        <button type="button" class="cmd-chip ${i === bugIdx ? 'bug-step' : i === activeIdx ? 'active-step' : ''}" data-idx="${i}" title="แตะเพื่อลบคำสั่งนี้">
           ${i + 1}. ${CMD_LABELS[cmd]}
         </button>
       `).join('');
 
       cmdQueueBoxEl.querySelectorAll('.cmd-chip').forEach(chip => {
-        chip.addEventListener('click', () => {
-          if (isRunning) return;
-          sfx.click();
-          cmdQueue.splice(Number(chip.dataset.idx), 1);
-          resetSimulation(true);
-        });
+        chip.addEventListener('click', () => deleteCommandAt(Number(chip.dataset.idx)));
       });
+
+      const focus = cmdQueueBoxEl.querySelector(bugIdx >= 0 ? '.bug-step' : activeIdx >= 0 ? '.active-step' : '.cmd-chip:last-child');
+      if (focus) {
+        const chipRect = focus.getBoundingClientRect();
+        const boxRect = cmdQueueBoxEl.getBoundingClientRect();
+        if (chipRect.bottom > boxRect.bottom) cmdQueueBoxEl.scrollTop += chipRect.bottom - boxRect.bottom + 4;
+        else if (chipRect.top < boxRect.top) cmdQueueBoxEl.scrollTop -= boxRect.top - chipRect.top + 4;
+      }
     }
 
     function executeSingleCommand(cmd, stepNumber) {
@@ -2351,15 +2656,15 @@
           if (it.type === 'GUN') {
             sniperState.weapon = true;
             sniperState.items.splice(itemIdx, 1);
-            setRadio('info', `${LINES.loot_gun} (Weapon = พร้อมยิง)`, false, true, ['loot_gun']);
+            setRadio('info', LINES.loot_gun, false, true, ['loot_gun'], true);
           } else if (it.type === 'AMMO') {
             sniperState.ammo += 1;
             sniperState.items.splice(itemIdx, 1);
-            setRadio('info', `${LINES.loot_ammo} (Ammo = ${sniperState.ammo})`, false, true, ['loot_ammo']);
+            setRadio('info', LINES.loot_ammo, false, true, ['loot_ammo'], true);
           } else if (it.type === 'BOMB') {
             sniperState.bomb += 1;
             sniperState.items.splice(itemIdx, 1);
-            setRadio('info', `${LINES.loot_bomb} (Bomb = ${sniperState.bomb})`, false, true, ['loot_bomb']);
+            setRadio('info', LINES.loot_bomb, false, true, ['loot_bomb'], true);
           }
         } else {
           sniperState.r = nr;
@@ -2548,16 +2853,17 @@
         sfx.win();
         studioDraft.par = usedCommandsCount;
         studioParInput.value = usedCommandsCount;
-        missionParEl.textContent = `เป้าหมายความประหยัด (Par): ≤ ${usedCommandsCount} คำสั่ง`;
+        missionParEl.textContent = `⭐⭐⭐ ใช้คำสั่งไม่เกิน ${usedCommandsCount}`;
         setRadio('success', `🏆 ${LINES.test_pass_1} ${usedCommandsCount} ${LINES.test_pass_2}`,
           false, true, ['test_pass_1', numKey(usedCommandsCount), 'test_pass_2']);
         return;
       }
       const cfg = getCurrentConfig();
       const par = cfg.par || 8;
-      let stars = 1;
-      if (usedCommandsCount <= par) stars = 3;
-      else if (usedCommandsCount <= par + 3) stars = 2;
+      const stars = starsFor(usedCommandsCount, par);
+      bugIdx = -1;
+      bugStreak = 0;
+      btnHintEl.classList.remove('suggest');
 
       const prev = levelStars[activeLevelIdx] || 0;
       if (stars > prev) {
@@ -2578,16 +2884,42 @@
       // Solving without the full-solution hint earns a "ทำเอง!" tag; stars are never deducted.
       const solo = !usedSolutionHint;
       selftestLog('win', `level ${activeLevelIdx + 1} in ${usedCommandsCount} cmds, ${stars} stars`);
-      setRadio('success',
-        `🏆 ${LINES.win_1} (${LINES.win_2} ${usedCommandsCount} ${LINES.win_3} • ${'⭐'.repeat(stars)})${solo ? ' 🏅 ทำเอง!' : ''}`,
-        true,
-        true,
-        ['win_1', 'win_2', numKey(usedCommandsCount), 'win_3', 'win_4', numKey(stars), 'win_5'].concat(solo ? ['win_solo'] : []));
+      // The radio reads the whole message but shows a short form: it has to stay on two lines, or
+      // winning makes the page jump on a short landscape screen.
+      const voice = ['win_1', 'win_2', numKey(usedCommandsCount), 'win_3', 'win_4', numKey(stars), 'win_5'].concat(solo ? ['win_solo'] : []);
+      let text = `🏆 ${UI_LABELS.won} ${'⭐'.repeat(stars)} · ${LINES.win_2} ${usedCommandsCount} ${LINES.win_3}` +
+        (solo ? ` · ${UI_LABELS.solo}` : '');
+      if (stars < 3) {
+        text += ` · ${UI_LABELS.under} ${par} = ⭐⭐⭐`;
+        voice.push('win_better_1', numKey(par), 'win_better_2');
+      }
+      setRadio('success', text, true, true, voice);
     }
 
     // ==========================================
     // STUDIO ACTIONS
     // ==========================================
+    // A destructive button asks for a second tap: the first one only arms it, for 3 seconds.
+    function armConfirm(button, armedLabel, action) {
+      if (button.dataset.armed === '1') {
+        disarm(button);
+        action();
+        return;
+      }
+      sfx.click();
+      button.dataset.armed = '1';
+      button.classList.add('armed');
+      button.textContent = armedLabel;
+      button.dataset.timer = String(setTimeout(() => disarm(button), 3000));
+    }
+
+    function disarm(button) {
+      clearTimeout(Number(button.dataset.timer || 0));
+      delete button.dataset.armed;
+      button.classList.remove('armed');
+      button.textContent = button.dataset.label;
+    }
+
     function saveDraftAsNewLevel() {
       sfx.loot();
       const newLevel = {
@@ -2596,8 +2928,8 @@
         start: { ...studioDraft.start },
         boss: { ...studioDraft.boss },
         items: studioDraft.items.map(it => ({ ...it })),
-        briefing: "ด่านใหม่จาก Level Studio! วางแผนเก็บอาวุธและจัดการบอส 👾 ให้สำเร็จ!",
-        nudge: "สังเกตไอเทมที่จำเป็น (🔫, 🟨, 💣) แล้วเดินเข้าแนวเส้นตรงเดียวกับบอส 👾 เพื่อยิง!"
+        briefing: "ด่านที่สร้างเอง! เก็บอาวุธให้ครบ แล้วยิงบอส 👾 ให้ได้",
+        nudge: "เก็บ 🔫 กับ 🟨 ให้ครบ แล้วเดินให้ตรงแถวกับบอส 👾 ก่อนกดยิง"
       };
       userLevels.push(newLevel);
       saveUserLevels();
@@ -2627,16 +2959,16 @@
 
     btnToggleStudio.addEventListener('click', () => {
       if (isRunning) return;
-      sfx.click();
-      if (appMode === 'PLAY') {
-        lastPlayLevelIdx = activeLevelIdx;
-        appMode = 'STUDIO_EDIT';
-        studioNameInput.value = studioDraft.name;
-        studioParInput.value = studioDraft.par;
-      } else {
-        appMode = 'PLAY';
-        activeLevelIdx = lastPlayLevelIdx;
+      if (appMode !== 'PLAY') {
+        returnToPlay();
+        return;
       }
+      sfx.click();
+      stashPlayQueue();                  // the program being built waits back on its level
+      lastPlayLevelIdx = activeLevelIdx;
+      appMode = 'STUDIO_EDIT';
+      studioNameInput.value = studioDraft.name;
+      studioParInput.value = studioDraft.par;
       syncModeViews();
       resetSimulation(false);
       renderMissionStrip();
@@ -2644,12 +2976,7 @@
 
     document.getElementById('btn-exit-studio').addEventListener('click', () => {
       if (isRunning) return;
-      sfx.click();
-      appMode = 'PLAY';
-      activeLevelIdx = lastPlayLevelIdx;
-      syncModeViews();
-      resetSimulation(false);
-      renderMissionStrip();
+      returnToPlay();
     });
 
     document.getElementById('btn-test-custom').addEventListener('click', () => {
@@ -2676,29 +3003,45 @@
 
     btnDeleteUserLevel.addEventListener('click', () => {
       if (appMode !== 'PLAY' || activeLevelIdx < BUILTIN_LEVELS.length) return;
-      sfx.click();
+      armConfirm(btnDeleteUserLevel, UI_LABELS.deleteArmed, deleteUserLevel);
+    });
+
+    function deleteUserLevel() {
+      sfx.bug();
       const uIdx = activeLevelIdx - BUILTIN_LEVELS.length;
+      const removedIdx = activeLevelIdx;
       userLevels.splice(uIdx, 1);
-      // Levels after the removed one shift down a slot; their stars must follow.
+      // Levels after the removed one shift down a slot; their stars and parked queues must follow.
       const shifted = {};
       Object.keys(levelStars).forEach(k => {
         const i = Number(k);
-        if (i < activeLevelIdx) shifted[i] = levelStars[k];
-        else if (i > activeLevelIdx) shifted[i - 1] = levelStars[k];
+        if (i < removedIdx) shifted[i] = levelStars[k];
+        else if (i > removedIdx) shifted[i - 1] = levelStars[k];
       });
       levelStars = shifted;
+      const shiftedQueues = new Map();
+      levelQueues.forEach((q, i) => {
+        if (i < removedIdx) shiftedQueues.set(i, q);
+        else if (i > removedIdx) shiftedQueues.set(i - 1, q);
+      });
+      levelQueues.clear();
+      shiftedQueues.forEach((q, i) => levelQueues.set(i, q));
       saveUserLevels();
       try { localStorage.setItem('robo_sniper_stars_v2', JSON.stringify(levelStars)); } catch (e) {}
-      activeLevelIdx = Math.max(0, activeLevelIdx - 1);
+      activeLevelIdx = Math.max(0, removedIdx - 1);
       lastPlayLevelIdx = activeLevelIdx;
-      resetSimulation(false);
+      bugIdx = -1;
+      cmdQueue = takePlayQueue(activeLevelIdx);
+      resetSimulation(cmdQueue.length > 0);
       renderMissionStrip();
-    });
+    }
 
-    document.getElementById('btn-clear-custom').addEventListener('click', () => {
-      sfx.click();
-      studioDraft.items = [];
-      resetSimulation(false);
+    document.getElementById('btn-clear-custom').addEventListener('click', function () {
+      armConfirm(this, UI_LABELS.clearArmed, () => {
+        sfx.bug();
+        studioDraft.items = [];
+        resetSimulation(false);
+      });
     });
 
     document.querySelectorAll('.map-tool-btn[data-tool]').forEach(btn => {
@@ -2743,10 +3086,10 @@
         studioParInput.value = studioDraft.par;
         sfx.loot();
         resetSimulation(false);
-        setRadio('success', `📥 โหลดด่าน "${studioDraft.name}" สำเร็จ! กด "ทดสอบเล่น" หรือ "บันทึกเพิ่มเป็นด่านใหม่" ได้เลย`, false, true, ['load_ok']);
+        setRadio('success', LINES.load_ok, false, true, ['load_ok']);
       } catch (e) {
         sfx.bug();
-        setRadio('error', '⚠️ รหัสลับหรือ JSON ไม่ถูกต้อง กรุณาตรวจสอบอีกครั้งครับ', false, true, ['load_err']);
+        setRadio('error', LINES.load_err, false, true, ['load_err']);
       }
     });
 
@@ -2788,23 +3131,28 @@
     document.querySelectorAll('.cmd-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         if (isRunning || appMode === 'STUDIO_EDIT') return;
-        if (cmdQueue.length >= 26) return;
+        if (cmdQueue.length >= MAX_COMMANDS) {
+          sfx.bug();
+          setRadio('info', LINES.queue_full, false, true, ['queue_full']);
+          return;
+        }
         sfx.click();
         cmdQueue.push(btn.dataset.cmd);
         renderCmdQueue(-1);
       });
     });
 
-    document.getElementById('btn-undo').addEventListener('click', () => {
-      if (isRunning) return;
-      sfx.click();
-      cmdQueue.pop();
-      resetSimulation(true);
-    });
+    document.getElementById('btn-undo').addEventListener('click', () => deleteCommandAt(cmdQueue.length - 1));
 
+    // "เริ่มใหม่" empties the queue; the radio then offers to put it straight back.
     document.getElementById('btn-reset').addEventListener('click', () => {
+      if (isRunning) return;
+      const before = cmdQueue.slice();
       sfx.click();
       resetSimulation(false);
+      if (!before.length) return;
+      setRadio('info', LINES.reset_done, false, true, ['reset_done']);
+      offerUndo(0, before);
     });
 
     // ---- Run/Step engine ----
@@ -2866,6 +3214,8 @@
     document.getElementById('btn-hint').addEventListener('click', () => {
       if (isRunning || appMode === 'STUDIO_EDIT') return;
       sfx.click();
+      btnHintEl.classList.remove('suggest');
+      bugStreak = 0;
       const cfg = getCurrentConfig();
 
       if (hintStage === 0) {
@@ -2903,6 +3253,7 @@
         usedSolutionHint = true;
         btnHintEl.textContent = '💡 ฟังเฉลยอีกครั้ง';
         cmdQueue = solution.slice();
+        bugIdx = -1;
         resetSimulation(true);
       }
       setRadio('info', `💡 ${LINES.hint_3_prefix} ${describeSolution(solution)} — ${LINES.hint_3_suffix}`,
@@ -2910,19 +3261,14 @@
     });
 
     btnNextLevel.addEventListener('click', () => {
-      sfx.click();
       const all = getAllLevels();
-      if (appMode === 'PLAY' && activeLevelIdx < all.length - 1) {
-        activeLevelIdx++;
-        lastPlayLevelIdx = activeLevelIdx;
-        resetSimulation(false);
-        renderMissionStrip();
-      }
+      if (appMode === 'PLAY' && activeLevelIdx < all.length - 1) switchLevel(activeLevelIdx + 1);
     });
 
-    document.getElementById('btn-sound-toggle').addEventListener('click', (e) => {
+    btnSoundToggle.addEventListener('click', () => {
       soundEnabled = !soundEnabled;
-      e.target.textContent = soundEnabled ? '🔊 เสียง: เปิด' : '🔇 เสียง: ปิด';
+      btnSoundToggle.textContent = soundEnabled ? '🔊 เสียง: เปิด' : '🔇 เสียง: ปิด';
+      try { localStorage.setItem('robo_sniper_sound_v1', soundEnabled ? '1' : '0'); } catch (e) {}
       if (soundEnabled) sfx.click();
     });
 
@@ -2943,29 +3289,59 @@
       speak(radioTextEl.textContent, currentRadioVoice);
     });
 
-    document.getElementById('btn-speed-toggle').addEventListener('click', (e) => {
+    const SPEED_LABELS = { 430: 'ปกติ', 200: 'เร็ว', 120: 'เร็วมาก' };   // ms per command
+    function showSpeed() {
+      btnSpeedToggle.textContent = `⚡ ความเร็ว: ${SPEED_LABELS[stepDelayMs]}`;
+    }
+    btnSpeedToggle.addEventListener('click', () => {
       sfx.click();
-      if (stepDelayMs === 430) {
-        stepDelayMs = 200;
-        e.target.textContent = '⚡ ความเร็ว: เร็ว';
-      } else if (stepDelayMs === 200) {
-        stepDelayMs = 120;
-        e.target.textContent = '⚡ ความเร็ว: เร็วมาก';
-      } else {
-        stepDelayMs = 430;
-        e.target.textContent = '⚡ ความเร็ว: ปกติ';
-      }
+      let next = 430;
+      if (stepDelayMs === 430) next = 200;
+      else if (stepDelayMs === 200) next = 120;
+      stepDelayMs = next;
+      showSpeed();
+      try { localStorage.setItem('robo_sniper_speed_v1', String(stepDelayMs)); } catch (e) {}
     });
+
+    // A command hit a bug: its chip turns red, the radio offers to cut the queue from there (the
+    // usual fix: everything after the broken step gets rebuilt), and two bugs in a row on a
+    // level make the hint button glow, for players who do not think of asking.
+    function reportBug(idx, res) {
+      bugIdx = idx;
+      renderCmdQueue(idx);
+      setRadio('error', res.msg, false, true, res.voice);
+      const from = idx + 1;
+      const removed = cmdQueue.slice(idx);
+      setRadioAction(`${UI_LABELS.cut} ${from}`, () => {
+        sfx.click();
+        cmdQueue = cmdQueue.slice(0, idx);
+        bugIdx = -1;
+        resetSimulation(true);
+        setRadio('info', `${LINES.cut_done_1} ${from} ${LINES.cut_done_2}`, false, true,
+          ['cut_done_1', numKey(from), 'cut_done_2']);
+        offerUndo(idx, removed);
+      });
+      noteBug();
+    }
+
+    function noteBug() {
+      bugStreak++;
+      if (bugStreak !== 2 && bugStreak !== 4) return;
+      btnHintEl.classList.add('suggest');
+      // A minor message waits for the bug line to finish instead of cutting it off
+      speak(LINES.stuck_hint, ['stuck_hint'], true);
+    }
 
     document.getElementById('btn-run').addEventListener('click', () => {
       if (isRunning || appMode === 'STUDIO_EDIT') return;
       if (cmdQueue.length === 0) {
         sfx.bug();
-        setRadio('error', '⚠️ ยังไม่มีคำสั่งในคิว! กดปุ่มลูกศรหรือปุ่มยุทธวิธีด้านบนก่อนครับ', false, true, ['empty_queue_run']);
+        setRadio('error', LINES.empty_queue_run, false, true, ['empty_queue_run']);
         return;
       }
 
       resetSimulation(true);
+      bugIdx = -1;
       isRunning = true;
       setRadio('info', LINES.run_start, false, true, ['run_start']);
 
@@ -2979,6 +3355,7 @@
           } else {
             sfx.bug();
             setRadio('error', LINES.run_incomplete, false, true, ['run_incomplete']);
+            noteBug();
           }
           return;
         }
@@ -2987,7 +3364,7 @@
         if (!res.ok) {
           clearInterval(timer);
           isRunning = false;
-          setRadio('error', res.msg, false, true, res.voice);
+          reportBug(stepPointer, res);
           return;
         }
 
@@ -3010,18 +3387,20 @@
       if (isRunning || appMode === 'STUDIO_EDIT') return;
       if (cmdQueue.length === 0) {
         sfx.bug();
-        setRadio('error', '⚠️ ยังไม่มีคำสั่งให้ทดสอบทีละก้าวครับ', false, true, ['empty_queue_step']);
+        setRadio('error', LINES.empty_queue_step, false, true, ['empty_queue_step']);
         return;
       }
       if (stepPointer >= cmdQueue.length || !sniperState.bossAlive) {
+        bugIdx = -1;                      // starting over from the top: the bug mark belonged to the last run
         resetSimulation(true);
         return;
       }
 
+      const at = stepPointer;
       const res = stepOnce();
       if (!res.ok) {
-        setRadio('error', res.msg, false, true, res.voice);
-        stepPointer = cmdQueue.length;
+        stepPointer = cmdQueue.length;    // the next tap on "ทีละก้าว" starts over
+        reportBug(at, res);
         return;
       }
       const usedCount = stepPointer + 1;
@@ -3038,6 +3417,7 @@
       if (stepPointer >= cmdQueue.length && sniperState.bossAlive) {
         sfx.bug();
         setRadio('error', LINES.step_incomplete, false, true, ['step_incomplete']);
+        noteBug();
       }
     });
 
@@ -3046,7 +3426,7 @@
       const snap = stepHistory.pop();
       if (!snap) {
         sfx.bug();
-        setRadio('info', '↩️ ยังไม่มีก้าวให้ย้อน — กด "ทีละก้าว" หรือ "รันภารกิจ" ก่อนนะ', false, true, ['rewind_none']);
+        setRadio('info', LINES.rewind_none, false, true, ['rewind_none']);
         return;
       }
       sniperState = snap.state;
@@ -3094,6 +3474,13 @@
         const r = b.getBoundingClientRect();
         return { label: (b.textContent.trim() || b.id).slice(0, 16), w: Math.round(r.width), h: Math.round(r.height) };
       }).filter(x => x.w < 44 || x.h < 44);
+      // The buttons a child aims at all the time (Run, the palette, what the radio offers) are
+      // held to 56pt: 44 is the floor for adults
+      const main = ['btn-run', 'btn-next-level', 'btn-radio-action'].map(id => document.getElementById(id))
+        .concat([...document.querySelectorAll('.cmd-btn')])
+        .filter(b => b.offsetParent);
+      const undersized = main.filter(b => b.getBoundingClientRect().height < 56)
+        .map(b => `${(b.textContent.trim() || b.id).slice(0, 14)} ${Math.round(b.getBoundingClientRect().height)}pt`);
       // Measured from the top of the document, i.e. the first screen before any scrolling
       const bottom = id => Math.round(document.getElementById(id).getBoundingClientRect().bottom + window.scrollY);
       const top = id => Math.round(document.getElementById(id).getBoundingClientRect().top + window.scrollY);
@@ -3137,10 +3524,12 @@
         audioSession(),
         add('ปุ่มทุกปุ่มใหญ่ ≥ 44pt', small.length === 0 ? 'pass' : 'fail',
           small.length === 0 ? `ผ่านทั้งหมด ${shown.length} ปุ่ม` : `${small.length} ปุ่มเล็ก เช่น ${small.slice(0, 3).map(s => `${s.label} ${s.w}×${s.h}`).join(', ')}`),
+        add('ปุ่มหลักสูง ≥ 56pt', !main.length ? 'info' : undersized.length === 0 ? 'pass' : 'fail',
+          !main.length ? 'ไม่มีปุ่มหลักบนหน้านี้' : undersized.length === 0 ? `ผ่านทั้งหมด ${main.length} ปุ่ม` : undersized.slice(0, 3).join(', ')),
         add('ไม่มีแถบเลื่อนแนวนอน', document.documentElement.scrollWidth <= window.innerWidth ? 'pass' : 'fail',
           `เนื้อหากว้าง ${document.documentElement.scrollWidth} / จอ ${window.innerWidth}`),
-        add('ตาราง + ปุ่มคำสั่ง + Run อยู่ในหน้าแรกไม่ต้องเลื่อน', fits ? 'pass' : 'fail',
-          `ตาราง ${gridTop}–${gridBottom} · Run จบ ${runBottom} / จอสูง ${viewH}`),
+        add('ตาราง + ปุ่มคำสั่ง + Run อยู่ในหน้าแรกไม่ต้องเลื่อน', !playMode ? 'info' : fits ? 'pass' : 'fail',
+          !playMode ? 'ตรวจได้เฉพาะตอนเล่นด่าน (ไม่ใช่ Studio)' : `ตาราง ${gridTop}–${gridBottom} · Run จบ ${runBottom} / จอสูง ${viewH}`),
         add('ตาราง 6×6 แสดงผลอยู่', arenaShown && arenaCells === 36 ? 'pass' : 'fail',
           arenaShown ? `${arenaCells} ช่อง` : `ซ่อนอยู่ (display: none) — class = "${arena.className}"`),
         add('ลดการเคลื่อนไหว (Reduce Motion)', 'info', reduceMotion ? 'เปิดอยู่ในตั้งค่า iPad — เกมจะไม่สั่นตาราง/ไม่มีคอนเฟตติ' : 'ปิด'),
@@ -3262,6 +3651,8 @@
       window.speechSynthesis.addEventListener('voiceschanged', refreshVoiceControls);
     }
     btnVoiceToggle.textContent = voiceEnabled ? '🗣️ เสียงอ่าน: เปิด' : '🗣️ เสียงอ่าน: ปิด';
+    btnSoundToggle.textContent = soundEnabled ? '🔊 เสียง: เปิด' : '🔇 เสียง: ปิด';
+    showSpeed();
     refreshVoiceControls();
     if (selftestOn) buildSelftestPanel();
 
