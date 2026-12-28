@@ -10,7 +10,8 @@
 //   3. the stored solution is within par (hint 3/3 earns 3 stars)
 //   4. an independent BFS finds a win within par (3 stars are reachable at all)
 //   5. the in-page solver (used when a level has no stored solution) agrees with the BFS
-// then the progression tables (chapter ids, rank ladder, skins), then the recorded voice pack:
+// then the progression tables (chapter ids, rank ladder, skins), the lines the game composes at
+// run time (tap-to-hear, HUD, the lesson, the read-aloud solution), then the recorded voice pack:
 //   6. every line the game can say has a clip whose text still matches the game
 // Exit code 1 when anything fails.
 
@@ -24,11 +25,11 @@ const { extractConst, extractFunction } = makeExtractor(lines);
 
 // In source order: the progression tables read their names out of LINES.
 const CONSTS = ['GRID_SIZE', 'BUILTIN_LEVELS', 'COMMANDS', 'MOVE_CMDS', 'CMD_LABELS', 'BEAM_STEP_MS', 'SOLVER_NODE_LIMIT',
-  'LINES', 'CHAPTERS', 'MAX_STARS', 'RANKS', 'SKINS'];
+  'LINES', 'CHAPTERS', 'MAX_STARS', 'RANKS', 'SKINS', 'TAP_LINES', 'HUD_LINES'];
 const FUNCTIONS = [
   'checkLineOfSight', 'buildInitialState', 'executeSingleCommand', 'bugMsg', 'bugVoice', 'numKey',
   'cloneState', 'stateKey', 'beginSilentSim', 'endSilentSim',
-  'solveFrom', 'solveLevel', 'getSolution', 'traceSolution', 'describeSolution',
+  'solveFrom', 'solveLevel', 'getSolution', 'traceSolution', 'describeSolution', 'solutionVoice',
 ];
 
 const noop = () => {};
@@ -47,7 +48,7 @@ const sandbox = {
 const source = [...CONSTS.map(extractConst), ...FUNCTIONS.map(extractFunction)].join('\n');
 const api = vm.runInNewContext(`${source}\n;({ ${[...CONSTS, ...FUNCTIONS].join(', ')} })`, sandbox);
 
-const { BUILTIN_LEVELS, GRID_SIZE, COMMANDS, LINES, CHAPTERS, MAX_STARS, RANKS, SKINS } = api;
+const { BUILTIN_LEVELS, GRID_SIZE, COMMANDS, LINES, CHAPTERS, MAX_STARS, RANKS, SKINS, TAP_LINES, HUD_LINES } = api;
 const ITEM_TYPES = new Set(['GUN', 'AMMO', 'BOMB', 'BRICK', 'STEEL', 'LASER']);
 const isCell = p => Boolean(p) && Number.isInteger(p.r) && Number.isInteger(p.c) &&
   p.r >= 0 && p.r < GRID_SIZE && p.c >= 0 && p.c < GRID_SIZE;
@@ -209,6 +210,47 @@ BUILTIN_LEVELS.forEach((cfg, idx) => {
   }
 }
 
+// Lines the game looks up by a computed key. A miss is silent in the game (the radio just says
+// nothing), so it is checked here: the tables must point at real LINES, every `LINES.x` written
+// in the code must exist, and the lesson's own four lines must be there.
+{
+  const problems = [];
+  const leaves = Object.values(TAP_LINES).concat(Object.values(HUD_LINES).flatMap(Object.values));
+  leaves.forEach(key => {
+    if (typeof key !== 'string' || typeof LINES[key] !== 'string') problems.push(`"${key}" is not a key of LINES`);
+  });
+  ['GUN', 'AMMO', 'BOMB', 'BRICK', 'STEEL', 'LASER'].forEach(type => {
+    if (!TAP_LINES[type]) problems.push(`TAP_LINES has no entry for item type ${type}: a tap on it would say nothing`);
+  });
+  ['sniper', 'boss', 'empty'].forEach(thing => {
+    if (!TAP_LINES[thing]) problems.push(`TAP_LINES has no entry for "${thing}"`);
+  });
+  [['gun', ['ok', 'none']], ['ammo', ['some', 'none']], ['bomb', ['some', 'none']], ['los', ['none', 'wall', 'ok', 'done']]]
+    .forEach(([kind, states]) => states.forEach(state => {
+      if (!HUD_LINES[kind] || !HUD_LINES[kind][state]) problems.push(`HUD_LINES.${kind}.${state} is missing`);
+    }));
+  SKINS.forEach(s => {
+    if (typeof LINES[`skin_${s.id}`] !== 'string') problems.push(`LINES.skin_${s.id} is missing (the robot's card names its skin)`);
+  });
+  ['ob_1', 'ob_2', 'ob_3', 'ob_fix'].forEach(key => {
+    if (typeof LINES[key] !== 'string') problems.push(`LINES.${key} is missing (the first-time lesson)`);
+  });
+  const referenced = new Set();
+  lines.forEach(text => {
+    for (const m of text.matchAll(/\bLINES\.([A-Za-z_]\w*)/g)) referenced.add(m[1]);
+  });
+  referenced.forEach(key => {
+    if (typeof LINES[key] !== 'string') problems.push(`the code reads LINES.${key}, which does not exist`);
+  });
+  // The lesson walks level 1 through its own stored solution, one command at a time.
+  const first = BUILTIN_LEVELS[0];
+  if (first.id !== 'l1' || !Array.isArray(first.solution) || first.solution.length < 2) {
+    problems.push('level 1 must be "l1" with a stored solution of at least 2 commands: the first-time lesson follows it');
+  }
+  if (problems.length) fail('spoken keys', problems);
+  else console.log(`✅ spoken keys — ${leaves.length} table keys + ${referenced.size} LINES.x references all exist, lesson follows l1 (${first.solution.join(' ')})`);
+}
+
 // 6. voice pack: every speakable line recorded, and still saying the same thing
 const packPath = join(root, 'voice-pack.js');
 const expected = collectVoiceLines(lines);
@@ -226,6 +268,16 @@ if (!pack) {
   });
   Object.keys(pack.lines).forEach(key => {
     if (!(key in expected)) problems.push(`clip "${key}" is no longer used by the game - run: node tools/gen-voice.mjs`);
+  });
+  // Keys the game composes at run time must each name a recorded clip (hint 3/3 reads the solution aloud).
+  const composed = new Set(['v_up', 'v_down', 'v_left', 'v_right', 'v_BREACH', 'v_SNIPE', 'then']);
+  BUILTIN_LEVELS.forEach(cfg => api.solutionVoice(cfg.solution).forEach(key => composed.add(key)));
+  SKINS.forEach(s => composed.add(`skin_${s.id}`));
+  Object.values(TAP_LINES).forEach(key => composed.add(key));
+  Object.values(HUD_LINES).forEach(group => Object.values(group).forEach(key => composed.add(key)));
+  for (let n = 0; n <= 40; n++) composed.add(`n${n}`);
+  composed.forEach(key => {
+    if (!pack.lines[key]) problems.push(`no clip for "${key}", which the game asks for by a computed key`);
   });
   if (problems.length) fail('voice pack', problems);
   else {

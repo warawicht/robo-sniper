@@ -191,6 +191,11 @@
       color: #fff;
     }
 
+    /* "📖 วิธีเล่น" sits at the far end of the strip, away from the level buttons */
+    .strip-howto {
+      margin-left: auto;
+    }
+
     .strip-map {
       font-family: var(--font-heading);
       font-size: 14px;
@@ -319,7 +324,7 @@
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
     }
 
-    /* Tactical HUD */
+    /* Tactical HUD: four tappable boxes (a tap reads the box and its state aloud) */
     .tactical-hud {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -340,17 +345,56 @@
       padding: 8px 10px;
       text-align: center;
       font-family: var(--font-heading);
+      color: inherit;
+      cursor: pointer;
     }
 
+    .hud-stat:active {
+      border-color: #60a5fa;
+    }
+
+    /* Icon first, word second. Both lines keep their old height, so the arena keeps its room. */
     .hud-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      line-height: 1;
       font-size: 13px;
       color: var(--muted);
-      display: block;
+    }
+
+    .hud-ico {
+      position: relative;
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    /* The state as a small badge on the icon, so it reads without the words */
+    .hud-stat[data-state="ok"] .hud-ico::after { content: '✅'; }
+    .hud-stat[data-state="no"] .hud-ico::after { content: '❌'; }
+    .hud-stat[data-state="wall"] .hud-ico::after { content: '🧱'; }
+    .hud-stat[data-state="done"] .hud-ico::after { content: '🏆'; }
+
+    .hud-stat[data-state="ok"] .hud-ico,
+    .hud-stat[data-state="no"] .hud-ico,
+    .hud-stat[data-state="wall"] .hud-ico,
+    .hud-stat[data-state="done"] .hud-ico {
+      margin-right: 11px;                 /* room for the badge, so it does not sit on the word */
+    }
+
+    .hud-ico::after {
+      position: absolute;
+      right: -11px;
+      top: -7px;
+      font-size: 12px;
+      line-height: 1;
     }
 
     .hud-val {
       display: inline-block;
       font-size: 17px;
+      line-height: 1.25;
       font-weight: 700;
       color: #fde68a;
     }
@@ -650,21 +694,41 @@
       margin-bottom: 8px;
     }
 
-    /* Algorithm Builder */
+    /* Algorithm Builder: a controller cross for walking, the two action buttons beside it.
+       Same .cmd-btn buttons and data-cmd as the old list, so everything that drives them is unchanged.
+       The block is three 56pt cells tall on iPads (184px), exactly what the old three rows took. */
     .cmd-palette {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: auto minmax(0, 1fr);
       gap: 8px;
       margin-bottom: 14px;
     }
 
-    @media (max-width: 440px) {
-      .cmd-palette {
-        grid-template-columns: 1fr;
-      }
+    .dpad {
+      display: grid;
+      grid-template-areas: ". up ." "left hub right" ". down .";
+      grid-template-columns: repeat(3, 44px);
+      grid-template-rows: repeat(3, 44px);
+      gap: 8px;
+    }
+
+    .dpad-up { grid-area: up; }
+    .dpad-left { grid-area: left; }
+    .dpad-right { grid-area: right; }
+    .dpad-down { grid-area: down; }
+
+    /* The robot in the middle of the cross: it wears the chosen skin */
+    .dpad-hub {
+      grid-area: hub;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      opacity: 0.85;
     }
 
     .cmd-btn {
+      position: relative;                   /* the lesson's ring and the press glow sit on the button */
       font-family: var(--font-heading);
       font-size: 16px;
       font-weight: 600;
@@ -679,6 +743,32 @@
       justify-content: center;
       gap: 6px;
       transition: all 0.15s;
+    }
+
+    .dpad .cmd-btn {
+      flex-direction: column;
+      gap: 0;
+      padding: 4px;
+      line-height: 1;
+    }
+
+    .dpad-arrow {
+      font-size: 22px;
+    }
+
+    .dpad-cap {
+      font-size: 11px;
+      color: #cbd5e1;
+    }
+
+    .cmd-actions {
+      display: grid;
+      grid-template-rows: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .cmd-actions .cmd-btn {
+      font-size: 20px;
     }
 
     .cmd-btn:hover {
@@ -806,20 +896,126 @@
       background: #b91c1c;
     }
 
-    .legend-box {
-      background: #0f172a;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 12px;
-      font-size: 15px;
+    /* How-to overlay: the three steps, then every symbol as a big tappable card that says its name */
+    .howto-card {
+      max-width: 860px;
+    }
+
+    .howto-steps {
+      margin: 0 0 12px;
+      padding-left: 24px;
+      font-size: 16px;
+      line-height: 1.5;
+      color: #e2e8f0;
+    }
+
+    .howto-steps li + li {
+      margin-top: 4px;
+    }
+
+    .howto-num {
+      margin-right: 4px;
+    }
+
+    .howto-tip {
+      margin-bottom: 10px;
+      font-size: 14px;
       color: var(--muted);
     }
 
     .legend-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 6px;
-      margin-top: 6px;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 8px;
+    }
+
+    .legend-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 10px 6px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border);
+      background: var(--surface-light);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .legend-item:active {
+      border-color: var(--accent);
+    }
+
+    .legend-emoji {
+      font-size: 44px;
+      line-height: 1.2;
+    }
+
+    .legend-name {
+      font-family: var(--font-heading);
+      font-weight: 600;
+      text-align: center;
+    }
+
+    /* What a tap on the board names: a small dark tag over the cell, gone in a moment */
+    .name-tag {
+      position: fixed;
+      z-index: 5;
+      max-width: 92vw;
+      padding: 6px 12px;
+      border-radius: 99px;
+      background: #0f172a;
+      border: 1px solid #fde68a;
+      color: #fff;
+      font-family: var(--font-heading);
+      font-size: 15px;
+      font-weight: 600;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    /* The cells the robot has stood in: a wash of its colour and a small robot in the corner */
+    .grid-cell.crumb {
+      background: color-mix(in srgb, var(--skin-color, #2563eb) 16%, transparent);
+    }
+
+    .crumb {
+      position: absolute;
+      right: 3px;
+      bottom: 1px;
+      font-size: clamp(9px, 3.4cqw, 13px);
+      line-height: 1;
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    /* The cell a tap just named pops once */
+    .grid-cell.say {
+      z-index: 2;
+      animation: sayPop 0.45s ease-out;
+    }
+
+    @keyframes sayPop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.14); }
+      100% { transform: scale(1); }
+    }
+
+    /* First-time lesson: the control to press next wears a pulsing ring, the other commands fade
+       (they still work: nothing is locked). */
+    .coach {
+      animation: coachPulse 1s ease-in-out infinite;
+    }
+
+    @keyframes coachPulse {
+      0%, 100% { box-shadow: 0 0 0 3px #fde68a, 0 0 0 8px rgba(253, 230, 138, 0.25); transform: translateY(0); }
+      50% { box-shadow: 0 0 0 5px #fde68a, 0 0 0 14px rgba(253, 230, 138, 0.4); transform: translateY(-3px); }
+    }
+
+    .cmd-palette.coaching .cmd-btn:not(.coach) {
+      opacity: 0.45;
     }
 
     .guide-tip {
@@ -909,6 +1105,15 @@
 
     /* ---- For a 6-7 year old ----
        Budget: commands the program would use against par, with the stars that count earns */
+    .queue-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+      margin-bottom: 6px;
+    }
+
     .queue-label {
       font-size: 15px;
       font-weight: 600;
@@ -1023,7 +1228,7 @@
 
     #start-screen { z-index: 20; background: rgba(2, 6, 23, 0.86); }
     #win-overlay { z-index: 55; }
-    #map-overlay, #skin-overlay { z-index: 70; }
+    #map-overlay, #skin-overlay, #howto-overlay { z-index: 70; }
 
     .overlay-card {
       width: 100%;
@@ -1472,6 +1677,8 @@
       .win-star, .win-star.on { opacity: 1; transform: none; animation: none; }
       .win-star.empty { opacity: 0.3; }
       .switch .knob { transition: none; }
+      .coach { animation: none; box-shadow: 0 0 0 4px #fde68a; }
+      .grid-cell.say { animation: none; }
     }
 
     /* ---- Touch (iPad Safari) ---- */
@@ -1495,7 +1702,7 @@
 
     /* Apple's guideline: nothing tappable below 44pt */
     .btn, .btn-icon, .cmd-btn, .map-tool-btn, .mission-pill, .cmd-chip, .strip-map, .lv-node,
-    .rank-chip, .rank-badge, .skin-card, .switch {
+    .rank-chip, .rank-badge, .skin-card, .switch, .hud-stat, .legend-item {
       min-height: 44px;
     }
 
@@ -1521,14 +1728,14 @@
        N  < 700px        one column: phones, iPad Split View                            */
 
     /* W: the arena panel has to fit the height — an iPad mini is only 744pt tall.
-       410px = header + level strip + panel chrome + title row + HUD + radio box (incl. the
-       "next level" button after a win and the "ลบตั้งแต่ก้าว" button after a bug, so neither
-       makes the page jump). Measured on an 11" iPad in landscape (2026-12-27).
-       --arena-cut: what the radio needs beyond that (a third line, a second button row), set
-       by fitArenaToScreen(): the arena gives way by exactly as much as the panel overflows. */
+       380px = header + level strip + panel chrome + HUD + a two-line radio box, with the panel
+       padding of the short-landscape tier. Measured on an 11" iPad in landscape (2026-12-28):
+       with 410 the arena stopped at 304px while 20px of the panel's height went unused.
+       --arena-cut: what the radio needs beyond that (a third line, a button row after a win or
+       a bug), set by fitArenaToScreen(): the arena gives way by exactly as much as the panel overflows. */
     @media (min-width: 921px) {
       .arena-grid {
-        max-width: clamp(240px, calc(100dvh - 410px - env(safe-area-inset-bottom, 0px) - var(--arena-cut, 0px)), 410px);
+        max-width: clamp(240px, calc(100dvh - 380px - env(safe-area-inset-bottom, 0px) - var(--arena-cut, 0px)), 410px);
       }
       .hud-label {
         white-space: nowrap;                  /* a wrapped label makes the HUD 16pt taller */
@@ -1540,6 +1747,16 @@
       .cmd-btn {
         min-height: 56px;                    /* big buttons for small hands, on every iPad in landscape */
       }
+      .dpad {
+        grid-template-columns: repeat(3, 56px);
+        grid-template-rows: repeat(3, 56px);
+      }
+      .dpad-hub {
+        font-size: 26px;
+      }
+      .dpad-arrow {
+        font-size: 28px;
+      }
       .cmd-queue-box {
         max-height: 180px;                    /* a long program must not push Run off the screen */
         overflow-y: auto;
@@ -1547,10 +1764,12 @@
       }
     }
 
-    /* W, short (every iPad but the 13" in landscape): a one-row header so the arena starts higher */
+    /* W, short (every iPad but the 13" in landscape): a one-row header so the arena starts higher.
+       Measured 2026-12-28 (after "📖 วิธีเล่น" moved into its own overlay): the right panel is
+       494px tall here and the iPad mini's landscape viewport leaves it 505px. */
     @media (min-width: 921px) and (max-height: 860px) {
       .app-header {
-        padding: calc(8px + env(safe-area-inset-top, 0px)) calc(20px + env(safe-area-inset-right, 0px)) 8px calc(20px + env(safe-area-inset-left, 0px));
+        padding: calc(5px + env(safe-area-inset-top, 0px)) calc(20px + env(safe-area-inset-right, 0px)) 5px calc(20px + env(safe-area-inset-left, 0px));
       }
       .brand-block .title-long {
         display: none;
@@ -1575,20 +1794,29 @@
       }
       .mission-strip {
         gap: 6px;
-        margin-bottom: 12px;
+        margin-bottom: 8px;
       }
-      .legend-box {
-        padding: 0 12px;                     /* a slim collapsed bar: the height goes to the buttons instead */
+      .panel {
+        padding-top: 14px;
+        padding-bottom: 14px;
+      }
+      .cmd-palette {
+        margin-bottom: 10px;
+      }
+      .queue-head {
+        margin-bottom: 4px;
       }
       /* The queue is always two chip rows tall: Run and the controls under it stay where they are
          while commands are added, and a long queue scrolls inside the box (following its newest chip) */
       .cmd-queue-box {
         height: 115px;
         max-height: none;
+        margin-bottom: 10px;
       }
       /* The five smaller controls share one row: that is what pays for the second chip row */
       .btn-row {
         gap: 8px 6px;
+        margin-bottom: 10px;
       }
       .btn-row .btn:not(#btn-run) {
         padding-left: 9px;
@@ -1606,6 +1834,17 @@
       .radio-box {
         padding-top: 10px;
         padding-bottom: 10px;
+      }
+    }
+
+    /* Landscape screens only ~650pt tall (iPad mini in Safari): even with the arena at its floor
+       a three-line radio message with its button was 4px too much. Measured 2026-12-28. */
+    @media (min-width: 921px) and (max-height: 700px) {
+      .tactical-hud {
+        margin-bottom: 6px;
+      }
+      .arena-grid {
+        margin-bottom: 10px;
       }
     }
 
@@ -1657,6 +1896,16 @@
       .cmd-btn {
         min-height: 56px;
       }
+      .dpad {
+        grid-template-columns: repeat(3, 56px);
+        grid-template-rows: repeat(3, 56px);
+      }
+      .dpad-hub {
+        font-size: 26px;
+      }
+      .dpad-arrow {
+        font-size: 28px;
+      }
       .cmd-queue-box {
         max-height: 220px;
         overflow-y: auto;
@@ -1690,48 +1939,6 @@
       }
       .tactical-hud {
         margin-bottom: 10px;
-      }
-    }
-
-    /* Rules + legend: always open on big screens, collapsed behind a tap wherever height is scarce
-       (iPad portrait, iPad landscape other than the 13") */
-    .legend-box summary {
-      display: none;
-      cursor: pointer;
-      min-height: 44px;
-      align-items: center;
-      font-family: var(--font-heading);
-      font-weight: 600;
-      font-size: 15px;
-      color: #e2e8f0;
-      list-style: none;
-    }
-
-    .legend-box summary::-webkit-details-marker {
-      display: none;
-    }
-
-    @media (max-width: 920px), (min-width: 921px) and (max-height: 860px) {
-      .legend-box summary {
-        display: flex;
-      }
-    }
-
-    /* The same 3-step rules, repeated inside the collapsed box for those compact screens only */
-    .howto-rules {
-      display: none;
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      border-radius: var(--radius-sm);
-      padding: 10px 12px;
-      margin: 4px 0 10px;
-      font-size: 15px;
-      color: #fde68a;
-    }
-
-    @media (max-width: 920px), (min-width: 921px) and (max-height: 860px) {
-      .howto-rules {
-        display: block;
       }
     }
 
@@ -1842,24 +2049,25 @@
           </div>
         </div>
 
-        <!-- Tactical HUD -->
+        <!-- Tactical HUD: four tappable boxes. A tap says the box and its state aloud; the icon
+             carries a small state badge (✅ ❌ 🧱) so the state reads without the words. -->
         <div class="tactical-hud">
-          <div class="hud-stat">
-            <span class="hud-label">🔫 ปืน</span>
+          <button type="button" class="hud-stat" data-hud="gun" aria-label="ปืน">
+            <span class="hud-label"><span class="hud-ico" aria-hidden="true">🔫</span> <span class="hud-cap">ปืน</span></span>
             <span class="hud-val" id="hud-weapon">ไม่มี</span>
-          </div>
-          <div class="hud-stat">
-            <span class="hud-label">🟨 กระสุน</span>
+          </button>
+          <button type="button" class="hud-stat" data-hud="ammo" aria-label="กระสุน">
+            <span class="hud-label"><span class="hud-ico" aria-hidden="true">🟨</span> <span class="hud-cap">กระสุน</span></span>
             <span class="hud-val" id="hud-ammo">0</span>
-          </div>
-          <div class="hud-stat">
-            <span class="hud-label">💣 ระเบิด</span>
+          </button>
+          <button type="button" class="hud-stat" data-hud="bomb" aria-label="ระเบิด">
+            <span class="hud-label"><span class="hud-ico" aria-hidden="true">💣</span> <span class="hud-cap">ระเบิด</span></span>
             <span class="hud-val" id="hud-bomb">0</span>
-          </div>
-          <div class="hud-stat">
-            <span class="hud-label">🎯 แนวยิง</span>
+          </button>
+          <button type="button" class="hud-stat" data-hud="los" aria-label="แนวยิง">
+            <span class="hud-label"><span class="hud-ico" aria-hidden="true">🎯</span> <span class="hud-cap">แนวยิง</span></span>
             <span class="hud-val" id="hud-los">ยังไม่ตรง</span>
-          </div>
+          </button>
         </div>
 
         <!-- 6x6 Arena Grid -->
@@ -1895,16 +2103,23 @@
           </div>
 
           <h3 id="view-play-title" style="margin-bottom:8px; font-size:17px;">แผงคำสั่งยุทธวิธี (Algorithm Builder)</h3>
+          <!-- Like a game controller: a cross to walk (the robot in the middle wears the chosen
+               skin) and the two big action buttons beside it. Same .cmd-btn / data-cmd as before. -->
           <div class="cmd-palette">
-            <button type="button" class="cmd-btn" data-cmd="UP">⬆️ เดินขึ้น</button>
-            <button type="button" class="cmd-btn" data-cmd="DOWN">⬇️ เดินลง</button>
-            <button type="button" class="cmd-btn" data-cmd="LEFT">⬅️ เดินซ้าย</button>
-            <button type="button" class="cmd-btn" data-cmd="RIGHT">➡️ เดินขวา</button>
-            <button type="button" class="cmd-btn tactical" data-cmd="BREACH">💣 ระเบิด</button>
-            <button type="button" class="cmd-btn tactical" data-cmd="SNIPE">🎯 ยิง</button>
+            <div class="dpad" role="group" aria-label="เดิน">
+              <span class="dpad-hub" id="dpad-hub" aria-hidden="true">🤖</span>
+              <button type="button" class="cmd-btn dpad-up" data-cmd="UP" aria-label="เดินขึ้น"><span class="dpad-arrow" aria-hidden="true">⬆️</span><span class="dpad-cap">ขึ้น</span></button>
+              <button type="button" class="cmd-btn dpad-left" data-cmd="LEFT" aria-label="เดินซ้าย"><span class="dpad-arrow" aria-hidden="true">⬅️</span><span class="dpad-cap">ซ้าย</span></button>
+              <button type="button" class="cmd-btn dpad-right" data-cmd="RIGHT" aria-label="เดินขวา"><span class="dpad-arrow" aria-hidden="true">➡️</span><span class="dpad-cap">ขวา</span></button>
+              <button type="button" class="cmd-btn dpad-down" data-cmd="DOWN" aria-label="เดินลง"><span class="dpad-arrow" aria-hidden="true">⬇️</span><span class="dpad-cap">ลง</span></button>
+            </div>
+            <div class="cmd-actions" role="group" aria-label="ระเบิดและยิง">
+              <button type="button" class="cmd-btn tactical" data-cmd="BREACH">💣 ระเบิด</button>
+              <button type="button" class="cmd-btn tactical" data-cmd="SNIPE">🎯 ยิง</button>
+            </div>
           </div>
 
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px 10px; margin-bottom:6px;">
+          <div class="queue-head">
             <span class="heading-font queue-label">
               คิวคำสั่ง <span class="cmd-budget" id="cmd-budget">0 / 4</span> <span id="cmd-stars-preview">☆☆☆</span>
             </span>
@@ -1923,24 +2138,6 @@
             <button type="button" class="btn btn-secondary" id="btn-undo">⏪ ลบท้าย</button>
             <button type="button" class="btn btn-secondary" id="btn-reset">🔄 เริ่มใหม่</button>
           </div>
-
-          <details class="legend-box" id="howto" open>
-            <summary>📖 วิธีเล่น</summary>
-            <div class="howto-rules">
-              <strong>💡 กติกา 3 ขั้นตอน:</strong> 1) เก็บ 🔫 ปืน + 🟨 กระสุน (+ 💣 ระเบิดถ้ามีกำแพงอิฐ) 2) พังกำแพง 🧱 ด้วยระเบิด 3) เดินเข้า<strong>แนวเส้นตรง</strong>เดียวกับบอส 👾 แล้วกด <strong>🎯 ยิงสไนเปอร์</strong>!
-            </div>
-            <strong class="heading-font" style="color:#e2e8f0;">คำอธิบายสัญลักษณ์ในแผนที่:</strong>
-            <div class="legend-grid">
-              <div id="legend-sniper">🤖 สไนเปอร์ (ตัวเรา)</div>
-              <div>👾 บอสโดรน (เป้าหมาย)</div>
-              <div>🔫 ปืนสไนเปอร์</div>
-              <div>🟨 กล่องกระสุน (+1)</div>
-              <div>💣 ระเบิดเจาะเกราะ (+1)</div>
-              <div>🧱 กำแพงอิฐ (ระเบิดพังได้)</div>
-              <div>🪨 กำแพงเหล็ก (พังไม่ได้)</div>
-              <div>🚨 เรดาร์เลเซอร์ (ห้ามเหยียบ)</div>
-            </div>
-          </details>
         </div>
 
         <!-- VIEW B: STUDIO EDIT MODE (Replaces Algorithm Builder so it's 100% clear) -->
@@ -2068,6 +2265,32 @@
       <div class="skin-grid" id="skin-grid"></div>
       <div class="rank-ladder" id="rank-ladder"></div>
       <div class="skin-note" id="skin-note" hidden></div>
+    </div>
+  </div>
+
+  <!-- How to play: the three steps and every symbol as a big tappable card that says its name -->
+  <div class="screen-overlay" id="howto-overlay" hidden>
+    <div class="overlay-card howto-card">
+      <div class="overlay-head">
+        <strong class="overlay-title">📖 วิธีเล่น</strong>
+        <button type="button" class="btn btn-secondary" id="btn-howto-close">✖️ ปิด</button>
+      </div>
+      <ol class="howto-steps">
+        <li><span class="howto-num" aria-hidden="true">1️⃣</span> เก็บ 🔫 ปืน กับ 🟨 กระสุน ถ้ามีกำแพง 🧱 ก็เก็บ 💣 ด้วย</li>
+        <li><span class="howto-num" aria-hidden="true">2️⃣</span> ยืนชิดกำแพงอิฐ 🧱 แล้วกด 💣 ระเบิด</li>
+        <li><span class="howto-num" aria-hidden="true">3️⃣</span> เดินให้อยู่แถวเดียวกับบอส 👾 แล้วกด 🎯 ยิง!</li>
+      </ol>
+      <div class="howto-tip">👆 แตะที่ตารางตอนเล่นก็ได้ จะมีเสียงบอกว่าเจออะไร</div>
+      <div class="legend-grid">
+        <button type="button" class="legend-item" data-thing="sniper"><span class="legend-emoji" id="legend-sniper">🤖</span><span class="legend-name">หุ่นของเรา</span></button>
+        <button type="button" class="legend-item" data-thing="boss"><span class="legend-emoji">👾</span><span class="legend-name">บอสตัวร้าย</span></button>
+        <button type="button" class="legend-item" data-thing="GUN"><span class="legend-emoji">🔫</span><span class="legend-name">ปืน</span></button>
+        <button type="button" class="legend-item" data-thing="AMMO"><span class="legend-emoji">🟨</span><span class="legend-name">กระสุน</span></button>
+        <button type="button" class="legend-item" data-thing="BOMB"><span class="legend-emoji">💣</span><span class="legend-name">ระเบิด</span></button>
+        <button type="button" class="legend-item" data-thing="BRICK"><span class="legend-emoji">🧱</span><span class="legend-name">กำแพงอิฐ (พังได้)</span></button>
+        <button type="button" class="legend-item" data-thing="STEEL"><span class="legend-emoji">🪨</span><span class="legend-name">กำแพงเหล็ก (พังไม่ได้)</span></button>
+        <button type="button" class="legend-item" data-thing="LASER"><span class="legend-emoji">🚨</span><span class="legend-name">เรดาร์ (ห้ามเหยียบ)</span></button>
+      </div>
     </div>
   </div>
 
@@ -2396,7 +2619,7 @@
     // down after 430ms (and has not moved) triggers the control right there; a click that the
     // browser still sends for that same press is dropped so the control runs once.
     function addSlowPressFallback() {
-      const TAPPABLE = 'button, label.btn, .grid-cell.editable, details > summary';
+      const TAPPABLE = 'button, label.btn, .grid-cell, details > summary';   // grid cells: a slow tap names what is on them
       const HOLD_MS = 430;
       let holdTimer = null;
       let press = null;       // { x, y, target } of the touch that is down
@@ -2510,7 +2733,7 @@
           { r: 0, c: 4, type: 'STEEL' }, { r: 0, c: 5, type: 'STEEL' },
           { r: 2, c: 4, type: 'STEEL' }, { r: 2, c: 5, type: 'STEEL' }
         ],
-        briefing: "บอส 👾 หลบหลังกำแพงอิฐ 🧱! เก็บระเบิด 💣 แล้วเดินไปชิดกำแพงกดขว้างระเบิดเปิดทางก่อนยิง",
+        briefing: "บอส 👾 หลบหลังกำแพงอิฐ 🧱 เก็บระเบิด 💣 ยืนชิดกำแพงแล้วกดระเบิด แล้วค่อยยิง",
         nudge: "กำแพงอิฐ 🧱 พังได้ด้วยระเบิด 💣 เท่านั้น และต้องยืนชิดกำแพงก่อนกดขว้าง",
         solution: ["RIGHT", "RIGHT", "UP", "UP", "UP", "BREACH", "SNIPE"]
       },
@@ -2527,7 +2750,7 @@
           { r: 4, c: 1, type: 'STEEL' }, { r: 2, c: 1, type: 'STEEL' },
           { r: 1, c: 4, type: 'STEEL' }, { r: 1, c: 5, type: 'STEEL' }
         ],
-        briefing: "มีกำแพงอิฐ 2 จุด แต่ไม่จำเป็นต้องพังทั้งคู่! ดูให้ดีว่ากำแพงไหนขวางแนวยิงบอส 👾 แล้วใช้ระเบิด 💣 ให้คุ้มที่สุด",
+        briefing: "กำแพงอิฐ 🧱 มี 2 จุด แต่พังจุดเดียวพอ! เลือกจุดที่ขวางแนวยิงบอส 👾",
         nudge: "กำแพงเหล็ก 🪨 ปิดคอลัมน์กลางเกือบหมด ลองเดินขึ้นฝั่งซ้ายสุดแทน แล้วค่อยเลียบแถวบนไปหาบอส",
         solution: ["UP", "UP", "UP", "UP", "UP", "RIGHT", "RIGHT", "RIGHT", "BREACH", "SNIPE"]
       },
@@ -2701,7 +2924,34 @@
       skin_pick_1: 'ใช้หุ่น',
       skin_pick_2: 'แล้ว',
       skin_locked_1: 'หุ่นนี้ยังล็อกอยู่! ต้องได้',
-      skin_locked_2: 'ดาวก่อน'
+      skin_locked_2: 'ดาวก่อน',
+      // The first-time lesson on level 1. The radio reads one line per stage; "ob_fix" is for a
+      // command that does not belong, and the ring then sits on the chip to tap away.
+      ob_1: '🎓 แตะปุ่มลูกศรขึ้น 3 ครั้ง ให้หุ่นอยู่แถวเดียวกับบอส',
+      ob_2: '🎉 เก่งมาก! ตอนนี้แตะปุ่ม 🎯 ยิง',
+      ob_3: '🎉 ครบแล้ว! แตะปุ่ม ▶ รัน แล้วดูหุ่นทำเอง',
+      ob_fix: '🤔 มีคำสั่งเกิน! แตะป้ายคำสั่งที่กะพริบเพื่อลบออก',
+      // What a tap on the board says (TAP_LINES maps a cell to one of these)
+      tap_sniper: '🤖 หุ่นของเรา',
+      tap_boss: '👾 บอสตัวร้าย เป้าหมายของเรา',
+      tap_gun: '🔫 ปืนสไนเปอร์ เก็บก่อนถึงยิงได้',
+      tap_ammo: '🟨 กล่องกระสุน แต่ละกล่อง 1 นัด',
+      tap_bomb: '💣 ระเบิด ใช้พังกำแพงอิฐ',
+      tap_brick: '🧱 กำแพงอิฐ พังได้ด้วยระเบิด',
+      tap_steel: '🪨 กำแพงเหล็ก พังไม่ได้ ต้องเดินอ้อม',
+      tap_laser: '🚨 เรดาร์เลเซอร์ ห้ามเหยียบ!',
+      tap_empty: 'ช่องว่าง เดินผ่านได้',
+      // What a tap on a HUD box says (HUD_LINES picks one by state)
+      hud_gun_ok: '🔫 ปืนพร้อมแล้ว',
+      hud_gun_none: '🔫 ยังไม่มีปืน ไปเก็บก่อนนะ',
+      hud_ammo: '🟨 กระสุน',
+      hud_ammo_none: '🟨 ยังไม่มีกระสุน',
+      hud_bomb: '💣 ระเบิด',
+      hud_bomb_none: '💣 ยังไม่มีระเบิด',
+      hud_los_none: '🎯 ยังไม่ตรงแนวบอส เดินให้อยู่แถวเดียวกัน',
+      hud_los_wall: '🎯 ตรงแนวแล้ว แต่ติดกำแพง ต้องพังก่อน',
+      hud_los_ok: '🎯 ยิงได้แล้ว! กดปุ่มยิง',
+      hud_los_done: '🏆 จัดการบอสแล้ว!'
     };
 
     // Button captions that are never read aloud, so they are not recorded.
@@ -2714,12 +2964,28 @@
       solo: '🏅 ทำเอง!',
       under: 'ไม่เกิน',
       map: '🗺️ แผนที่',
+      howto: '📖 วิธีเล่น',
+      skip: 'ข้ามบทเรียน',
       next: '▶ ด่านถัดไป',
       chapter: 'บท',
       level: 'ด่าน',
       ownLevels: 'ด่านที่สร้างเอง',
       used: 'ใช้',
       cmds: 'คำสั่ง'
+    };
+
+    // What a tap on the board, or on a HUD box, reads aloud: thing -> the LINES key for it.
+    // tools/verify-levels.mjs checks that every key here exists in LINES.
+    const TAP_LINES = {
+      sniper: 'tap_sniper', boss: 'tap_boss',
+      GUN: 'tap_gun', AMMO: 'tap_ammo', BOMB: 'tap_bomb', BRICK: 'tap_brick', STEEL: 'tap_steel', LASER: 'tap_laser',
+      empty: 'tap_empty'
+    };
+    const HUD_LINES = {
+      gun: { ok: 'hud_gun_ok', none: 'hud_gun_none' },
+      ammo: { some: 'hud_ammo', none: 'hud_ammo_none' },      // "some" is followed by the number clip
+      bomb: { some: 'hud_bomb', none: 'hud_bomb_none' },
+      los: { none: 'hud_los_none', wall: 'hud_los_wall', ok: 'hud_los_ok', done: 'hud_los_done' }
     };
 
     // The campaign in four chapters. Each is a container for the levels of one idea; more
@@ -2784,7 +3050,8 @@
       });
       const keys = [];
       runs.forEach(run => {
-        keys.push(`v_${run.cmd}`);
+        // LINES spells the four walking words in lower case ("v_up") and the two actions as the commands are written.
+        keys.push(`v_${MOVE_CMDS.includes(run.cmd) ? run.cmd.toLowerCase() : run.cmd}`);
         if (run.n > 1) keys.push(numKey(run.n));
         keys.push('then');
       });
@@ -3017,6 +3284,15 @@
     let bugStreak = 0;          // bugs in a row on this level: the 2nd and 4th offer a hint
     const levelQueues = new Map();   // level id -> the queue left there this session
 
+    // The first-time lesson on level 1 (see "FIRST-TIME LESSON" below). onboard is read by
+    // setRadio(), so it lives here with the other state.
+    const ONBOARD_KEY = 'robo_sniper_onboard_v1';
+    let onboard = false;         // the lesson is running
+    let onboardDone = false;     // it ran once already (kept in storage)
+    let onboardTarget = '';      // what its ring is on now, so the DOM is touched only on a change
+    let onboardPhase = '';       // which of its steps the radio has already spoken for
+    try { onboardDone = localStorage.getItem(ONBOARD_KEY) === '1'; } catch (e) {}
+
     // DOM Refs
     const missionStripEl = document.getElementById('mission-strip');
     const missionTitleEl = document.getElementById('mission-title');
@@ -3076,6 +3352,8 @@
     const btnWinNext = document.getElementById('btn-win-next');
     const legendSniperEl = document.getElementById('legend-sniper');
     const toolStartBtn = document.querySelector('.map-tool-btn[data-tool="START"]');
+    const dpadHubEl = document.getElementById('dpad-hub');
+    const howtoOverlayEl = document.getElementById('howto-overlay');
 
     function getCurrentConfig() {
       if (appMode === 'STUDIO_EDIT' || appMode === 'STUDIO_TEST') return studioDraft;
@@ -3128,9 +3406,12 @@
     function renderMissionStrip() {
       const rank = rankFor(totalStars());
       totalStarsBadgeEl.textContent = `${rank.icon} ${rank.name} · ⭐ ${totalStars()} / ${MAX_STARS}`;
+      // "📖 วิธีเล่น" ends the row in every mode: the rules and the symbol cards are one tap away.
+      const howtoBtn = `<button type="button" class="strip-map strip-howto" id="btn-open-howto">${UI_LABELS.howto}</button>`;
 
       if (appMode !== 'PLAY') {
-        missionStripEl.innerHTML = `<span class="mission-pill studio-pill">${appMode === 'STUDIO_EDIT' ? '🛠️ กำลังออกแบบด่าน' : '🧪 กำลังทดสอบด่าน'}</span>`;
+        missionStripEl.innerHTML = `<span class="mission-pill studio-pill">${appMode === 'STUDIO_EDIT' ? '🛠️ กำลังออกแบบด่าน' : '🧪 กำลังทดสอบด่าน'}</span>${howtoBtn}`;
+        document.getElementById('btn-open-howto').addEventListener('click', openHowto);
         return;
       }
 
@@ -3151,9 +3432,10 @@
           break;
         }
       }
-      missionStripEl.innerHTML = html;
+      missionStripEl.innerHTML = html + howtoBtn;
 
       document.getElementById('btn-open-map').addEventListener('click', openMap);
+      document.getElementById('btn-open-howto').addEventListener('click', openHowto);
       missionStripEl.querySelectorAll('.lv-node[data-lvl]').forEach(btn => {
         btn.addEventListener('click', () => {
           if (isRunning) return;
@@ -3175,6 +3457,8 @@
 
     // Returns false and says why when the level is still shut.
     function switchLevel(idx) {
+      // The first-time lesson belongs to level 1: going anywhere else ends it.
+      if (onboard && idx !== activeLevelIdx) finishOnboarding(true);
       if (appMode === 'PLAY' && !isLevelUnlocked(idx)) {
         refuseLocked(idx);
         return false;
@@ -3235,6 +3519,8 @@
       const hasNext = appMode === 'PLAY' && activeLevelIdx < all.length - 1;
       btnNextLevel.style.display = (showNextBtn && hasNext) ? 'inline-block' : 'none';
       if (speakIt) speak(text, voice, minor);
+      // While the first-time lesson runs, the radio always offers the way out of it too.
+      if (onboard && btnRadioAction.style.display === 'none') setRadioAction(UI_LABELS.skip, skipOnboarding);
     }
 
     // The radio's one big "do this next" button (undo a delete, cut a broken tail). Every new
@@ -3245,25 +3531,41 @@
       btnRadioAction.onclick = () => { clearRadioAction(); onClick(); };
     }
 
-    // On a short landscape screen the arena is sized to what the 410px rule leaves, and the radio
+    // On a short landscape screen the arena is sized to what the 380px rule leaves, and the radio
     // box under it is as tall as its message. A third line (a long briefing, a read-out solution)
-    // or a second button row would push the panel past the screen, so the arena gives way by
-    // exactly as much as the panel overflows: --arena-cut, in pixels (see the W rule in the CSS).
+    // or a button row after a win or a bug would push the panel past the screen, so the arena gives
+    // way by exactly as much as the panel overflows: --arena-cut, in pixels (see the W rule in the CSS).
     const wideScreen = window.matchMedia('(min-width: 921px)');
     const ARENA_MIN = 240;          // the rule's own floor: below it the cells get too small to play
-    let arenaCut = 0;
+    let arenaCut = 0;               // the cut asked for
+    let arenaShown = 0;             // the cut on screen (applied a frame after it is asked for)
     function fitArenaToScreen() {
-      let next = 0;
-      if (wideScreen.matches) {
-        const panel = arenaGridEl.closest('.panel');
-        const padBottom = parseFloat(getComputedStyle(panel.closest('.container')).paddingBottom) || 0;
-        const overflow = Math.ceil(panel.getBoundingClientRect().bottom + padBottom - window.innerHeight);
-        const room = arenaGridEl.getBoundingClientRect().width - ARENA_MIN;
-        next = Math.max(0, Math.min(arenaCut + overflow, room));
+      if (!wideScreen.matches) {
+        applyArenaCut(0);
+        return;
       }
+      const panel = arenaGridEl.closest('.panel');
+      const padBottom = parseFloat(getComputedStyle(panel.closest('.container')).paddingBottom) || 0;
+      const raw = panel.getBoundingClientRect().bottom + padBottom - window.innerHeight;
+      // Grow by what overflows, rounded up. Shrink only when more than a whole pixel is spare: the
+      // panel's edge sits at a fraction of a pixel (624.03px), and without this margin the cut
+      // flipped between two values forever, one pixel at a time (seen on an iPad mini in landscape).
+      const delta = raw > 0 ? Math.ceil(raw) : raw < -1 ? Math.floor(raw + 1) : 0;
+      // What the arena could still give is measured from its uncut width: the width on screen
+      // already has the cut taken off.
+      const room = arenaGridEl.getBoundingClientRect().width + arenaShown - ARENA_MIN;
+      applyArenaCut(Math.max(0, Math.min(arenaShown + delta, Math.max(0, room))));
+    }
+    function applyArenaCut(next) {
       if (next === arenaCut) return;
       arenaCut = next;
-      document.documentElement.style.setProperty('--arena-cut', arenaCut + 'px');
+      // Applied a frame later, outside the observer's own callback: changing the arena here changes
+      // the panel it observes, and WebKit then reports "ResizeObserver loop completed with
+      // undelivered notifications" for the re-trigger it causes.
+      requestAnimationFrame(() => {
+        arenaShown = next;
+        document.documentElement.style.setProperty('--arena-cut', next + 'px');
+      });
     }
     if (window.ResizeObserver) new ResizeObserver(fitArenaToScreen).observe(arenaGridEl.closest('.panel'));
     window.addEventListener('resize', fitArenaToScreen);
@@ -3384,19 +3686,22 @@
 
       if (appMode === 'STUDIO_EDIT') {
         setRadio('info', '🛠️ โหมดออกแบบ: เลือกไอเทมด้านขวาแล้วจิ้มวางบนตาราง 6x6 ได้เลย!', false, speakNow, ['studio_mode']);
-      } else {
+      } else if (!onboard) {
+        // (During the first-time lesson the radio belongs to the lesson: syncOnboarding() writes its line.)
         const briefClip = levelClip(cfg, 'brief');
         setRadio('info', `📻 วิทยุสื่อสาร: ${cfg.briefing || 'วางแผนคำสั่งเพื่อจัดการบอสโดรน 👾!'}`, false, speakNow,
           briefClip ? [briefClip] : null);
       }
     }
 
-    // Writes one HUD value; re-triggers the "pop" animation only when it changes.
-    function setHudVal(el, text, stateCls) {
+    // Writes one HUD value; re-triggers the "pop" animation only when it changes. `state` (ok, no,
+    // wall, done, none) becomes the badge on the box's icon, and what a tap on the box says.
+    function setHudVal(el, text, stateCls, state) {
       const next = String(text);
       const changed = el.textContent !== next;
       el.textContent = next;
       el.className = 'hud-val ' + stateCls;
+      el.closest('.hud-stat').dataset.state = state;
       if (changed) {
         void el.offsetWidth;
         el.classList.add('pop');
@@ -3404,27 +3709,38 @@
     }
 
     function renderHUD() {
-      setHudVal(hudWeaponEl, sniperState.weapon ? 'พร้อม' : 'ไม่มี', sniperState.weapon ? 'ready' : 'empty');
-      setHudVal(hudAmmoEl, sniperState.ammo, sniperState.ammo > 0 ? 'ready' : 'empty');
-      setHudVal(hudBombEl, sniperState.bomb, sniperState.bomb > 0 ? 'ready' : '');
+      setHudVal(hudWeaponEl, sniperState.weapon ? 'พร้อม' : 'ไม่มี', sniperState.weapon ? 'ready' : 'empty', sniperState.weapon ? 'ok' : 'no');
+      setHudVal(hudAmmoEl, sniperState.ammo, sniperState.ammo > 0 ? 'ready' : 'empty', sniperState.ammo > 0 ? 'ok' : 'no');
+      setHudVal(hudBombEl, sniperState.bomb, sniperState.bomb > 0 ? 'ready' : '', sniperState.bomb > 0 ? 'ok' : 'no');
 
       if (!sniperState.bossAlive) {
-        setHudVal(hudLosEl, 'สำเร็จ!', 'ready');
+        setHudVal(hudLosEl, 'สำเร็จ!', 'ready', 'done');
         return;
       }
       const los = checkLineOfSight(sniperState.r, sniperState.c, sniperState.boss.r, sniperState.boss.c, sniperState.items);
       if (!los.aligned) {
-        setHudVal(hudLosEl, 'ยังไม่ตรง', '');
+        setHudVal(hudLosEl, 'ยังไม่ตรง', '', 'none');
       } else if (!los.clear) {
-        setHudVal(hudLosEl, 'ติดกำแพง', 'empty');
+        setHudVal(hudLosEl, 'ติดกำแพง', 'empty', 'wall');
       } else {
-        setHudVal(hudLosEl, 'ยิงได้!', 'ready');
+        setHudVal(hudLosEl, 'ยิงได้!', 'ready', 'ok');
       }
+    }
+
+    // The cells the robot has stood in so far: where it was before each command that ran (the
+    // snapshots kept for "ย้อนก้าว"), so a rewind or a reset shrinks or clears the trail by itself.
+    function trailCells() {
+      const cells = new Set();
+      stepHistory.forEach(snap => {
+        if (snap.state) cells.add(snap.state.r + ',' + snap.state.c);
+      });
+      return cells;
     }
 
     function renderGrid() {
       arenaGridEl.innerHTML = '';
       const iconMap = { GUN: '🔫', AMMO: '🟨', BOMB: '💣', BRICK: '🧱', STEEL: '🪨', LASER: '🚨' };
+      const trail = trailCells();
       const los = sniperState.bossAlive
         ? checkLineOfSight(sniperState.r, sniperState.c, sniperState.boss.r, sniperState.boss.c, sniperState.items)
         : { aligned: false, clear: false, cells: [] };
@@ -3436,10 +3752,11 @@
 
           const beamIdx = beamCells.findIndex(b => b.r === r && b.c === c);
           const hintIdx = hintPathCells.findIndex(h => h.r === r && h.c === c);
+          const onSightLine = los.clear && los.cells.some(b => b.r === r && b.c === c);
           if (beamIdx !== -1) {
             cell.classList.add('sniper-beam');
             cell.style.setProperty('--beam-i', beamIdx);
-          } else if (los.clear && los.cells.some(b => b.r === r && b.c === c)) {
+          } else if (onSightLine) {
             cell.classList.add('los-guide');
           } else if (hintIdx !== -1) {
             cell.classList.add('hint-path');
@@ -3456,6 +3773,7 @@
           const isSniper = sniperState.r === r && sniperState.c === c;
           const isBoss = sniperState.boss.r === r && sniperState.boss.c === c;
           const item = sniperState.items.find(it => it.r === r && it.c === c);
+          cell.dataset.thing = isSniper ? 'sniper' : isBoss ? 'boss' : item ? item.type : 'empty';   // what a tap names
 
           if (isSniper) {
             cell.classList.add('sniper-here');
@@ -3480,6 +3798,14 @@
             if (item.type === 'BRICK') cell.classList.add('brick');
             if (item.type === 'LASER') cell.classList.add('laser');
             cell.textContent = iconMap[item.type] || '';
+          } else if (trail.has(r + ',' + c) && beamIdx === -1 && hintIdx === -1 && !onSightLine &&
+                     !cell.classList.contains('explosion-flash')) {
+            // The robot stood here. Not on a cell the beam, the hint path, the sight line or a blast is using.
+            cell.classList.add('crumb');
+            const mark = document.createElement('span');
+            mark.className = 'crumb';
+            mark.textContent = currentSkin().emoji;
+            cell.appendChild(mark);
           }
 
           if (appMode === 'STUDIO_EDIT') {
@@ -3525,6 +3851,7 @@
       cmdStarsEl.textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
       if (cmdQueue.length === 0) {
         cmdQueueBoxEl.innerHTML = '<span class="queue-empty">ยังไม่มีคำสั่ง — กดปุ่มคำสั่งด้านบนได้เลย!</span>';
+        syncOnboarding();                  // every queue change passes here: the lesson follows the queue
         return;
       }
       cmdQueueBoxEl.innerHTML = cmdQueue.map((cmd, i) => `
@@ -3544,6 +3871,7 @@
         if (chipRect.bottom > boxRect.bottom) cmdQueueBoxEl.scrollTop += chipRect.bottom - boxRect.bottom + 4;
         else if (chipRect.top < boxRect.top) cmdQueueBoxEl.scrollTop -= boxRect.top - chipRect.top + 4;
       }
+      syncOnboarding();
     }
 
     function executeSingleCommand(cmd, stepNumber) {
@@ -3829,6 +4157,7 @@
         voice.push('win_better_1', numKey(par), 'win_better_2');
       }
       const extra = progressionLines(before, prev);
+      finishOnboarding(true);                 // a win on level 1 is the lesson's own happy end
       openWinOverlay({ stars, usedCommandsCount, solo, par, extra });
       setRadio('success', text, true, true, voice);
       // What the win opened is good news, not the headline: each line waits for the one before it.
@@ -3956,7 +4285,8 @@
       const skin = currentSkin();
       document.documentElement.style.setProperty('--skin-color', skin.color);
       startRobotEl.textContent = skin.emoji;
-      legendSniperEl.textContent = `${skin.emoji} สไนเปอร์ (ตัวเรา)`;
+      legendSniperEl.textContent = skin.emoji;     // the how-to card's big icon; its caption is fixed
+      dpadHubEl.textContent = skin.emoji;
       toolStartBtn.textContent = `${skin.emoji} จุดเกิด`;
     }
 
@@ -4123,6 +4453,188 @@
       renderMissionStrip();
     });
 
+    // ==========================================
+    // TAP TO HEAR
+    // A tap on a board cell, a HUD box or a how-to card says what it is: a small dark tag on the
+    // spot and a minor voice message, straight through speak(). Not through setRadio(): that
+    // takes the radio's "เอาคืน / ลบตั้งแต่ก้าว" button away, and a tap on the board must not.
+    // ==========================================
+    let nameTagTimer = null;
+
+    function showNameTag(text, anchor) {
+      let tag = document.getElementById('name-tag');
+      if (!tag) {
+        tag = document.createElement('div');
+        tag.id = 'name-tag';
+        tag.className = 'name-tag';
+        document.body.appendChild(tag);
+      }
+      tag.textContent = text;
+      tag.hidden = false;
+      const rect = anchor.getBoundingClientRect();
+      // Centred over the anchor, kept on the screen; under it when it is at the very top.
+      const left = Math.max(8, Math.min(rect.left + rect.width / 2 - tag.offsetWidth / 2, window.innerWidth - tag.offsetWidth - 8));
+      const top = rect.top - tag.offsetHeight - 8 >= 8 ? rect.top - tag.offsetHeight - 8 : rect.bottom + 8;
+      tag.style.left = left + 'px';
+      tag.style.top = top + 'px';
+      clearTimeout(nameTagTimer);
+      nameTagTimer = setTimeout(() => { tag.hidden = true; }, 1600);
+    }
+
+    // thing = a key of TAP_LINES: sniper, boss, GUN, AMMO, BOMB, BRICK, STEEL, LASER or empty.
+    function sayThing(thing, anchor) {
+      const key = TAP_LINES[thing];
+      if (!key) return;
+      const line = LINES[key];
+      sfx.click();
+      // The robot's card also names the skin it wears ("หุ่นของเรา … นักบินอวกาศ").
+      speak(line, thing === 'sniper' ? [key, `skin_${currentSkin().id}`] : [key], true);
+      if (anchor) {
+        showNameTag(line, anchor);
+        anchor.classList.remove('say');
+        void anchor.offsetWidth;
+        anchor.classList.add('say');
+      }
+      selftestLog('tap', thing);
+    }
+
+    // The board, while nothing is running (Studio keeps its own tap: placing items).
+    arenaGridEl.addEventListener('click', e => {
+      if (appMode === 'STUDIO_EDIT' || isRunning) return;
+      const cell = e.target.closest('.grid-cell');
+      if (cell && cell.dataset.thing) sayThing(cell.dataset.thing, cell);
+    });
+
+    // The HUD: the box and its state ("กระสุน 3", "ตรงแนวแล้ว แต่ติดกำแพง").
+    document.querySelector('.tactical-hud').addEventListener('click', e => {
+      const box = e.target.closest('.hud-stat');
+      if (!box || isRunning) return;
+      const kind = box.dataset.hud;
+      const lines = HUD_LINES[kind];
+      let keys, text;
+      if (kind === 'gun') {
+        keys = [sniperState.weapon ? lines.ok : lines.none];
+        text = LINES[keys[0]];
+      } else if (kind === 'ammo' || kind === 'bomb') {
+        const count = kind === 'ammo' ? sniperState.ammo : sniperState.bomb;
+        keys = count > 0 ? [lines.some, numKey(count)] : [lines.none];
+        text = count > 0 ? `${LINES[lines.some]} ${count}` : LINES[lines.none];
+      } else {
+        const state = box.dataset.state;
+        keys = [state === 'ok' ? lines.ok : state === 'wall' ? lines.wall : state === 'done' ? lines.done : lines.none];
+        text = LINES[keys[0]];
+      }
+      sfx.click();
+      speak(text, keys, true);
+      showNameTag(text, box);
+      selftestLog('tap', `hud ${kind}`);
+    });
+
+    // ---- How to play: one overlay with the three steps and the symbol cards ----
+    function openHowto() {
+      if (isRunning || !winOverlayEl.hidden) return;   // the win card must never end up under it
+      sfx.click();
+      howtoOverlayEl.hidden = false;
+    }
+
+    document.getElementById('btn-howto-close').addEventListener('click', () => {
+      sfx.click();
+      howtoOverlayEl.hidden = true;
+    });
+    howtoOverlayEl.querySelectorAll('.legend-item').forEach(card => {
+      card.addEventListener('click', () => sayThing(card.dataset.thing, card));
+    });
+
+    // ==========================================
+    // FIRST-TIME LESSON
+    // Runs once, on the first visit to level 1. The radio names what to do and the control to
+    // press wears a ring. Nothing is locked: every button still works, and the step is read off
+    // the queue every time the queue changes (renderCmdQueue()), so an extra tap, a deleted
+    // chip or a reload all find their way back. It ends, and is remembered, on a win, on
+    // "ข้ามบทเรียน", or on leaving the level for anywhere else.
+    // ==========================================
+    function onboardPlan() {
+      const plan = getSolution(getCurrentConfig());
+      return Array.isArray(plan) && plan.length ? plan : null;
+    }
+
+    function maybeStartOnboarding() {
+      if (onboardDone || selftestOn || appMode !== 'PLAY') return false;
+      if (levelIdOf(activeLevelIdx) !== 'l1' || starsOf('l1') > 0) return false;
+      onboard = true;
+      onboardTarget = '';
+      onboardPhase = '';
+      syncOnboarding(true);
+      selftestLog('lesson', 'started');
+      return true;
+    }
+
+    function finishOnboarding(remember) {
+      if (!onboard) return;
+      onboard = false;
+      setCoach('');
+      onboardPhase = '';
+      if (remember) {
+        onboardDone = true;
+        try { localStorage.setItem(ONBOARD_KEY, '1'); } catch (e) {}
+      }
+      selftestLog('lesson', remember ? 'finished' : 'stopped');
+    }
+
+    function skipOnboarding() {
+      finishOnboarding(true);
+      lastBriefKey = '';                 // so the level's own briefing is read aloud in its place
+      resetSimulation(true);
+    }
+
+    // The ring: "cmd:UP" on a command button (the other commands fade), "chip:3" on a queue
+    // chip, "run" on Run, "" on nothing.
+    function coachElement(target) {
+      if (target.startsWith('cmd:')) return document.querySelector(`.cmd-btn[data-cmd="${target.slice(4)}"]`);
+      if (target.startsWith('chip:')) return cmdQueueBoxEl.querySelector(`.cmd-chip[data-idx="${target.slice(5)}"]`);
+      return target === 'run' ? document.getElementById('btn-run') : null;
+    }
+
+    function setCoach(target) {
+      if (target === onboardTarget) return;
+      onboardTarget = target;
+      document.querySelectorAll('.coach').forEach(el => el.classList.remove('coach'));
+      document.querySelector('.cmd-palette').classList.toggle('coaching', target.startsWith('cmd:'));
+      const el = coachElement(target);
+      if (el) el.classList.add('coach');
+    }
+
+    // Works out the step from the queue as it is: the plan's next command, the chip to tap away,
+    // or Run once the plan is complete. The radio changes only when the step changes.
+    function syncOnboarding(start) {
+      if (!onboard) return;
+      if (isRunning) { setCoach(''); return; }
+      const plan = onboardPlan() || [];
+      const wrongAt = cmdQueue.findIndex((cmd, i) => i >= plan.length || cmd !== plan[i]);
+      let target, phase, line = '';
+      if (wrongAt !== -1) {
+        target = 'chip:' + wrongAt;
+        phase = 'fix';
+        line = 'ob_fix';
+      } else if (cmdQueue.length >= plan.length) {
+        target = 'run';
+        phase = 'run';
+        line = 'ob_3';
+      } else {
+        target = 'cmd:' + plan[cmdQueue.length];
+        phase = 'step' + cmdQueue.length;
+        const last = cmdQueue.length === plan.length - 1;     // the shot: its own line
+        if (start) line = last ? 'ob_2' : 'ob_1';               // (re)start: say where things stand
+        else if (cmdQueue.length === 0) line = 'ob_1';
+        else if (last) line = 'ob_2';
+      }
+      setCoach(target);
+      if (phase !== onboardPhase || start) {
+        onboardPhase = phase;
+        if (line) setRadio('info', LINES[line], false, true, [line]);
+      }
+    }
+
     // ---- Start screen: the way in, and where "เล่นต่อ" leads ----
     // (The play screen under it already shows the level to continue on, so the first tap is the
     // one that unlocks the sound and reads that level's briefing.)
@@ -4153,6 +4665,7 @@
       if (!winOverlayEl.hidden) closeWinOverlay();
       else if (!mapOverlayEl.hidden) closeMap();
       else if (!skinOverlayEl.hidden) skinOverlayEl.hidden = true;
+      else if (!howtoOverlayEl.hidden) howtoOverlayEl.hidden = true;
     });
 
     // ==========================================
@@ -4220,6 +4733,7 @@
     btnToggleStudio.addEventListener('click', () => {
       if (isRunning) return;
       startScreenEl.hidden = true;          // a grown-up heading straight for Studio is past the start screen
+      finishOnboarding(true);
       if (appMode !== 'PLAY') {
         returnToPlay();
         return;
@@ -4387,6 +4901,14 @@
         sfx.click();
         cmdQueue.push(btn.dataset.cmd);
         renderCmdQueue(-1);
+        // In the first-time lesson, a command that is the one the plan wanted is answered with its word.
+        if (onboard) {
+          const plan = onboardPlan();
+          if (plan && plan[cmdQueue.length - 1] === btn.dataset.cmd) {
+            const word = `v_${MOVE_CMDS.includes(btn.dataset.cmd) ? btn.dataset.cmd.toLowerCase() : btn.dataset.cmd}`;
+            speak(LINES[word], [word], true);
+          }
+        }
       });
     });
 
@@ -4726,7 +5248,7 @@
       // the way on from each full-screen card) are held to 56pt: 44 is the floor for adults
       const main = ['btn-run', 'btn-next-level', 'btn-radio-action', 'btn-start-play', 'btn-start-map',
         'btn-start-skins', 'btn-win-next', 'btn-win-again'].map(id => document.getElementById(id))
-        .concat([...document.querySelectorAll('.cmd-btn')])
+        .concat([...document.querySelectorAll('.cmd-btn, .legend-item')])
         .filter(b => b.offsetParent);
       const undersized = main.filter(b => b.getBoundingClientRect().height < 56)
         .map(b => `${(b.textContent.trim() || b.id).slice(0, 14)} ${Math.round(b.getBoundingClientRect().height)}pt`);
@@ -4782,6 +5304,12 @@
         add('ตาราง 6×6 แสดงผลอยู่', arenaShown && arenaCells === 36 ? 'pass' : 'fail',
           arenaShown ? `${arenaCells} ช่อง` : `ซ่อนอยู่ (display: none) — class = "${arena.className}"`),
         add('ลดการเคลื่อนไหว (Reduce Motion)', 'info', reduceMotion ? 'เปิดอยู่ในตั้งค่า iPad — เกมจะไม่สั่นตาราง/ไม่มีคอนเฟตติ' : 'ปิด'),
+        add('พ้นวงเครือข่ายก็เล่นได้ (offline copy)',
+          !('serviceWorker' in navigator) ? 'info' : navigator.serviceWorker.controller ? 'pass' : 'wait',
+          !('serviceWorker' in navigator) ? 'เบราว์เซอร์นี้ไม่มี service worker — ต้องต่อเน็ตทุกครั้ง'
+            : navigator.serviceWorker.controller ? 'สำเนาเกมพร้อมแล้ว (โหมดเครื่องบินก็เปิดได้)'
+            : location.protocol === 'file:' ? 'เปิดจากไฟล์โดยตรง — ไม่มีสำเนาออฟไลน์ (ปกติ)'
+              : 'กำลังเก็บสำเนา — เปิดหน้านี้อีกครั้งแล้วจะพร้อม'),
         add('localStorage', storageOk ? 'pass' : 'fail', storageOk ? 'บันทึกได้' : 'บันทึกไม่ได้'),
         add('ชุดเสียงอ่าน (voice pack)',
           !pack ? (document.readyState === 'loading' ? 'wait' : 'fail')
@@ -4901,6 +5429,7 @@
     addSlowPressFallback();
     restoreSession();
     showStartScreen();
+    maybeStartOnboarding();             // a first-time player meets level 1 with its lesson, not its briefing
     if (window.speechSynthesis && window.speechSynthesis.addEventListener) {
       window.speechSynthesis.addEventListener('voiceschanged', refreshVoiceControls);
     }
@@ -4910,14 +5439,15 @@
     refreshVoiceControls();
     if (selftestOn) buildSelftestPanel();
 
-    // Rules box: collapsed wherever height is scarce (tap to open), open once there is room.
-    // Keep in sync with the .legend-box / .howto-rules media queries in the CSS.
-    const howtoEl = document.getElementById('howto');
-    const compactScreen = window.matchMedia('(max-width: 920px), (min-width: 921px) and (max-height: 860px)');
-    howtoEl.open = !compactScreen.matches;
-    if (compactScreen.addEventListener) {
-      compactScreen.addEventListener('change', e => { if (!e.matches) howtoEl.open = true; });
+    // Offline copy (sw.js). Service workers only exist on https and localhost; the game opened
+    // straight from a folder (file://) simply runs without one.
+    if ('serviceWorker' in navigator &&
+        (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      navigator.serviceWorker.register('sw.js', { scope: './' })
+        .then(() => selftestLog('sw', 'registered'))
+        .catch(err => selftestLog('sw', `not registered: ${String((err && err.message) || err).slice(0, 70)}`));
     }
+
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => { if (selftestOn) renderSelftestChecks(); });
     }
