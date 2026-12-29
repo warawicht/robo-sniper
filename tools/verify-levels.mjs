@@ -11,7 +11,8 @@
 //   4. an independent BFS finds a win within par (3 stars are reachable at all)
 //   5. the in-page solver (used when a level has no stored solution) agrees with the BFS
 // then the progression tables (chapter ids, rank ladder, skins), the lines the game composes at
-// run time (tap-to-hear, HUD, the lesson, the read-aloud solution), then the recorded voice pack:
+// run time (tap-to-hear, HUD, the lesson, the read-aloud solution), what the voice actually reads
+// (no symbol left in a sentence, every line short enough), then the recorded voice pack:
 //   6. every line the game can say has a clip whose text still matches the game
 // Exit code 1 when anything fails.
 
@@ -29,7 +30,7 @@ const CONSTS = ['GRID_SIZE', 'BUILTIN_LEVELS', 'COMMANDS', 'MOVE_CMDS', 'CMD_LAB
 const FUNCTIONS = [
   'checkLineOfSight', 'buildInitialState', 'executeSingleCommand', 'bugMsg', 'bugVoice', 'numKey',
   'cloneState', 'stateKey', 'beginSilentSim', 'endSilentSim',
-  'solveFrom', 'solveLevel', 'getSolution', 'traceSolution', 'describeSolution', 'solutionVoice',
+  'solveFrom', 'solveLevel', 'getSolution', 'traceSolution', 'describeSolution', 'solutionVoice', 'toSpeechText',
 ];
 
 const noop = () => {};
@@ -249,6 +250,48 @@ BUILTIN_LEVELS.forEach((cfg, idx) => {
   }
   if (problems.length) fail('spoken keys', problems);
   else console.log(`✅ spoken keys — ${leaves.length} table keys + ${referenced.size} LINES.x references all exist, lesson follows l1 (${first.solution.join(' ')})`);
+}
+
+// What the voice actually reads. The recorded voice skips emoji, arrows and shapes, so a symbol
+// that stood for a word leaves a hole in the sentence ("เดินเก็บ และ ก่อน"). Checked on what is
+// sent to the voice (toSpeechText): no arrow, shape, emoji, "->" or "+"; an emoji that stands for
+// a thing sits at the start of its line or next to its word; and no line is longer than a young
+// player can hold in one go. Covers LINES and every briefing/nudge written in the file (the
+// levels, the Studio draft, the default of a level made in the Studio).
+{
+  const SYMBOL = /->|\+|[\u2190-\u21FF\u25A0-\u25FF\u2300-\u23FF\u2600-\u27BF\u2B00-\u2BFF\u{1F000}-\u{1FAFF}]/u;
+  const MAX_SPEECH = 85;
+  // The emoji that stand for a thing on the board, and the words the radio says for them.
+  const NAME_EMOJI = { '🔫': ['ปืน'], '🟨': ['กระสุน'], '💣': ['ระเบิด'], '🎯': ['เป้า', 'ยิง'], '🧱': ['อิฐ', 'กำแพง'], '🪨': ['เหล็ก', 'กำแพง'], '🚨': ['เรดาร์', 'แดง'], '👾': ['บอส', 'โดรน'] };
+  const EMOJI = /\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*/gu;
+  const problems = [];
+  const check = (where, text) => {
+    const speech = api.toSpeechText(text);
+    if (!speech) { problems.push(`${where}: nothing left to read aloud`); return; }
+    if (SYMBOL.test(speech)) problems.push(`${where}: the voice would skip a symbol that still stands for a word: "${speech}"`);
+    EMOJI.lastIndex = 0;
+    let m;
+    while ((m = EMOJI.exec(text))) {
+      const words = NAME_EMOJI[String.fromCodePoint(m[0].codePointAt(0))];
+      if (!words || text.slice(0, m.index).trim() === '') continue;      // decoration, or the icon that opens the line
+      const before = (text.slice(0, m.index).match(/[\u0E00-\u0E7F]+\s*$/) || [''])[0].trim();
+      const after = (text.slice(m.index + m[0].length).match(/^\s*[\u0E00-\u0E7F]+/) || [''])[0].trim();
+      if (!words.some(w => before.endsWith(w) || after.startsWith(w))) {
+        problems.push(`${where}: "${m[0]}" stands for a thing but its word (${words.join('/')}) is not next to it: "${text}"`);
+      }
+    }
+    if (speech.length > MAX_SPEECH) problems.push(`${where}: speaks in ${speech.length} characters, more than ${MAX_SPEECH}: "${speech}"`);
+  };
+  Object.entries(LINES).forEach(([key, text]) => check(`LINES.${key}`, text));
+  BUILTIN_LEVELS.forEach(cfg => { check(`${cfg.id} briefing`, cfg.briefing); check(`${cfg.id} nudge`, cfg.nudge); });
+  // The briefing/nudge a new level starts from, written as literals outside BUILTIN_LEVELS.
+  const levelTexts = new Set(BUILTIN_LEVELS.flatMap(cfg => [cfg.briefing, cfg.nudge]));
+  lines.forEach((text, i) => {
+    const m = text.match(/^\s*(briefing|nudge):\s*(["'])(.*?)\2\s*,?\s*$/);
+    if (m && !levelTexts.has(m[3])) check(`line ${i + 1} ${m[1]}`, m[3]);
+  });
+  if (problems.length) fail('what the voice reads', problems);
+  else console.log(`✅ what the voice reads — ${Object.keys(LINES).length} lines + ${BUILTIN_LEVELS.length * 2} level texts: no symbol left in a sentence, every thing-emoji next to its word, all within ${MAX_SPEECH} characters`);
 }
 
 // 6. voice pack: every speakable line recorded, and still saying the same thing

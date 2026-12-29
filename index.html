@@ -2248,6 +2248,7 @@
         <div class="gate-row" id="gate-controls" hidden>
           <span id="gate-state">ปลดล็อกทุกด่าน</span>
           <button type="button" class="switch" id="btn-unlock-all" role="switch" aria-checked="false" aria-label="ปลดล็อกทุกด่าน"><span class="knob"></span></button>
+          <button type="button" class="btn btn-secondary" id="btn-replay-lesson">🎓 เรียนบทเรียนด่าน 1 อีกครั้ง</button>
         </div>
       </div>
     </div>
@@ -2399,13 +2400,16 @@
       }
     }
 
-    // Radio text -> something a Thai voice can read aloud: no emoji, no "(Ammo = 1)" asides.
+    // Radio text -> something a Thai voice can read aloud: no emoji, no arrows or shapes (a voice
+    // skips them, and the sentence loses the word they stood for), no "(Ammo = 1)" asides. So an
+    // emoji that stands for a thing is written next to its word ("ปืน 🔫"), never instead of it
+    // (tools/verify-levels.mjs checks every line).
     function toSpeechText(text) {
       return String(text)
         .replace(/\([^)]*\)/g, ' ')
         .replace(/[→]/g, ' แล้ว ')
         .replace(/[/]/g, ' จาก ')
-        .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2300}-\u{23FF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu, '')
+        .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2190}-\u{21FF}\u{25A0}-\u{25FF}\u{2300}-\u{23FF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu, '')
         .replace(/["“”—–]/g, ' ')
         .replace(/\s+([!?.,;:])/g, '$1')                               // tidy gaps left by removed emoji
         .replace(/\s+/g, ' ')
@@ -2591,6 +2595,8 @@
       selftestLog('audio', `ctx=${audioCtx ? audioCtx.state : 'none'}` +
         (navigator.audioSession ? ` session=${navigator.audioSession.type}` : ' (no audioSession API)'));
       speak(radioTextEl.textContent, currentRadioVoice);
+      // A tip that fell due before any tap (the page opened on level 2) waits for this one, behind the message.
+      if (tapTipPending && appMode === 'PLAY' && levelIdOf(activeLevelIdx) === 'l2') speakTapTip();
       if (selftestOn) {
         renderSelftestChecks();
         setTimeout(renderSelftestChecks, 500);   // resume() settles a moment later
@@ -2701,8 +2707,8 @@
           { r: 3, c: 2, type: 'AMMO' },
           { r: 2, c: 3, type: 'STEEL' }, { r: 2, c: 4, type: 'STEEL' }
         ],
-        briefing: "ยังไม่มีปืนและกระสุน! เดินเก็บ 🔫 และ 🟨 ก่อน แล้วค่อยเข้าแนวเล็งยิงบอส 👾",
-        nudge: "ต้องเก็บให้ครบ 2 อย่างก่อนยิงได้: ปืน 🔫 กับกระสุน 🟨 — เก็บอันที่อยู่ใกล้ก่อน แล้วค่อยไต่ขึ้นไปแถวบอส",
+        briefing: "ยังไม่มีปืนและกระสุน! เดินเก็บปืน 🔫 กับกระสุน 🟨 ก่อน แล้วค่อยเข้าแนวเล็งยิงบอส 👾",
+        nudge: "ต้องมีให้ครบ 2 อย่างก่อนยิง: ปืน 🔫 กับกระสุน 🟨 เก็บอันที่ใกล้ก่อน แล้วไต่ขึ้นไปแถวบอส",
         solution: ["RIGHT", "RIGHT", "UP", "UP", "UP", "UP", "UP", "SNIPE"]
       },
       {
@@ -2717,7 +2723,7 @@
           { r: 4, c: 2, type: 'LASER' }, { r: 2, c: 2, type: 'LASER' },
           { r: 1, c: 3, type: 'STEEL' }
         ],
-        briefing: "ระวังเรดาร์สีแดง 🚨! เดินอ้อมไปเก็บ 🔫 และ 🟨 แล้วเล็งยิงบอส 👾 จากแนวเส้นตรง",
+        briefing: "ระวังเรดาร์สีแดง 🚨! เดินอ้อมไปเก็บปืน 🔫 กับกระสุน 🟨 แล้วเล็งยิงบอส 👾 จากแนวเส้นตรง",
         nudge: "ช่องแดง 🚨 เหยียบไม่ได้ แต่ลอดผ่านข้าง ๆ ได้ สังเกตว่าปืน 🔫 กับกระสุน 🟨 อยู่แถวเดียวกัน",
         solution: ["UP", "UP", "RIGHT", "RIGHT", "RIGHT", "SNIPE"]
       },
@@ -2769,8 +2775,8 @@
           { r: 2, c: 1, type: 'LASER' }, { r: 2, c: 2, type: 'LASER' },
           { r: 0, c: 1, type: 'STEEL' }, { r: 1, c: 1, type: 'STEEL' }
         ],
-        briefing: "ลุยดงเรดาร์! เก็บ 🔫 -> 💣 -> 🟨 แล้วพังกำแพง 🧱 หน้าบอส 👾 เพื่อปิดเกม",
-        nudge: "เลเซอร์เยอะ แต่มีทางที่ปลอดภัย: ไล่ตามแถวล่างก่อน แล้วไต่ขึ้นช่องกลาง — เช็กว่าต้องเก็บอะไรบ้างก่อนพังกำแพง",
+        briefing: "ลุยดงเรดาร์! เก็บปืน 🔫 → ระเบิด 💣 → กระสุน 🟨 แล้วพังกำแพงอิฐ 🧱 หน้าบอส 👾 เพื่อปิดเกม",
+        nudge: "เลเซอร์เยอะ แต่มีทาง: ไล่แถวล่างก่อน แล้วขึ้นช่องกลาง เก็บให้ครบก่อนพังกำแพง",
         solution: ["LEFT", "LEFT", "LEFT", "UP", "UP", "LEFT", "LEFT", "UP", "BREACH", "SNIPE"]
       },
       {
@@ -2784,7 +2790,7 @@
           { r: 0, c: 3, type: 'AMMO' },
           { r: 1, c: 2, type: 'STEEL' }, { r: 2, c: 2, type: 'STEEL' }, { r: 3, c: 2, type: 'STEEL' }
         ],
-        briefing: "กำแพงเหล็ก 🪨 ขวางอยู่! หาเส้นทางที่สั้นที่สุดเพื่อเก็บ 🔫 และ 🟨 แล้วยิงบอส 👾",
+        briefing: "กำแพงเหล็ก 🪨 ขวางอยู่! หาเส้นทางที่สั้นที่สุดเพื่อเก็บปืน 🔫 กับกระสุน 🟨 แล้วยิงบอส 👾",
         nudge: "กำแพงเหล็ก 🪨 พังไม่ได้ ต้องอ้อมบนหรืออ้อมล่าง — ทางไหนที่ผ่านปืน 🔫 กับกระสุน 🟨 พร้อมกัน?",
         solution: ["UP", "UP", "RIGHT", "RIGHT", "RIGHT", "DOWN", "DOWN", "SNIPE"]
       },
@@ -2802,8 +2808,8 @@
           { r: 0, c: 4, type: 'STEEL' }, { r: 1, c: 4, type: 'STEEL' },
           { r: 4, c: 3, type: 'LASER' }, { r: 3, c: 3, type: 'LASER' }
         ],
-        briefing: "ภารกิจสุดท้าย! เก็บ 🔫 + 💣 อ้อมเรดาร์ 🚨 ไปเก็บ 🟨 พังกำแพง 🧱 แล้วซุ่มยิงบอส 👾!",
-        nudge: "รวมทุกอย่าง! เก็บปืน 🔫 กับระเบิด 💣 ฝั่งซ้ายก่อน แล้วหาทางไปเก็บกระสุน 🟨 ฝั่งขวา — กำแพงอิฐ 🧱 อยู่ตรงไหน และต้องยืนตรงไหนถึงขว้างได้?",
+        briefing: "ภารกิจสุดท้าย! เก็บปืน 🔫 กับระเบิด 💣 อ้อมเรดาร์ 🚨 เก็บกระสุน 🟨 พังกำแพงอิฐ 🧱 แล้วซุ่มยิงบอส 👾!",
+        nudge: "เก็บปืน 🔫 กับระเบิด 💣 ฝั่งซ้ายก่อน แล้วเก็บกระสุน 🟨 ฝั่งขวา — ยืนชิดกำแพงอิฐ 🧱 ถึงขว้างได้",
         solution: ["RIGHT", "RIGHT", "UP", "UP", "UP", "RIGHT", "RIGHT", "RIGHT", "BREACH", "SNIPE"]
       }
     ];
@@ -2836,6 +2842,9 @@
     // Written for a 6-7 year old: one problem + one way forward, short words,
     // no parentheses and no English. (Captions that are never read aloud live
     // in UI_LABELS, so they are not recorded.)
+    // What is read aloud goes through toSpeechText(), which drops emoji, arrows and shapes: an
+    // emoji that stands for a thing therefore sits next to its word ("ปืน 🔫"), never instead of
+    // it, and every line speaks in at most 85 characters. tools/verify-levels.mjs checks both.
     // ==========================================
     const LINES = {
       bug_prefix: 'บั๊กคำสั่งที่',
@@ -2844,10 +2853,10 @@
       bug_steel: '💥 ชนกำแพงเหล็ก! พังไม่ได้ ต้องเดินอ้อม',
       bug_brick: '💥 ชนกำแพงอิฐ! ต้องกดระเบิดพังก่อน แล้วค่อยเดิน',
       bug_laser: '🚨 โดนเลเซอร์! ช่องแดงเหยียบไม่ได้ ต้องเดินหลบ',
-      bug_no_bomb: '💥 ยังไม่มีระเบิด! ไปเก็บ 💣 ก่อน',
+      bug_no_bomb: '💥 ยังไม่มีระเบิด! ไปเก็บระเบิด 💣 ก่อน',
       bug_no_brick: 'ไม่มีกำแพงอิฐอยู่ข้าง ๆ ! ต้องเดินไปชิดกำแพงอิฐก่อน',
-      bug_no_gun: '🔫 ยังไม่มีปืน! ไปเก็บ 🔫 ก่อน',
-      bug_no_ammo: '🟨 ยังไม่มีกระสุน! ไปเก็บ 🟨 ก่อน',
+      bug_no_gun: '🔫 ยังไม่มีปืน! ไปเก็บปืน 🔫 ก่อน',
+      bug_no_ammo: '🟨 ยังไม่มีกระสุน! ไปเก็บกระสุน 🟨 ก่อน',
       bug_no_line: '🎯 ยิงไม่ได้! ต้องยืนตรงแถวหรือคอลัมน์เดียวกับบอส 👾',
       bug_blocked: '🎯 กระสุนติดกำแพง! พังกำแพงก่อน หรือย้ายที่ยิง',
       loot_gun: '🔫 เก็บปืนแล้ว!',
@@ -2870,10 +2879,10 @@
       test_pass_1: 'ทดสอบผ่าน! ใช้ไป',
       test_pass_2: 'คำสั่ง ตั้งค่า Par ให้อัตโนมัติแล้ว กดบันทึกด่านได้เลย!',
       hint_1: 'คำใบ้ 1/3:',
-      hint_2: '💡 คำใบ้ 2/3: เดินตามตัวเลขบนแผนที่ เจอ 💣 ให้กดระเบิด เจอ 🎯 ให้กดยิง',
+      hint_2: '💡 คำใบ้ 2/3: เดินตามตัวเลขบนแผนที่ เจอระเบิด 💣 ให้กดระเบิด เจอเป้า 🎯 ให้กดยิง',
       hint_3_prefix: 'คำใบ้ 3/3: ใส่คำสั่งให้ครบแล้ว —',
       hint_3_suffix: 'กดรันได้เลย หรือกดทีละก้าวดูทีละคำสั่ง',
-      hint_unsolvable: '💡 หาทางเล่นให้สำเร็จไม่ได้เลย ลองเช็กว่ามีปืน 🔫 กระสุน 🟨 และมีทางเดินไปยืนแนวเดียวกับบอส 👾 ไหม',
+      hint_unsolvable: '💡 หาทางเล่นให้สำเร็จไม่ได้เลย ลองเช็กว่ามีปืน 🔫 กระสุน 🟨 และมีทางเดินไปยืนแนวบอส 👾 ไหม',
       stuck_hint: 'ติดอยู่ไหม? กดปุ่มสีเหลืองเพื่อขอคำใบ้ได้เลย',
       queue_full: 'คำสั่งเต็มแล้ว! ลบคำสั่งเก่าออกก่อนนะ',
       reset_done: '🔄 ล้างคำสั่งทั้งหมดแล้ว',
@@ -2951,7 +2960,9 @@
       hud_los_none: '🎯 ยังไม่ตรงแนวบอส เดินให้อยู่แถวเดียวกัน',
       hud_los_wall: '🎯 ตรงแนวแล้ว แต่ติดกำแพง ต้องพังก่อน',
       hud_los_ok: '🎯 ยิงได้แล้ว! กดปุ่มยิง',
-      hud_los_done: '🏆 จัดการบอสแล้ว!'
+      hud_los_done: '🏆 จัดการบอสแล้ว!',
+      // Said once, the first time the player arrives at level 2: the first level without the lesson
+      tip_tap: '👆 แตะที่ตารางหรือกล่องด้านบนได้เลย จะมีเสียงบอกว่าคืออะไร'
     };
 
     // Button captions that are never read aloud, so they are not recorded.
@@ -3292,6 +3303,11 @@
     let onboardTarget = '';      // what its ring is on now, so the DOM is touched only on a change
     let onboardPhase = '';       // which of its steps the radio has already spoken for
     try { onboardDone = localStorage.getItem(ONBOARD_KEY) === '1'; } catch (e) {}
+    // The one-time tip that a tap on the board says what it is: said on first arriving at level 2.
+    const TAP_TIP_KEY = 'robo_sniper_tap_tip_v1';
+    let tapTipDone = false;       // said already (kept in storage)
+    let tapTipPending = false;    // due, but nothing can sound before the first tap: that tap says it
+    try { tapTipDone = localStorage.getItem(TAP_TIP_KEY) === '1'; } catch (e) {}
 
     // DOM Refs
     const missionStripEl = document.getElementById('mission-strip');
@@ -3691,7 +3707,27 @@
         const briefClip = levelClip(cfg, 'brief');
         setRadio('info', `📻 วิทยุสื่อสาร: ${cfg.briefing || 'วางแผนคำสั่งเพื่อจัดการบอสโดรน 👾!'}`, false, speakNow,
           briefClip ? [briefClip] : null);
+        if (speakNow) sayTapTipOnce();
       }
+    }
+
+    // Level 2 is the first level played without the lesson, and the first where the things on the
+    // board have to be told apart: once, the radio adds (after the briefing, as a waiting message)
+    // that a tap on the board or on a HUD box says what it is. Not on the device check page, and
+    // only while the voice is on, since the tip is about the voice; the flag is kept in storage so
+    // it is never said twice. A page that opens straight onto level 2 cannot sound anything until
+    // the first tap, so the tip waits for that tap (onFirstGesture) instead of being counted as said.
+    function sayTapTipOnce() {
+      if (tapTipDone || selftestOn || !voiceEnabled || appMode !== 'PLAY' || levelIdOf(activeLevelIdx) !== 'l2') return;
+      if (!userActivated) { tapTipPending = true; return; }
+      speakTapTip();
+    }
+
+    function speakTapTip() {
+      tapTipDone = true;
+      tapTipPending = false;
+      try { localStorage.setItem(TAP_TIP_KEY, '1'); } catch (e) {}
+      speak(LINES.tip_tap, ['tip_tap'], true);
     }
 
     // Writes one HUD value; re-triggers the "pop" animation only when it changes. `state` (ok, no,
@@ -4443,6 +4479,7 @@
     document.getElementById('btn-parent-gate').addEventListener('click', openParentGate);
     document.getElementById('btn-gate-back').addEventListener('click', () => { sfx.click(); closeParentGate(); });
     document.getElementById('btn-gate-check').addEventListener('click', checkGateAnswer);
+    document.getElementById('btn-replay-lesson').addEventListener('click', replayLesson);
     gateAnswerEl.addEventListener('keydown', e => { if (e.key === 'Enter') checkGateAnswer(); });
     btnUnlockAll.addEventListener('click', () => {
       unlockAll = !unlockAll;
@@ -4558,9 +4595,12 @@
       return Array.isArray(plan) && plan.length ? plan : null;
     }
 
-    function maybeStartOnboarding() {
-      if (onboardDone || selftestOn || appMode !== 'PLAY') return false;
-      if (levelIdOf(activeLevelIdx) !== 'l1' || starsOf('l1') > 0) return false;
+    // `again`: the parent panel asked for the lesson another time, so stars on level 1 do not
+    // stop it.
+    function maybeStartOnboarding(again = false) {
+      if (selftestOn || appMode !== 'PLAY') return false;
+      if (levelIdOf(activeLevelIdx) !== 'l1') return false;
+      if (!again && (onboardDone || starsOf('l1') > 0)) return false;
       onboard = true;
       onboardTarget = '';
       onboardPhase = '';
@@ -4587,6 +4627,18 @@
       resetSimulation(true);
     }
 
+    // The parent panel's button: shows the lesson again. Stars stay as they are; only the "seen
+    // it" flag goes, and level 1 starts from an empty queue whatever program was left there.
+    function replayLesson() {
+      try { localStorage.removeItem(ONBOARD_KEY); } catch (e) {}
+      onboardDone = false;
+      levelQueues.delete('l1');
+      // The lesson's first line takes the radio: the briefing is not started only to be cut off.
+      lastBriefKey = `PLAY|0|${BUILTIN_LEVELS[0].name}`;
+      closeMap();
+      if (switchLevel(0)) maybeStartOnboarding(true);
+    }
+
     // The ring: "cmd:UP" on a command button (the other commands fade), "chip:3" on a queue
     // chip, "run" on Run, "" on nothing.
     function coachElement(target) {
@@ -4595,13 +4647,20 @@
       return target === 'run' ? document.getElementById('btn-run') : null;
     }
 
+    // The queue is redrawn on every change, so the chip under the ring is a new element each time:
+    // the ring goes back on whenever it is missing, not only when the step changes, and the chip
+    // is scrolled into view (on a short landscape screen the queue scrolls inside its box).
     function setCoach(target) {
-      if (target === onboardTarget) return;
-      onboardTarget = target;
-      document.querySelectorAll('.coach').forEach(el => el.classList.remove('coach'));
-      document.querySelector('.cmd-palette').classList.toggle('coaching', target.startsWith('cmd:'));
+      if (target !== onboardTarget) {
+        onboardTarget = target;
+        document.querySelectorAll('.coach').forEach(el => el.classList.remove('coach'));
+        document.querySelector('.cmd-palette').classList.toggle('coaching', target.startsWith('cmd:'));
+      }
       const el = coachElement(target);
-      if (el) el.classList.add('coach');
+      if (el && !el.classList.contains('coach')) {
+        el.classList.add('coach');
+        if (target.startsWith('chip:')) el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      }
     }
 
     // Works out the step from the queue as it is: the plan's next command, the chip to tap away,
@@ -4702,7 +4761,7 @@
         boss: { ...studioDraft.boss },
         items: studioDraft.items.map(it => ({ ...it })),
         briefing: "ด่านที่สร้างเอง! เก็บอาวุธให้ครบ แล้วยิงบอส 👾 ให้ได้",
-        nudge: "เก็บ 🔫 กับ 🟨 ให้ครบ แล้วเดินให้ตรงแถวกับบอส 👾 ก่อนกดยิง"
+        nudge: "เก็บปืน 🔫 กับกระสุน 🟨 ให้ครบ แล้วเดินให้ตรงแถวกับบอส 👾 ก่อนกดยิง"
       };
       userLevels.push(newLevel);
       saveUserLevels();
