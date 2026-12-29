@@ -976,12 +976,20 @@
       pointer-events: none;
     }
 
-    /* The cells the robot has stood in: a wash of its colour and a small robot in the corner */
-    .grid-cell.crumb {
+    /* The cells the robot has stood in stay tiles: the tile keeps its colour, a wash of the robot's
+       colour lies over it, and a small robot sits in the corner. The wash is a layer of its own and
+       the mark has a class of its own on purpose: a bare ".crumb" rule also matched the cell, and
+       coming later in the sheet it pulled the cell out of the grid, so every cell after it slid. */
+    .grid-cell.crumb::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
       background: color-mix(in srgb, var(--skin-color, #2563eb) 16%, transparent);
+      pointer-events: none;
     }
 
-    .crumb {
+    .crumb-mark {
       position: absolute;
       right: 3px;
       bottom: 1px;
@@ -3839,7 +3847,7 @@
             // The robot stood here. Not on a cell the beam, the hint path, the sight line or a blast is using.
             cell.classList.add('crumb');
             const mark = document.createElement('span');
-            mark.className = 'crumb';
+            mark.className = 'crumb-mark';
             mark.textContent = currentSkin().emoji;
             cell.appendChild(mark);
           }
